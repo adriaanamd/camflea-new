@@ -1,4 +1,4 @@
-hom<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
@@ -199,50 +199,6 @@ hom<!DOCTYPE html>
             flex-shrink: 0;
             border: 1px solid #ccc; /* Added border based on visual */
         }
-
-        /* Container for Rating and Status */
-        .item-card .rating-status {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: auto; /* Push rating/status and location to the bottom */
-            margin-bottom: 5px; /* Adjusted margin based on visual */
-        }
-
-        .item-card .rating {
-            font-size: 0.8rem; /* Adjusted font size based on visual */
-            color: #555; /* Adjusted color based on visual */
-            flex-shrink: 0;
-            display: flex; /* Align icon and text */
-            align-items: center;
-        }
-
-        .item-card .rating i {
-             color: #FFD700; /* Star color */
-             margin-right: 4px;
-        }
-
-        .item-card .status {
-            font-size: 0.8rem; /* Adjusted font size based on visual */
-            font-weight: bold; /* Adjusted font weight based on visual */
-            color: green; /* Default color, will be overridden by inline style */
-            flex-shrink: 0;
-        }
-
-        /* Container for School Location */
-        .item-card .school-location {
-            display: flex;
-            align-items: center;
-            font-size: 0.8rem; /* Adjusted font size based on visual */
-            color: #555; /* Adjusted color based on visual */
-            flex-shrink: 0;
-            margin-bottom: 0; /* No bottom margin based on visual */
-        }
-
-        .item-card .school-location i {
-            margin-right: 4px;
-            color: #069210; /* Adjusted color based on visual */
-        }
         .countdown-timer {
             font-size: 0.75rem;
             color: #888;
@@ -314,7 +270,6 @@ function displayProfile() {
 
     console.log('Loading profile:', { firstName, lastName, school, bio }); // Debugging: Log the profile data
     document.getElementById('userName').innerText = `${firstName} ${lastName}`;
-    document.getElementById('userSchool').innerText = school;
     document.getElementById('bioDisplay').textContent = bio; // Display the bio
 }
 
@@ -738,35 +693,51 @@ function startCountdownForCancelButton(itemCard, itemId) {
 <div class="max-w-6xl mx-auto p-6 flex flex-col lg:flex-row lg:space-x-6">
 
     
-    <div class="bg-[#069210] p-3 rounded-lg shadow-lg flex flex-col sm:flex-row items-center w-full lg:w-1/3 h-auto sm:h-48 relative text-white mb-6 lg:mb-0">
-        <label for="profilePictureInput" class="cursor-pointer flex-shrink-0 mb-4 sm:mb-0 sm:mr-4">
-            <img
-                id="profilePicture"
-                alt="Profile Picture"
-                class="h-24 w-24 rounded-full mx-auto sm:ml-8"
-                src="Homepage_images/circle-user.png"
+    <div class="bg-[#069210] p-3 rounded-lg shadow-lg flex flex-col sm:flex-row items-center justify-between w-full lg:w-1/3 h-auto sm:h-48 relative text-white mb-6 lg:mb-0">
+        <!-- Left: Profile Picture -->
+        <div class="flex-shrink-0 mb-4 sm:mb-0">
+            <label for="profilePictureInput" class="cursor-pointer">
+                <img
+                    id="profilePicture"
+                    alt="Profile Picture"
+                    class="h-24 w-24 rounded-full"
+                    src="Homepage_images/circle-user.png"
+                />
+            </label>
+            <input
+                id="profilePictureInput"
+                type="file"
+                accept="image/*"
+                class="hidden"
+                onchange="uploadProfilePicture(event)"
             />
-        </label>
-        <input
-            id="profilePictureInput"
-            type="file"
-            accept="image/*"
-            class="hidden"
-            onchange="uploadProfilePicture(event)"
-        />
-        <div class="text-center sm:text-left mt-2 sm:mt-0">
+        </div>
+        
+        <!-- Middle: Student Information -->
+        <div class="text-center sm:text-left flex-grow px-4">
             <h2 id="userName" class="text-xl font-semibold">User Name</h2>
-            <p id="userAge" class="text-sm text-gray-600">Age: </p>
-            <p id="userYearLevel" class="text-sm text-gray-600">Year Level: </p>
-            <p id="userCourse" class="text-sm text-gray-600">Course: </p>
-            <p id="userProgram" class="text-sm text-gray-600">Program: </p>
+            <p id="userAge" class="text-sm text-gray-200">Age: </p>
+            <p id="userYearLevel" class="text-sm text-gray-200">Year Level: </p>
+            <p id="userCourse" class="text-sm text-gray-200">Course: </p>
+            <p id="userProgram" class="text-sm text-gray-200">Program: </p>
             <p id="userSchool" style="display: none;">School Name</p>
-           <!-- Removed duplicate logo appending script to avoid size conflicts -->
-            <div class="flex items-center space-x-2 mt-2">
+            <div class="flex items-center space-x-2 mt-2 justify-center sm:justify-start">
                 <i class="fas fa-star text-yellow-500"></i>
                 <span>0.0 (0)</span>
             </div>
         </div>
+        
+        <!-- Right: Program Logo -->
+        <div class="flex-shrink-0">
+            <img
+                id="programLogo"
+                alt="Program Logo"
+                class="h-24 w-24 rounded-full"
+                src="Program_images/ccs.png"
+                style="display: none;"
+            />
+        </div>
+        
         <a class="text-white text-sm absolute bottom-4 right-2" href="Reset_password.html">Reset password</a>
     </div>
     <div class="flex-1 mt-6 lg:mt-0 lg:ml-6">
@@ -1091,10 +1062,6 @@ async function fetchUserPostedItems() {
                     <span class="rating"><i class="fas fa-star"></i> ${avgRating.toFixed(1)} (${ratingCount})</span>
                     <span class="status" style="color: ${item.item_status === 'available' ? 'green' : item.item_status === 'reserved' ? 'orange' : 'gray'};">${item.item_status.charAt(0).toUpperCase() + item.item_status.slice(1)}</span>
                 </div>
-                <div class="school-location">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <span>Gordon College</span>
-                </div>
                 <div style="margin-top: 8px;">
                     <div style="display: flex; gap: 8px;">
                         ${markAsSentButtonHTML}
@@ -1170,10 +1137,6 @@ async function fetchUserPostedItems() {
                     <span class="rating"><i class="fas fa-star"></i> ${avgRating.toFixed(1)} (${ratingCount})</span>
                     <span class="status" style="color: ${item.item_status === 'available' ? 'green' : item.item_status === 'reserved' ? 'orange' : 'gray'};">${item.item_status.charAt(0).toUpperCase() + item.item_status.slice(1)}</span>
                 </div>
-                <div class="school-location">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <span>Gordon College</span>
-                </div>
                 <div class="flex space-x-2 mt-2">
                     <button class="bg-[#069210] text-white py-1 px-4 rounded" onclick="event.stopPropagation(); editItem('${item.item_id}')">Edit</button>
                     <button class="bg-red-600 text-white py-1 px-4 rounded" onclick="event.stopPropagation(); deleteItem('${item.item_id}')">Delete</button>
@@ -1243,10 +1206,6 @@ async function fetchUserPostedItems() {
                 <div class="rating-status">
                     <span class="rating"><i class="fas fa-star"></i> ${avgRating.toFixed(1)} (${ratingCount})</span>
                     <span class="status" style="color: ${item.item_status === 'available' ? 'green' : item.item_status === 'reserved' ? 'orange' : 'gray'};">${item.item_status.charAt(0).toUpperCase() + item.item_status.slice(1)}</span>
-                </div>
-                <div class="school-location">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <span>Gordon College</span>
                 </div>
             `;
 
@@ -1881,7 +1840,6 @@ window.markAsSent = async function markAsSent(itemId) {
 
         // Populate the profile fields
         document.getElementById('userName').innerText = `${user.stud_fname} ${user.stud_lname}`;
-        document.getElementById('userSchool').innerText = user.stud_school;
         document.getElementById('userAge').innerText = `Age: ${user.stud_age || ''}`;
         document.getElementById('userYearLevel').innerText = `Year Level: ${user.stud_year || ''}`;
         document.getElementById('userCourse').innerText = `Course: ${user.stud_course || ''}`;
@@ -1892,35 +1850,37 @@ window.markAsSent = async function markAsSent(itemId) {
         const profilePicture = document.getElementById('profilePicture');
         profilePicture.src = user.stud_picture || 'Homepage_images/circle-user.png';
 
-        updateCounter();
-
-        // Append school logo after setting school name
-        const userSchoolElem = document.getElementById('userSchool');
-        if (userSchoolElem) {
-            const schoolName = userSchoolElem.textContent.trim().toLowerCase();
-            let logoImg = null;
-            if (schoolName === 'gordon college') {
-                logoImg = document.createElement('img');
-                logoImg.src = 'Profie_images/gc_new_logo_2018-Copy-1.png';
-                logoImg.alt = 'Gordon College Logo';
-            } else if (schoolName === 'columban college') {
-                logoImg = document.createElement('img');
-                logoImg.src = 'Profie_images/7e6bca-ColumbanCollegeLogo.png';
-                logoImg.alt = 'Columban College Logo';
+        // Display the program logo based on program
+        const programLogo = document.getElementById('programLogo');
+        if (programLogo && user.stud_program) {
+            const programName = user.stud_program.toLowerCase().trim();
+            let programImagePath = '';
+            
+            switch(programName) {
+                case 'ccs':
+                    programImagePath = 'Program_images/ccs.png';
+                    break;
+                case 'cba':
+                    programImagePath = 'Program_images/cba.png';
+                    break;
+                case 'chtm':
+                    programImagePath = 'Program_images/chtm.png';
+                    break;
+                case 'cahs':
+                    programImagePath = 'Program_images/cahs.png';
+                    break;
+                case 'ceas':
+                    programImagePath = 'Program_images/ceas.png';
+                    break;
             }
-            if (logoImg) {
-                logoImg.style.height = '3em';
-                logoImg.style.width = 'auto';
-                logoImg.style.display = 'inline-block';
-                logoImg.style.verticalAlign = 'middle';
-                // Remove any existing appended logo images to prevent duplicates
-                const existingLogo = userSchoolElem.querySelector('img');
-                if (existingLogo) {
-                    userSchoolElem.removeChild(existingLogo);
-                }
-                userSchoolElem.appendChild(logoImg);
+            
+            if (programImagePath) {
+                programLogo.src = programImagePath;
+                programLogo.style.display = 'block';
             }
         }
+
+        updateCounter();
     }
     window.fetchUserProfile = fetchUserProfile;
 
@@ -2270,6 +2230,6 @@ window.markAsSent = async function markAsSent(itemId) {
         text-align: center;
     }
 </style>
-
+<script src="notification-listener.js"></script>
 </body>
 </html>
