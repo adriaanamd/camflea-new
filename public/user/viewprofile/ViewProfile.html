@@ -28,8 +28,6 @@
 </header>
 
 <div class="sidenav-overlay" id="sidenavOverlay"></div>
-<br>
-<br>
 <div class="layout-container">
     <aside class="sidenav" id="sidenav">
         <nav class="nav-menu">
@@ -474,6 +472,50 @@ window.addEventListener('resize', () => {
         closeSidenav();
     }
 });
+
+// Department-based background color functionality
+function setDepartmentTheme() {
+    const userProgramElement = document.getElementById('userProgram');
+    if (userProgramElement) {
+        // Wait for the program text to be loaded
+        const checkForProgram = setInterval(() => {
+            const programText = userProgramElement.textContent;
+            if (programText && programText !== 'Program: ') {
+                // Extract department from program text
+                let department = '';
+                if (programText.includes('CCS') || programText.includes('Computer')) {
+                    department = 'CCS';
+                } else if (programText.includes('CAHS') || programText.includes('Allied Health')) {
+                    department = 'CAHS';
+                } else if (programText.includes('CHTM') || programText.includes('Hospitality') || programText.includes('Tourism')) {
+                    department = 'CHTM';
+                } else if (programText.includes('CEAS') || programText.includes('Education')) {
+                    department = 'CEAS';
+                } else if (programText.includes('CBA') || programText.includes('Business')) {
+                    department = 'CBA';
+                }
+                
+                // Set the data attribute on body
+                if (department) {
+                    document.body.setAttribute('data-department', department);
+                }
+                
+                clearInterval(checkForProgram);
+            }
+        }, 100);
+        
+        // Stop checking after 10 seconds to prevent infinite loop
+        setTimeout(() => {
+            clearInterval(checkForProgram);
+        }, 10000);
+    }
+}
+
+// Initialize department theme when DOM is ready
+document.addEventListener('DOMContentLoaded', setDepartmentTheme);
+
+// Also run when page is fully loaded (in case user data loads later)
+window.addEventListener('load', setDepartmentTheme);
 </script>
 
 <script src="../../notification-listener.js"></script>
