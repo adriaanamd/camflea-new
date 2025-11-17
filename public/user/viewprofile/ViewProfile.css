@@ -39,7 +39,7 @@ body[data-department="CBA"] {
 
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    background: F7F7F7;
     min-height: 100vh;
     color: #333;
     overflow-x: hidden;
@@ -47,10 +47,8 @@ body {
 
 /* Navigation Styles */
 .navbar-header {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-    color: white;
+    background-color: #049516;
+    color: black;
     padding: 20px;
     display: flex;
     align-items: center;
@@ -69,7 +67,7 @@ body {
     display: none;
     background: none;
     border: none;
-    color: white;
+    color: black;
     font-size: 1.5rem;
     cursor: pointer;
     padding: 5px 10px;
@@ -77,7 +75,7 @@ body {
 }
 
 .menu-toggle:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(0, 0, 0, 0.1);
     border-radius: 4px;
 }
 
@@ -89,9 +87,7 @@ body {
 
 .sidenav {
     width: 250px;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(20px);
-    border-right: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: #049516;
     display: flex;
     flex-direction: column;
     position: sticky;
@@ -103,11 +99,11 @@ body {
 
 .sidenav-header {
     padding: 20px;
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
+    background-color: #037a12;
+    color: black;
     font-weight: 600;
     font-size: 1.1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .nav-menu {
@@ -136,9 +132,7 @@ body {
 
 /* Desktop navbar - visible on screens >= 1024px */
 .desktop-navbar {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: #049516;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -160,7 +154,7 @@ body {
 }
 
 .nav-link {
-    color: rgba(255, 255, 255, 0.9);
+    color: white;
     font-weight: 500;
     transition: all 0.3s ease;
     border-radius: 10px;
@@ -178,13 +172,13 @@ body {
 }
 
 .logout-link {
-    background: rgba(239, 68, 68, 0.2);
-    border: 1px solid rgba(255, 68, 68, 0.3);
+    background: rgba(220, 38, 38, 0.2);
+    border: 1px solid rgba(220, 38, 38, 0.3);
     color: #fca5a5;
 }
 
 .logout-link:hover {
-    background: rgba(239, 68, 68, 0.3);
+    background: rgba(220, 38, 38, 0.3);
     color: white;
 }
 
@@ -237,9 +231,8 @@ body {
 
 /* Profile Card Styles */
 .profile-card {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #049516;
+    border: 1px solid #037a12;
     border-radius: 20px;
     padding: 30px;
     color: white;
@@ -266,9 +259,8 @@ body {
 .bio-container {
     position: relative;
     min-height: 120px;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #f8f8f8;
+    border: 1px solid rgba(0, 0, 0, 0.1);
     border-radius: 15px;
     padding: 20px;
     overflow: hidden;
@@ -277,7 +269,7 @@ body {
 #bioDisplay {
     width: 100%;
     min-height: 80px;
-    color: rgba(255, 255, 255, 0.9);
+    color: #333;
     background: transparent;
     border: none;
     font-size: 1rem;
@@ -288,7 +280,7 @@ body {
 
 #bioDisplay:empty::before {
     content: "Place your Bio here...";
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(0, 0, 0, 0.5);
     font-style: italic;
 }
 
@@ -313,14 +305,14 @@ body {
     background: transparent;
     border: none;
     outline: none;
-    color: rgba(255, 255, 255, 0.9);
+    color: #333;
     font-family: inherit;
     font-size: 1rem;
     line-height: 1.5;
 }
 
 #bioEdit::placeholder {
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(0, 0, 0, 0.5);
 }
 
 .bio-actions {
@@ -329,18 +321,18 @@ body {
     align-items: center;
     margin-top: 20px;
     padding-top: 15px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .char-counter {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(0, 0, 0, 0.6);
     font-size: 0.85rem;
 }
 
 .bio-btn {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: white;
+    background: rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    color: #333;
     padding: 8px 16px;
     border-radius: 10px;
     font-weight: 500;
@@ -350,15 +342,14 @@ body {
 }
 
 .bio-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.2);
     transform: translateY(-2px);
 }
 
 /* Items Section Styles */
 .items-section {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: white;
+    border: 1px solid rgba(0, 0, 0, 0.1);
     border-radius: 20px;
     margin-bottom: 30px;
     overflow: hidden;
@@ -366,17 +357,18 @@ body {
 }
 
 .items-section:hover {
-    background: rgba(255, 255, 255, 0.15);
+    background: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .section-header {
-    background: rgba(255, 255, 255, 0.1);
+    background: #049516;
     color: white;
     padding: 20px;
     font-size: 1.3rem;
     font-weight: 600;
     text-align: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .section-content {
@@ -450,7 +442,7 @@ body {
 .item-card .price {
     font-size: 1.2rem;
     font-weight: 700;
-    color: #069210;
+    color: #049516;
 }
 
 .item-card .time-ago {
@@ -460,14 +452,14 @@ body {
 
 .item-card .condition {
     display: inline-block;
-    background: rgba(6, 146, 16, 0.1);
-    color: #069210;
+    background: rgba(4, 149, 22, 0.1);
+    color: #049516;
     padding: 4px 10px;
     border-radius: 20px;
     font-size: 0.8rem;
     font-weight: 500;
     margin-bottom: 8px;
-    border: 1px solid rgba(6, 146, 16, 0.2);
+    border: 1px solid rgba(4, 149, 22, 0.2);
 }
 
 .rating-status {
@@ -508,7 +500,7 @@ body {
 }
 
 .action-btn.primary {
-    background: linear-gradient(135deg, #069210, #057a1a);
+    background: linear-gradient(135deg, #049516, #037a12);
     color: white;
 }
 
@@ -541,7 +533,7 @@ body {
 
 .empty-message {
     text-align: center;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(0, 0, 0, 0.6);
     font-style: italic;
     padding: 40px;
     font-size: 1rem;
@@ -549,9 +541,8 @@ body {
 
 /* Feedback Section */
 .feedback-section {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: white;
+    border: 1px solid rgba(0, 0, 0, 0.1);
     border-radius: 20px;
     overflow: hidden;
 }
@@ -564,8 +555,8 @@ body {
 
 .feedback-list li {
     padding: 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.9);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    color: #333;
 }
 
 .feedback-list li:last-child {
