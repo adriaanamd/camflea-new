@@ -18,22 +18,51 @@
 // moved to viewprofileabove.js
 </script>
 </head> 
-<nav class="navbar flex flex-col sm:flex-row justify-between items-center py-4 px-6 sm:px-10"> 
-    <div class="flex items-center space-x-6 mb-3 sm:mb-0">
-        <a id="navHome" class="nav-link pointer-events-none opacity-50 px-4 py-2" href="../../main.html">
-            <i class="fas fa-home mr-2"></i>Home
-        </a>
-        <a id="navPostItem" class="nav-link pointer-events-none opacity-50 px-4 py-2" href="../../post_item.html">
-            <i class="fas fa-plus-circle mr-2"></i>Post Item
-        </a>
+<header class="navbar-header">
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+        ☰
+    </button>
+    <div class="header-content">
+        <img alt="CamFlea Logo" class="logo h-16 w-35" src="../../Homepage_images/LOGO_WHITE.png"/>
     </div>
-    <img alt="CamFlea Logo" class="logo h-16 w-35 my-2 sm:my-0" src="../../Homepage_images/LOGO_WHITE.png"/> 
-    <div class="flex items-center space-x-6"> 
-        <a class="nav-link px-4 py-2 bg-red-500 bg-opacity-20 border border-red-400 border-opacity-30 text-red-200 hover:bg-red-500 hover:bg-opacity-30" href="../../Login_page.html">
-            <i class="fas fa-sign-out-alt mr-2"></i>Logout
-        </a> 
-    </div> 
-</nav>
+</header>
+
+<div class="sidenav-overlay" id="sidenavOverlay"></div>
+<br>
+<br>
+<div class="layout-container">
+    <aside class="sidenav" id="sidenav">
+        <nav class="nav-menu">
+            <a id="navHome" class="nav-link pointer-events-none opacity-50" href="../../main.html">
+                <i class="fas fa-home mr-2"></i>Home
+            </a>
+            <a id="navPostItem" class="nav-link pointer-events-none opacity-50" href="../../post_item.html">
+                <i class="fas fa-plus-circle mr-2"></i>Post Item
+            </a>
+            <a class="nav-link logout-link" href="../../Login_page.html">
+                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </a>
+        </nav>
+    </aside>
+    
+    <main class="main-content">
+        <!-- Desktop navbar for screens >= 1024px -->
+        <nav class="desktop-navbar">
+            <div class="desktop-nav-links">
+                <a id="navHomeDesktop" class="nav-link pointer-events-none opacity-50" href="../../main.html">
+                    <i class="fas fa-home mr-2"></i>Home
+                </a>
+                <a id="navPostItemDesktop" class="nav-link pointer-events-none opacity-50" href="../../post_item.html">
+                    <i class="fas fa-plus-circle mr-2"></i>Post Item
+                </a>
+            </div>
+            <img alt="CamFlea Logo" class="logo h-16 w-35" src="../../Homepage_images/LOGO_WHITE.png"/>
+            <div class="desktop-logout">
+                <a class="nav-link logout-link" href="../../Login_page.html">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </a>
+            </div>
+        </nav>
 <!-- Profile Section -->
 <div class="content-wrapper max-w-6xl mx-auto p-6">
     <div class="profile-layout flex flex-col lg:flex-row gap-8 mb-8">
@@ -407,6 +436,46 @@
         100% { transform: rotate(360deg); }
     }
 </style>
+    </main>
+</div>
+
+<script>
+// Hamburger menu functionality
+const menuToggle = document.getElementById('menuToggle');
+const sidenav = document.getElementById('sidenav');
+const sidenavOverlay = document.getElementById('sidenavOverlay');
+
+function toggleSidenav() {
+    sidenav.classList.toggle('open');
+    sidenavOverlay.classList.toggle('active');
+}
+
+function closeSidenav() {
+    sidenav.classList.remove('open');
+    sidenavOverlay.classList.remove('active');
+}
+
+menuToggle.addEventListener('click', toggleSidenav);
+sidenavOverlay.addEventListener('click', closeSidenav);
+
+// Close sidenav when navigating on mobile
+const navLinks = document.querySelectorAll('.nav-link');
+navLinks.forEach(link => {
+    link.addEventListener('click', () => {
+        if (window.innerWidth < 1024) {
+            closeSidenav();
+        }
+    });
+});
+
+// Handle window resize
+window.addEventListener('resize', () => {
+    if (window.innerWidth >= 1024) {
+        closeSidenav();
+    }
+});
+</script>
+
 <script src="../../notification-listener.js"></script>
 </body>
 </html>

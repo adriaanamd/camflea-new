@@ -110,7 +110,7 @@ const getEnhancedChartOptions = (type, category) => {
             anchor: 'center',
             backgroundColor: 'rgba(0, 0, 0, 0.7)',
             borderRadius: 4,
-            padding: { top: 2, bottom: 2, left: 4, right: 4 }
+            padding: { top: 5, bottom: 2, left: 4, right: 4 }
         };
     } else if (type === 'bar' || type === 'line') {
         baseOptions.scales = {
