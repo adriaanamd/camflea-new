@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>CamFlea - Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="../../modal-system.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="ViewProfile.css"/>
+    <style>
+        /* moved to viewprofile.css */
+    </style>
+<script src="ViewProfileAbove.js"></script>
+<script>
+// moved to viewprofileabove.js
+</script>
+</head> 
+<nav class="navbar flex flex-col sm:flex-row justify-between items-center py-4 px-6 sm:px-10"> 
+    <div class="flex items-center space-x-6 mb-3 sm:mb-0">
+        <a id="navHome" class="nav-link pointer-events-none opacity-50 px-4 py-2" href="../../main.html">
+            <i class="fas fa-home mr-2"></i>Home
+        </a>
+        <a id="navPostItem" class="nav-link pointer-events-none opacity-50 px-4 py-2" href="../../post_item.html">
+            <i class="fas fa-plus-circle mr-2"></i>Post Item
+        </a>
+    </div>
+    <img alt="CamFlea Logo" class="logo h-16 w-35 my-2 sm:my-0" src="../../Homepage_images/LOGO_WHITE.png"/> 
+    <div class="flex items-center space-x-6"> 
+        <a class="nav-link px-4 py-2 bg-red-500 bg-opacity-20 border border-red-400 border-opacity-30 text-red-200 hover:bg-red-500 hover:bg-opacity-30" href="../../Login_page.html">
+            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+        </a> 
+    </div> 
+</nav>
+<!-- Profile Section -->
+<div class="content-wrapper max-w-6xl mx-auto p-6">
+    <div class="profile-layout flex flex-col lg:flex-row gap-8 mb-8">
+        <!-- Profile Card -->
+        <div class="profile-card flex flex-col sm:flex-row items-center justify-between w-full lg:w-2/5 relative">
+            <!-- Profile Picture -->
+            <div class="flex-shrink-0 mb-4 sm:mb-0">
+                <label for="profilePictureInput" class="cursor-pointer block">
+                    <img
+                        id="profilePicture"
+                        alt="Profile Picture"
+                        class="profile-picture h-24 w-24 rounded-full object-cover"
+                        src="../../Homepage_images/circle-user.png"
+                    />
+                    <div class="text-center mt-2 text-xs opacity-70">
+                        <i class="fas fa-camera mr-1"></i>Change Photo
+                    </div>
+                </label>
+                <input
+                    id="profilePictureInput"
+                    type="file"
+                    accept="image/*"
+                    class="hidden"
+                    onchange="uploadProfilePicture(event)"
+                />
+            </div>
+            
+            <!-- Student Information -->
+            <div class="text-center sm:text-left flex-grow px-4">
+                <h1 id="userName" class="text-2xl font-bold mb-3">User Name</h1>
+                <div class="space-y-1 text-sm opacity-90">
+                    <p id="userAge"><i class="fas fa-birthday-cake mr-2 w-4"></i>Age: </p>
+                    <p id="userYearLevel"><i class="fas fa-graduation-cap mr-2 w-4"></i>Year Level: </p>
+                    <p id="userCourse"><i class="fas fa-book mr-2 w-4"></i>Course: </p>
+                    <p id="userProgram"><i class="fas fa-university mr-2 w-4"></i>Program: </p>
+                </div>
+                <p id="userSchool" class="hidden">School Name</p>
+                <div class="flex items-center space-x-2 mt-3 justify-center sm:justify-start">
+                    <i class="fas fa-star text-yellow-400"></i>
+                    <span class="font-semibold">0.0 (0)</span>
+                </div>
+            </div>
+            
+            <!-- Program Logo -->
+            <div class="flex-shrink-0">
+                <img
+                    id="programLogo"
+                    alt="Program Logo"
+                    class="h-20 w-20 rounded-full object-cover border-2 border-white border-opacity-30"
+                    src="../../Program_images/ccs.png"
+                    style="display: none;"
+                />
+            </div>
+            
+            <a class="absolute bottom-4 right-4 text-white text-sm opacity-70 hover:opacity-100 transition-opacity" href="../../Reset_password.html">
+                <i class="fas fa-key mr-1"></i>Reset password
+            </a>
+        </div>
+        
+        <!-- Bio Section -->
+        <div class="flex-1">
+            <div class="bio-container">
+                <div id="bioDisplay"></div>
+                <textarea id="bioEdit" placeholder="Tell us about yourself... (up to 500 characters)"></textarea>
+            </div>
+            <div class="bio-actions">
+                <span id="charCounter" class="char-counter">0/500</span>
+                <div class="flex">
+                    <button class="bio-btn" onclick="enableEditing()">
+                        <i class="fas fa-edit mr-2"></i>Edit Bio
+                    </button>
+                    <button id="saveBioButton" class="bio-btn hidden" onclick="saveBio()">
+                        <i class="fas fa-save mr-2"></i>Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Items Sections -->
+    <div class="space-y-8">
+        <!-- Currently Selling Items -->
+        <div class="items-section">
+            <div class="section-header">
+                <i class="fas fa-store mr-3"></i>Currently Selling Items
+            </div>
+            <div class="section-content">
+                <div id="currentlySellingItemsContainer">
+                    <p id="noCurrentlySellingItemsMessage" class="empty-message">
+                        <i class="fas fa-box-open text-4xl mb-4 block"></i>
+                        You have no currently selling items...
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Items Posted -->
+        <div class="items-section">
+            <div class="section-header">
+                <i class="fas fa-list mr-3"></i>Items Posted
+            </div>
+            <div class="section-content">
+                <div id="userItemsContainer">
+                    <p id="noItemsMessage" class="empty-message">
+                        <i class="fas fa-plus-circle text-4xl mb-4 block"></i>
+                        You haven't posted any items yet...
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sold Items -->
+        <div class="items-section">
+            <div class="section-header">
+                <i class="fas fa-check-circle mr-3"></i>Sold Items
+            </div>
+            <div class="section-content">
+                <div id="soldItemsContainer">
+                    <p id="noSoldItemsMessage" class="empty-message">
+                        <i class="fas fa-handshake text-4xl mb-4 block"></i>
+                        You have no sold items yet...
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br>
+    <br>
+    <!-- Feedback Section -->
+    <div class="feedback-section">
+        <div class="section-header">
+            <i class="fas fa-comments mr-3"></i>Buyer's Feedback
+        </div>
+        <div class="section-content">
+            <ul id="feedbackList" class="feedback-list">
+                <li class="empty-message">
+                    <i class="fas fa-comment-alt text-4xl mb-4 block"></i>
+                    No feedback received yet.
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script src="ViewProfileMiddleOne.js" type="module"></script>
+<script type="module">
+// moved to ViewProfileMiddleOne.js
+</script>
+  <!-- Modal for Edit Item -->
+  <div id="editItemModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center z-2100" style="display:none;">
+    <div class="relative w-11/12 max-w-3xl h-5/6 flex flex-col">
+      <iframe id="editItemIframe" src="" class="flex-grow border-none rounded-b-lg"></iframe>
+    </div>
+  </div>
+
+<script src="ViewProfileMiddleTwo.js"></script>
+<script>
+// moved to ViewProfileMiddleTwo.js
+</script>
+<!-- Delete Confirmation Modal -->
+<div id="deleteConfirmModal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex justify-center items-center z-50" style="display:none;">
+    <div class="bg-white bg-opacity-95 backdrop-blur-lg border border-white border-opacity-30 p-8 rounded-2xl shadow-2xl w-11/12 max-w-md text-center">
+        <div class="mb-6">
+            <div class="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+                <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">Delete Item</h3>
+            <p class="text-gray-600">Are you sure you want to delete this post? This action cannot be undone.</p>
+        </div>
+        <div class="flex gap-3 justify-center">
+            <button id="confirmDeleteBtn" class="action-btn danger px-6 py-3 text-white font-semibold rounded-xl transition-all">
+                <i class="fas fa-trash mr-2"></i>Delete
+            </button>
+            <button id="cancelDeleteBtn" class="bg-gray-100 text-gray-700 px-6 py-3 font-semibold rounded-xl transition-all hover:bg-gray-200">
+                <i class="fas fa-times mr-2"></i>Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Define confirmDelete and closeDeleteModal as window properties before adding event listeners
+    async function confirmDelete() {
+        const itemId = window.deleteItemIdToConfirm;
+        if (!itemId) return;
+
+        try {
+            const { error } = await supabase
+                .from('item')
+                .delete()
+                .eq('item_id', itemId);
+
+            if (error) {
+                console.error('Error deleting item:', error);
+                alert('Failed to delete item: ' + error.message);
+            } else {
+                await fetchUserPostedItems(); // Await reloading the items list
+                showBanner('Item deleted successfully!', 'success');
+            }
+        } catch (err) {
+            console.error('Unexpected error deleting item:', err);
+            alert('Failed to delete item due to unexpected error.');
+        } finally {
+            window.closeDeleteModal();
+        }
+    }
+
+    window.closeDeleteModal = function closeDeleteModal() {
+        const modal = document.getElementById('deleteConfirmModal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+        window.deleteItemIdToConfirm = null;
+    };
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', window.confirmDelete);
+    document.getElementById('cancelDeleteBtn').addEventListener('click', window.closeDeleteModal);
+
+    // Close modal if user clicks outside the modal content
+    document.getElementById('deleteConfirmModal').addEventListener('click', (event) => {
+        if (event.target === document.getElementById('deleteConfirmModal')) {
+            window.closeDeleteModal();
+        }
+    });
+
+    // Function to show the custom alert modal
+    function showCustomAlert(message) {
+        const modal = document.getElementById('customAlertModal');
+        const modalBody = document.getElementById('customAlertBody');
+        modalBody.textContent = message;
+        modal.style.display = 'flex';
+    }
+
+    // Add event listener to close the custom alert modal
+    document.getElementById('customAlertCloseBtn').addEventListener('click', () => {
+        const modal = document.getElementById('customAlertModal');
+        modal.style.display = 'none';
+    });
+
+    // Close modal if user clicks outside the modal content
+    document.getElementById('customAlertModal').addEventListener('click', (event) => {
+        if (event.target === document.getElementById('customAlertModal')) {
+            event.target.style.display = 'none';
+        }
+    });
+
+    // Replace existing alert calls with showCustomAlert
+    const originalAlert = window.alert;
+    window.alert = showCustomAlert;
+
+</script>
+
+<!-- Custom Alert Modal -->
+<div id="customAlertModal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-50" style="display: none;">
+    <div class="relative top-20 mx-auto p-0 border-0 w-96 max-w-sm">
+        <div class="relative bg-white bg-opacity-95 backdrop-blur-lg border border-white border-opacity-30 rounded-2xl shadow-2xl">
+            <div class="p-8 text-center">
+                <div id="customAlertMessage" class="mx-auto flex items-center justify-center h-16 w-16 bg-blue-100 rounded-full mb-4">
+                    <i class="fas fa-info-circle text-blue-600 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-3" id="modalTitle">Notification</h3>
+                <div class="mb-6">
+                    <p class="text-gray-600" id="customAlertBody">Message goes here.</p>
+                </div>
+                <button id="customAlertCloseBtn" class="action-btn primary w-full py-3 font-semibold rounded-xl transition-all">
+                    <i class="fas fa-check mr-2"></i>OK
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancellation Reason Modal -->
+<div id="cancelReasonModal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-50" style="display: none; justify-content: center; align-items: center;">
+    <div class="relative mx-auto p-0 border-0 w-96 max-w-sm">
+        <div class="relative bg-white bg-opacity-95 backdrop-blur-lg border border-white border-opacity-30 rounded-2xl shadow-2xl">
+            <div class="p-8">
+                <div class="text-center mb-6">
+                    <div class="mx-auto w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-exclamation-circle text-yellow-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">Reason for Cancellation</h3>
+                </div>
+                <div class="mb-6">
+                    <textarea id="cancellationReason" class="w-full p-4 border border-gray-200 rounded-xl resize-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all" rows="4" placeholder="Please provide a reason for cancellation..."></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button id="confirmCancelReasonBtn" class="action-btn danger flex-1 py-3 font-semibold rounded-xl transition-all">
+                        <i class="fas fa-ban mr-2"></i>Confirm
+                    </button>
+                    <button id="closeCancelReasonModalBtn" class="bg-gray-100 text-gray-700 flex-1 py-3 font-semibold rounded-xl transition-all hover:bg-gray-200">
+                        <i class="fas fa-times mr-2"></i>Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div id="error-message" style="
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2000;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 16px 24px;
+        border-radius: 15px;
+        font-weight: 600;
+        display: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        max-width: 90%;
+        text-align: center;
+        font-size: 0.95rem;
+    "></div>
+
+<script>
+    function showBanner(message, type = "error") {
+        const errorMessage = document.getElementById("error-message");
+
+        errorMessage.style.display = "block";
+        
+        if (type === "success") {
+            errorMessage.innerHTML = `<i class="fas fa-check-circle mr-2"></i>Success: ${message}`;
+            errorMessage.style.background = "linear-gradient(135deg, #10b981, #059669)";
+        } else {
+            errorMessage.innerHTML = `<i class="fas fa-exclamation-circle mr-2"></i>Error: ${message}`;
+            errorMessage.style.background = "linear-gradient(135deg, #ef4444, #dc2626)";
+        }
+
+        // Auto-hide after 4 seconds
+        setTimeout(() => {
+            errorMessage.style.display = "none";
+        }, 4000);
+    }
+</script>
+<!-- Loading Overlay -->
+<div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex justify-center items-center z-50" style="display: flex;">
+    <div class="bg-white bg-opacity-95 backdrop-blur-lg border border-white border-opacity-30 rounded-2xl p-8 text-center shadow-2xl">
+        <div class="loading-spinner mb-4">
+            <div class="ring-spinner"></div>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">Loading Profile</h3>
+        <p class="text-gray-600 text-sm">Please wait while we load your data...</p>
+    </div>
+</div>
+
+<style>
+    .ring-spinner {
+        display: inline-block;
+        width: 60px;
+        height: 60px;
+        border: 4px solid rgba(6, 146, 16, 0.2);
+        border-top-color: #069210;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        box-sizing: border-box;
+    }
+    
+    .loading-spinner {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+<script src="../../notification-listener.js"></script>
+</body>
+</html>

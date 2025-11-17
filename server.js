@@ -45,6 +45,12 @@ app.get('/admin.html', (req, res) => {
     res.redirect(301, '/admin/admin.html');
 });
 
+// Redirect legacy ViewProfile.html to new location under /user/viewprofile/
+app.get('/ViewProfile.html', (req, res) => {
+    // Permanent redirect to the new ViewProfile location
+    res.redirect(301, '/user/viewprofile/ViewProfile.html');
+});
+
 // Serve admin-specific asset requests (when admin pages live under /admin/) from public/js
 // This fixes requests such as /admin/js/admin-auth.js -> public/js/admin-auth.js
 app.use('/admin/js', express.static(path.join(__dirname, 'public', 'js')));

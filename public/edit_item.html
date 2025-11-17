@@ -189,7 +189,7 @@
     
             if (!itemId) {
                 alert('No item selected for editing.');
-                window.location.href = 'ViewProfile.html';
+                window.location.href = 'user/viewprofile/ViewProfile.html';
                 return;
             }
     
@@ -396,9 +396,9 @@ if (error) {
 
 showBanner('✅ Item updated successfully!', 'success');
 
-// Wait 1 second, then redirect to ViewProfile.html with cache-busting
+// Wait 1 second, then redirect to user/viewprofile/ViewProfile.html with cache-busting
 setTimeout(() => {
-    const url = new URL('ViewProfile.html', (window.top || window).location.origin);
+    const url = new URL('user/viewprofile/ViewProfile.html', (window.top || window).location.origin);
     url.searchParams.set('t', Date.now());
     (window.top || window).location.href = url.toString();
 }, 1000); // 1 second = 1000 ms
@@ -428,9 +428,9 @@ function showBanner(message, type = "error") {
     // Add event listener for cancel button to redirect the top-level window to full ViewProfile page
     document.getElementById('cancel-button').addEventListener('click', function() {
         if (window.top) {
-            window.top.location.href = 'ViewProfile.html';
+            window.top.location.href = 'user/viewprofile/ViewProfile.html';
         } else {
-            window.location.href = 'ViewProfile.html';
+            window.location.href = 'user/viewprofile/ViewProfile.html';
         }
     });
 

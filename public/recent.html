@@ -501,9 +501,9 @@ function redirectToProfile(studId) {
     // Convert both studId and loggedInStudId to strings for comparison
     if (String(studId) === String(loggedInStudId)) {
         // Redirect to the user's own profile (editable mode)
-        console.log('Redirecting to the user\'s own profile (ViewProfile.html)');
+        console.log('Redirecting to the user\'s own profile (user/viewprofile/ViewProfile.html)');
         // Always navigate top window to open full page
-        window.top.location.href = 'ViewProfile.html';
+        window.top.location.href = 'user/viewprofile/ViewProfile.html';
     } else {
         // Redirect to the visitor mode profile
         console.log('Redirecting to the visitor profile (View_other.html)');
