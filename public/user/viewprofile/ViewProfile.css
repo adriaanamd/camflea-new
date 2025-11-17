@@ -109,8 +109,8 @@ body {
 .nav-menu {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 15px;
+    gap: 4px;
+    padding: 20px;
 }
 
 .sidenav-overlay {
@@ -155,31 +155,55 @@ body {
 
 .nav-link {
     color: white;
-    font-weight: 500;
-    transition: all 0.3s ease;
-    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
     text-decoration: none;
-    padding: 12px 16px;
+    padding: 16px 20px;
     display: flex;
     align-items: center;
     width: 100%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 .nav-link:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.18);
     color: white;
-    transform: translateY(-2px);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.nav-link:active {
+    transform: translateY(-1px) scale(1.01);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+}
+
+.nav-link i {
+    font-size: 1.2rem;
+    margin-right: 12px;
+    width: 20px;
+    text-align: center;
 }
 
 .logout-link {
-    background: rgba(220, 38, 38, 0.2);
-    border: 1px solid rgba(220, 38, 38, 0.3);
-    color: #fca5a5;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.25)) !important;
+    border: 1px solid rgba(239, 68, 68, 0.4) !important;
+    color: #fef2f2 !important;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2) !important;
 }
 
 .logout-link:hover {
-    background: rgba(220, 38, 38, 0.3);
-    color: white;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(220, 38, 38, 0.35)) !important;
+    color: white !important;
+    border-color: rgba(239, 68, 68, 0.6) !important;
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3) !important;
 }
 
 .logo {

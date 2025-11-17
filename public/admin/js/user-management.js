@@ -613,7 +613,7 @@ if (exportUsersBtn) {
 const logoutBtn = document.getElementById('logoutBtn');
 logoutBtn.addEventListener('click', () => {
     // Redirect to lowercase login redirect page
-    window.location.href = '/login_page.html';
+    window.location.href = '/Login_page.html';
 });
 
 window.addEventListener('DOMContentLoaded', async () => {

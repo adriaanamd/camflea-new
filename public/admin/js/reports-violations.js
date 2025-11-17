@@ -62,7 +62,7 @@ async function initializeSupabase() {
 
 
 logoutBtn.addEventListener('click', () => {
-    window.location.href = '/login_page.html';
+    window.location.href = '/Login_page.html';
 });
 
 // PDF Export functionality for Unresolved Reports

@@ -539,7 +539,7 @@ async function fetchLoggedInAdmin() {
     if (sessionError || !sessionData.session) {
         console.error('No active session found for admin:', sessionError);
         // Redirect to login or handle unauthorized access
-        window.location.href = '/login_page.html';
+        window.location.href = '/Login_page.html';
         return null;
     }
     loggedInAdminUUID = sessionData.session.user.id;

@@ -47,10 +47,10 @@
         <!-- Desktop navbar for screens >= 1024px -->
         <nav class="desktop-navbar">
             <div class="desktop-nav-links">
-                <a id="navHomeDesktop" class="nav-link pointer-events-none opacity-50" href="../../main.html">
+                <a id="navHomeDesktop" class="nav-link" href="../../main.html">
                     <i class="fas fa-home mr-2"></i>Home
                 </a>
-                <a id="navPostItemDesktop" class="nav-link pointer-events-none opacity-50" href="../../post_item.html">
+                <a id="navPostItemDesktop" class="nav-link" href="../../post_item.html">
                     <i class="fas fa-plus-circle mr-2"></i>Post Item
                 </a>
             </div>
@@ -269,85 +269,8 @@
     </div>
 </div>
 
-<script>
-    // Define confirmDelete and closeDeleteModal as window properties before adding event listeners
-    async function confirmDelete() {
-        const itemId = window.deleteItemIdToConfirm;
-        if (!itemId) return;
+<script src="ViewProfileMiddleThree.js"></script>
 
-        try {
-            const { error } = await supabase
-                .from('item')
-                .delete()
-                .eq('item_id', itemId);
-
-            if (error) {
-                console.error('Error deleting item:', error);
-                alert('Failed to delete item: ' + error.message);
-            } else {
-                await fetchUserPostedItems(); // Await reloading the items list
-                showBanner('Item deleted successfully!', 'success');
-            }
-        } catch (err) {
-            console.error('Unexpected error deleting item:', err);
-            alert('Failed to delete item due to unexpected error.');
-        } finally {
-            window.closeDeleteModal();
-        }
-    }
-
-    window.closeDeleteModal = function closeDeleteModal() {
-        const modal = document.getElementById('deleteConfirmModal');
-        if (modal) {
-            modal.style.display = 'none';
-        }
-        window.deleteItemIdToConfirm = null;
-    };
-
-    document.getElementById('confirmDeleteBtn').addEventListener('click', window.confirmDelete);
-    document.getElementById('cancelDeleteBtn').addEventListener('click', window.closeDeleteModal);
-
-    // Close modal if user clicks outside the modal content
-    document.getElementById('deleteConfirmModal').addEventListener('click', (event) => {
-        if (event.target === document.getElementById('deleteConfirmModal')) {
-            window.closeDeleteModal();
-        }
-    });
-
-    // Function to show the custom alert modal
-    function showCustomAlert(message) {
-        const modal = document.getElementById('customAlertModal');
-        const modalBody = document.getElementById('customAlertBody');
-        modalBody.textContent = message;
-        modal.style.display = 'flex';
-    }
-
-    // Add event listener to close the custom alert modal
-    document.addEventListener('DOMContentLoaded', function() {
-        const closeBtn = document.getElementById('customAlertCloseBtn');
-        if (closeBtn) {
-            closeBtn.addEventListener('click', () => {
-                const modal = document.getElementById('customAlertModal');
-                modal.style.display = 'none';
-            });
-        }
-
-        // Close modal if user clicks outside the modal content
-        const modal = document.getElementById('customAlertModal');
-        if (modal) {
-            modal.addEventListener('click', (event) => {
-                if (event.target === modal) {
-                    event.target.style.display = 'none';
-                }
-            });
-        }
-    });
-
-    // Replace existing alert calls with showCustomAlert
-    const originalAlert = window.alert;
-    window.alert = showCustomAlert;
-
-</script>
 
 <!-- Custom Alert Modal -->
 <div id="customAlertModal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-50" style="display: none;">
@@ -416,25 +339,9 @@
         font-size: 0.95rem;
     "></div>
 
+<script src="ViewProfileMiddleFour.js"></script>
 <script>
-    function showBanner(message, type = "error") {
-        const errorMessage = document.getElementById("error-message");
 
-        errorMessage.style.display = "block";
-        
-        if (type === "success") {
-            errorMessage.innerHTML = `<i class="fas fa-check-circle mr-2"></i>Success: ${message}`;
-            errorMessage.style.background = "linear-gradient(135deg, #10b981, #059669)";
-        } else {
-            errorMessage.innerHTML = `<i class="fas fa-exclamation-circle mr-2"></i>Error: ${message}`;
-            errorMessage.style.background = "linear-gradient(135deg, #ef4444, #dc2626)";
-        }
-
-        // Auto-hide after 4 seconds
-        setTimeout(() => {
-            errorMessage.style.display = "none";
-        }, 4000);
-    }
 </script>
 <!-- Loading Overlay -->
 <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex justify-center items-center z-50" style="display: flex;">
@@ -473,41 +380,9 @@
     </main>
 </div>
 
+<script src="ViewProfileBelow.js"></script>
 <script>
-// Hamburger menu functionality
-const menuToggle = document.getElementById('menuToggle');
-const sidenav = document.getElementById('sidenav');
-const sidenavOverlay = document.getElementById('sidenavOverlay');
 
-function toggleSidenav() {
-    sidenav.classList.toggle('open');
-    sidenavOverlay.classList.toggle('active');
-}
-
-function closeSidenav() {
-    sidenav.classList.remove('open');
-    sidenavOverlay.classList.remove('active');
-}
-
-menuToggle.addEventListener('click', toggleSidenav);
-sidenavOverlay.addEventListener('click', closeSidenav);
-
-// Close sidenav when navigating on mobile
-const navLinks = document.querySelectorAll('.nav-link');
-navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-        if (window.innerWidth < 1024) {
-            closeSidenav();
-        }
-    });
-});
-
-// Handle window resize
-window.addEventListener('resize', () => {
-    if (window.innerWidth >= 1024) {
-        closeSidenav();
-    }
-});
 </script>
 </body>
 </html>

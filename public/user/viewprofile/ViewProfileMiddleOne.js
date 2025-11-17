@@ -4,8 +4,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const configResponse = await fetch('/api/config');
 const config = await configResponse.json();
 
-const supabaseUrl = config.SUPABASE_URL;
-const supabaseKey = config.SUPABASE_KEY;
+const supabaseUrl = config.supabaseUrl;
+const supabaseKey = config.supabaseKey;
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 window.supabase = supabase; // Attach supabase client to window for global access
