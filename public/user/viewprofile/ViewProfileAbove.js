@@ -74,6 +74,22 @@ window.addEventListener('load', async function () {
     displayProfile();
     updateCounter();
 
+    // Wait for ViewProfileMiddleOne.js module to load and make functions available
+    const waitForFunctions = () => {
+        return new Promise((resolve) => {
+            const check = () => {
+                if (window.fetchUserProfile && window.fetchUserPostedItems) {
+                    resolve();
+                } else {
+                    setTimeout(check, 50); // Check again in 50ms
+                }
+            };
+            check();
+        });
+    };
+
+    await waitForFunctions();
+
     // Await profile and posted items fetch to complete before enabling navigation
     await fetchUserProfile();
     await fetchUserPostedItems();

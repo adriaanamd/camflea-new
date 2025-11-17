@@ -38,6 +38,14 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(bodyParser.json());
 
+// Config endpoint to provide environment variables to frontend
+app.get('/api/config', (req, res) => {
+    res.json({
+        SUPABASE_URL: process.env.SUPABASE_URL,
+        SUPABASE_KEY: process.env.SUPABASE_KEY
+    });
+});
+
 // Redirect legacy admin page path to new location under /admin/
 // Place this BEFORE the static middleware so the redirect takes effect
 app.get('/admin.html', (req, res) => {

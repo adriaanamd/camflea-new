@@ -1,7 +1,12 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
 
-const supabaseUrl = 'https://wuhgqjeijmxsgvnykttj.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1aGdxamVpam14c2d2bnlrdHRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4MjkzMDQsImV4cCI6MjA1ODQwNTMwNH0._lZy7CE2A8HM1hatjGYrMR8QAUi8nk4L_EuV7Fojhwg';
+// Fetch environment variables from server
+const configResponse = await fetch('/api/config');
+const config = await configResponse.json();
+
+const supabaseUrl = config.SUPABASE_URL;
+const supabaseKey = config.SUPABASE_KEY;
+
 const supabase = createClient(supabaseUrl, supabaseKey);
 window.supabase = supabase; // Attach supabase client to window for global access
 
@@ -302,7 +307,7 @@ if (reservedItems.length === 0) {
                     modal.style.display = 'none';
                 });
             }
-            iframe.src = `Detailed_post.html?item_id=${item.item_id}&embedded=1`;
+            iframe.src = `../../Detailed_post.html?item_id=${item.item_id}&embedded=1`;
             modal.style.display = 'flex';
         });
 
@@ -373,7 +378,7 @@ if (otherItems.length === 0) {
                     modal.style.display = 'none';
                 });
             }
-            iframe.src = `Detailed_post.html?item_id=${item.item_id}&embedded=1`;
+            iframe.src = `../../Detailed_post.html?item_id=${item.item_id}&embedded=1`;
             modal.style.display = 'flex';
         });
 
@@ -442,7 +447,7 @@ if (soldItems.length === 0) {
                     modal.style.display = 'none';
                 });
             }
-            iframe.src = `Detailed_post.html?item_id=${item.item_id}&embedded=1`;
+            iframe.src = `../../Detailed_post.html?item_id=${item.item_id}&embedded=1`;
             modal.style.display = 'flex';
         });
 
@@ -1052,10 +1057,10 @@ async function fetchUserProfile() {
 
     // Populate the profile fields
     document.getElementById('userName').innerText = `${user.stud_fname} ${user.stud_lname}`;
-    document.getElementById('userAge').innerText = `Age: ${user.stud_age || ''}`;
-    document.getElementById('userYearLevel').innerText = `Year Level: ${user.stud_year || ''}`;
-    document.getElementById('userCourse').innerText = `Course: ${user.stud_course || ''}`;
-    document.getElementById('userProgram').innerText = `Program: ${user.stud_program || ''}`;
+    document.getElementById('userAge').innerText = `${user.stud_age || ''}`;
+    document.getElementById('userYearLevel').innerText = `${user.stud_year || ''}`;
+    document.getElementById('userCourse').innerText = `${user.stud_course || ''}`;
+    document.getElementById('userProgram').innerText = `${user.stud_program || ''}`;
     document.getElementById('bioDisplay').textContent = user.stud_bio || 'Place your Bio here...';
 
     // Display the profile picture

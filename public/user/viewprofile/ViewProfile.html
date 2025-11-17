@@ -65,59 +65,87 @@
 <div class="content-wrapper max-w-6xl mx-auto p-6">
     <div class="profile-layout flex flex-col lg:flex-row gap-8 mb-8">
         <!-- Profile Card -->
-        <div class="profile-card flex flex-col sm:flex-row items-center justify-between w-full lg:w-2/5 relative">
-            <!-- Profile Picture -->
-            <div class="flex-shrink-0 mb-4 sm:mb-0">
-                <label for="profilePictureInput" class="cursor-pointer block">
-                    <img
-                        id="profilePicture"
-                        alt="Profile Picture"
-                        class="profile-picture h-24 w-24 rounded-full object-cover"
-                        src="../../Homepage_images/circle-user.png"
-                    />
-                    <div class="text-center mt-2 text-xs opacity-70">
-                        <i class="fas fa-camera mr-1"></i>Change Photo
+        <div class="profile-card flex flex-col w-full lg:w-2/5 relative">
+            <!-- Profile Header -->
+            <div class="profile-header flex items-center justify-between mb-6">
+                <div class="flex items-center space-x-4">
+                    <!-- Profile Picture -->
+                    <div class="profile-picture-container">
+                        <label for="profilePictureInput" class="cursor-pointer block">
+                            <img
+                                id="profilePicture"
+                                alt="Profile Picture"
+                                class="profile-picture h-20 w-20 rounded-full object-cover"
+                                src="../../Homepage_images/circle-user.png"
+                            />
+                            <div class="profile-picture-overlay">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                        </label>
+                        <input
+                            id="profilePictureInput"
+                            type="file"
+                            accept="image/*"
+                            class="hidden"
+                            onchange="uploadProfilePicture(event)"
+                        />
                     </div>
-                </label>
-                <input
-                    id="profilePictureInput"
-                    type="file"
-                    accept="image/*"
-                    class="hidden"
-                    onchange="uploadProfilePicture(event)"
-                />
-            </div>
-            
-            <!-- Student Information -->
-            <div class="text-center sm:text-left flex-grow px-4">
-                <h1 id="userName" class="text-2xl font-bold mb-3">User Name</h1>
-                <div class="space-y-1 text-sm opacity-90">
-                    <p id="userAge"><i class="fas fa-birthday-cake mr-2 w-4"></i>Age: </p>
-                    <p id="userYearLevel"><i class="fas fa-graduation-cap mr-2 w-4"></i>Year Level: </p>
-                    <p id="userCourse"><i class="fas fa-book mr-2 w-4"></i>Course: </p>
-                    <p id="userProgram"><i class="fas fa-university mr-2 w-4"></i>Program: </p>
+                    
+                    <!-- Name and Rating -->
+                    <div class="profile-info">
+                        <h1 id="userName" class="profile-name">User Name</h1>
+                        <div class="rating-container">
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <span class="rating-text">0.0 (0)</span>
+                        </div>
+                    </div>
                 </div>
-                <p id="userSchool" class="hidden">School Name</p>
-                <div class="flex items-center space-x-2 mt-3 justify-center sm:justify-start">
-                    <i class="fas fa-star text-yellow-400"></i>
-                    <span class="font-semibold">0.0 (0)</span>
+                
+                <!-- Program Logo -->
+                <div class="program-logo-container">
+                    <img
+                        id="programLogo"
+                        alt="Program Logo"
+                        class="program-logo"
+                        src="../../Program_images/ccs.png"
+                        style="display: none;"
+                    />
                 </div>
             </div>
             
-            <!-- Program Logo -->
-            <div class="flex-shrink-0">
-                <img
-                    id="programLogo"
-                    alt="Program Logo"
-                    class="h-20 w-20 rounded-full object-cover border-2 border-white border-opacity-30"
-                    src="../../Program_images/ccs.png"
-                    style="display: none;"
-                />
+            <!-- Student Details Grid -->
+            <div class="student-details-grid">
+                <div class="detail-item">
+                    <i class="fas fa-birthday-cake detail-icon"></i>
+                    <span class="detail-label">Age:</span>
+                    <span id="userAge" class="detail-value"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-graduation-cap detail-icon"></i>
+                    <span class="detail-label">Year Level:</span>
+                    <span id="userYearLevel" class="detail-value"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-book detail-icon"></i>
+                    <span class="detail-label">Program:</span>
+                    <span id="userCourse" class="detail-value"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-university detail-icon"></i>
+                    <span class="detail-label">Department:</span>
+                    <span id="userProgram" class="detail-value"></span>
+                </div>
             </div>
             
-            <a class="absolute bottom-4 right-4 text-white text-sm opacity-70 hover:opacity-100 transition-opacity" href="../../Reset_password.html">
-                <i class="fas fa-key mr-1"></i>Reset password
-            </a>
+            <p id="userSchool" class="hidden">School Name</p>
+            
+            <!-- Reset Password Button -->
+            <div class="password-button-container">
+                <button onclick="window.location.href='../../Reset_password.html'" class="change-password-btn">
+                    <i class="fas fa-key"></i>
+                    <span>Change Password</span>
+                </button>
+            </div>
         </div>
         
         <!-- Bio Section -->
@@ -295,15 +323,23 @@
     }
 
     // Add event listener to close the custom alert modal
-    document.getElementById('customAlertCloseBtn').addEventListener('click', () => {
-        const modal = document.getElementById('customAlertModal');
-        modal.style.display = 'none';
-    });
+    document.addEventListener('DOMContentLoaded', function() {
+        const closeBtn = document.getElementById('customAlertCloseBtn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                const modal = document.getElementById('customAlertModal');
+                modal.style.display = 'none';
+            });
+        }
 
-    // Close modal if user clicks outside the modal content
-    document.getElementById('customAlertModal').addEventListener('click', (event) => {
-        if (event.target === document.getElementById('customAlertModal')) {
-            event.target.style.display = 'none';
+        // Close modal if user clicks outside the modal content
+        const modal = document.getElementById('customAlertModal');
+        if (modal) {
+            modal.addEventListener('click', (event) => {
+                if (event.target === modal) {
+                    event.target.style.display = 'none';
+                }
+            });
         }
     });
 
@@ -473,7 +509,5 @@ window.addEventListener('resize', () => {
     }
 });
 </script>
-
-<script src="../../notification-listener.js"></script>
 </body>
 </html>
