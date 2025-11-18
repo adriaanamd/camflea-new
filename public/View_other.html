@@ -303,19 +303,20 @@
             border-color: rgba(255, 255, 255, 0.6);
         }
 
-        .student-details {
+        .student-details-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
+            gap: 16px;
             margin-top: 20px;
         }
 
         .detail-item {
-            font-size: 14px;
-            color: rgba(255, 255, 255, 0.9);
-            padding: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
             background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
+            border-radius: 12px;
             border: 1px solid rgba(255, 255, 255, 0.2);
             transition: all 0.3s ease;
         }
@@ -323,6 +324,28 @@
         .detail-item:hover {
             background: rgba(255, 255, 255, 0.15);
             transform: translateY(-2px);
+        }
+
+        .detail-icon {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            width: 16px;
+            text-align: center;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+            min-width: fit-content;
+        }
+
+        .detail-value {
+            font-size: 13px;
+            color: white;
+            font-weight: 600;
+            flex: 1;
+            text-align: right;
         }
 
         .action-buttons {
@@ -624,7 +647,7 @@
                 gap: 16px;
             }
             
-            .student-details {
+            .student-details-grid {
                 grid-template-columns: 1fr;
             }
             
@@ -919,11 +942,27 @@
             </div>
             
             <!-- Student Details Grid -->
-            <div class="student-details">
-                <div class="detail-item" id="userAge">Age: </div>
-                <div class="detail-item" id="userYearLevel">Year Level: </div>
-                <div class="detail-item" id="userCourse">Course: </div>
-                <div class="detail-item" id="userProgram">Program: </div>
+            <div class="student-details-grid">
+                <div class="detail-item">
+                    <i class="fas fa-birthday-cake detail-icon"></i>
+                    <span class="detail-label">Age:</span>
+                    <span id="userAge" class="detail-value"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-graduation-cap detail-icon"></i>
+                    <span class="detail-label">Year Level:</span>
+                    <span id="userYearLevel" class="detail-value"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-book detail-icon"></i>
+                    <span class="detail-label">Program:</span>
+                    <span id="userCourse" class="detail-value"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-university detail-icon"></i>
+                    <span class="detail-label">Department:</span>
+                    <span id="userProgram" class="detail-value"></span>
+                </div>
             </div>
             
             <p id="userSchool" style="display: none;">School Name</p>
@@ -1085,10 +1124,10 @@
         profilePicture.src = user.stud_picture || 'Homepage_images/circle-user.png';
 
         // Display additional fields
-        document.getElementById('userAge').innerText = `Age: ${user.stud_age || ''}`;
-        document.getElementById('userYearLevel').innerText = `Year Level: ${user.stud_year || ''}`;
-        document.getElementById('userCourse').innerText = `Course: ${user.stud_course || ''}`;
-        document.getElementById('userProgram').innerText = `Program: ${user.stud_program || ''}`;
+        document.getElementById('userAge').innerText = user.stud_age || '';
+        document.getElementById('userYearLevel').innerText = user.stud_year || '';
+        document.getElementById('userCourse').innerText = user.stud_course || '';
+        document.getElementById('userProgram').innerText = user.stud_program || '';
 
         // Display the program logo based on program
         const programLogo = document.getElementById('programLogo');
