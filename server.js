@@ -1,7 +1,5 @@
 require("dotenv").config();
 
-console.log('SUPABASE_SERVICE_ROLE_KEY:', process.env.SUPABASE_SERVICE_ROLE_KEY);
-
 const express = require("express");
 const bodyParser = require('body-parser');
 const cors = require("cors");
