@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Profile Visitor View</title>
+        <script src="modal-system.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(to right, #e0eafc, #cfdef3);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Navigation Styles */
+        .navbar-header {
+            background-color: #069210;
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            flex: 1;
+            text-align: center;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            margin-right: 15px;
+        }
+
+        .menu-toggle:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .layout-container {
+            display: flex;
+            flex: 1;
+            position: relative;
+        }
+
+        .sidenav {
+            width: 250px;
+            background-color: #069210;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 20px;
+        }
+
+        .sidenav-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 98;
+        }
+
+        .main-content {
+            flex: 1;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        /* Desktop navbar - visible on screens >= 1024px */
+        .desktop-navbar {
+            background-color: #069210;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .desktop-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .desktop-logout {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 12px;
+            text-decoration: none;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.18);
+            color: white;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-link:active {
+            transform: translateY(-1px) scale(1.01);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-link i {
+            font-size: 1.2rem;
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .logout-link {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.25)) !important;
+            border: 1px solid rgba(239, 68, 68, 0.4) !important;
+            color: #fef2f2 !important;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2) !important;
+        }
+
+        .logout-link:hover {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(220, 38, 38, 0.35)) !important;
+            color: white !important;
+            border-color: rgba(239, 68, 68, 0.6) !important;
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3) !important;
+        }
+
+        .logo {
+            filter: brightness(0) invert(1);
+        }
+
+        /* Mobile Responsive Styles - Below 1024px */
+        @media (max-width: 1023px) {
+            .menu-toggle {
+                display: block;
+            }
+            
+            .sidenav {
+                position: fixed;
+                left: 0;
+                top: 100px;
+                height: calc(100vh - 100px);
+                z-index: 99;
+                transform: translateX(-100%);
+            }
+            
+            .sidenav.open {
+                transform: translateX(0);
+            }
+            
+            .sidenav-overlay.active {
+                display: block;
+            }
+            
+            .desktop-navbar {
+                display: none;
+            }
+        }
+
+        /* Desktop - 1024px and above */
+        @media (min-width: 1024px) {
+            .navbar-header {
+                display: none;
+            }
+            
+            .sidenav {
+                display: none;
+            }
+            
+            .desktop-navbar {
+                display: flex;
+            }
+        }
+
+        /* Bio display styling */
+        #bioDisplay {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            background-color: #D9D9D9;
+            color: #069210;
+        }
+
+        /* Profile Card Styles */
+        .profile-card {
+            background: #069210;
+            border: 1px solid #037a12;
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-card:hover {
+            background: #037a12;
+            transform: translateY(-5px);
+        }
+
+        .profile-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 20px;
+        }
+
+        .profile-picture {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            width: 96px;
+            height: 96px;
+        }
+
+        .profile-picture:hover {
+            transform: scale(1.05);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .profile-info {
+            flex-grow: 1;
+        }
+
+        .profile-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .rating-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rating-text {
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .program-logo {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .program-logo:hover {
+            transform: scale(1.1);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .student-details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .detail-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .detail-icon {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            width: 16px;
+            text-align: center;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+            min-width: fit-content;
+        }
+
+        .detail-value {
+            font-size: 13px;
+            color: white;
+            font-weight: 600;
+            flex: 1;
+            text-align: right;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .action-btn.primary {
+            background: rgba(255, 255, 255, 0.9);
+            color: #069210;
+        }
+
+        .action-btn.primary:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .action-btn.danger {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.8), rgba(220, 38, 38, 0.9));
+            color: white;
+        }
+
+        .action-btn.danger:hover {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.9), rgba(220, 38, 38, 1));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Bio Styles */
+        .bio-container {
+            position: relative;
+            min-height: 120px;
+            background: #f8f8f8;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .bio-container:hover {
+            background: #f5f5f5;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .bio-outer-container {
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .bio-outer-container:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Items Section Styles */
+        .items-section {
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .items-section:hover {
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header {
+            background: #069210;
+            color: white;
+            padding: 20px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .section-content {
+            padding: 25px;
+        }
+
+        /* Item Cards */
+        #bioDisplay:empty::before {
+            content: "No bio provided.";
+            color: #808080;
+        }
+        .bio-container {
+            position: relative;
+            min-height: 40px;
+            height: 105px;
+            background-color: #D9D9D9;
+            border-radius: 5px;
+            padding: 8px;
+            overflow: hidden;
+        }
+        .bio-outer-container {
+            background-color: #D9D9D9;
+            border-radius: 5px;
+        }
+        @media (max-width: 1024px) {
+            .max-w-6xl.flex.space-x-6 {
+                flex-direction: column !important;
+                gap: 1.5rem !important;
+            }
+            .max-w-6xl.flex.space-x-6 > div {
+                width: 100% !important;
+            }
+        }
+        .items-section-row {
+            display: flex !important;
+            flex-direction: row !important;
+            gap: 1.5rem !important;
+        }
+        .items-section-row > div {
+            width: 33.3333% !important;
+        }
+        @media (max-width: 1024px) {
+            .items-section-row {
+                flex-direction: column !important;
+                gap: 1.5rem !important;
+            }
+            .items-section-row > div {
+                width: 100% !important;
+            }
+        }
+        #currentlySellingItemsContainer,
+        #userItemsContainer,
+        #soldItemsContainer {
+            display: flex;
+            flex-direction: row;
+            gap: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+        #currentlySellingItemsContainer > div,
+        #userItemsContainer > div,
+        #soldItemsContainer > div {
+            min-width: 260px;
+            max-width: 260px;
+            flex: 0 0 auto;
+        }
+        .item-card {
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        .item-card:hover {
+            background: white;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            border-color: #069210;
+        }
+        .item-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .item-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .item-card .price-time {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .item-card .price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #069210;
+            flex-shrink: 0;
+        }
+
+        .item-card .time-ago {
+            font-size: 0.8rem;
+            color: #666;
+            flex-shrink: 0;
+        }
+
+        .item-card .condition {
+            display: inline-block;
+            background: rgba(6, 146, 16, 0.1);
+            color: #069210;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            border: 1px solid rgba(6, 146, 16, 0.2);
+            align-self: flex-start;
+            flex-shrink: 0;
+        }
+        .item-card .rating-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .item-card .rating {
+            color: #f59e0b;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .item-card .rating i {
+            color: #FFD700;
+            margin-right: 4px;
+        }
+
+        .item-card .status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+        .item-card-status {
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-align: left;
+            color: #069210;
+            margin-top: 0;
+        }
+        .item-card-status.sold {
+            color: #f44336;
+        }
+
+        /* Additional empty message styles */
+        .empty-message {
+            text-align: center;
+            color: rgba(0, 0, 0, 0.6);
+            font-style: italic;
+            padding: 40px;
+            font-size: 1rem;
+        }
+
+        .empty-message i {
+            display: block;
+            margin-bottom: 16px;
+            font-size: 3rem;
+            color: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .profile-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .profile-header {
+                flex-direction: column;
+                gap: 16px;
+            }
+            
+            .student-details-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Feedback Section */
+        .feedback-section {
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .feedback-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .feedback-list li {
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+
+        .feedback-list li:last-child {
+            border-bottom: none;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: rgba(0, 0, 0, 0.6);
+            font-style: italic;
+            padding: 40px;
+            font-size: 1rem;
+        }
+
+        /* Content wrapper adjustment */
+        .content-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .student-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .content-wrapper {
+                padding: 20px;
+            }
+
+            .profile-card {
+                margin-bottom: 24px;
+            }
+
+            .action-buttons {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                padding: 16px;
+            }
+
+            .profile-card {
+                padding: 20px;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-picture {
+                margin-bottom: 16px;
+            }
+
+            #currentlySellingItemsContainer > div,
+            #userItemsContainer > div,
+            #soldItemsContainer > div {
+                min-width: 250px;
+                max-width: 250px;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Feedback Section */
+        .feedback-section {
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .feedback-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .feedback-list li {
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+
+        .feedback-list li:last-child {
+            border-bottom: none;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: rgba(0, 0, 0, 0.6);
+            font-style: italic;
+            padding: 40px;
+            font-size: 1rem;
+        }
+
+        /* Content wrapper adjustment */
+        .content-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .student-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .content-wrapper {
+                padding: 20px;
+            }
+
+            .profile-card {
+                margin-bottom: 24px;
+            }
+
+            .action-buttons {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                padding: 16px;
+            }
+
+            .profile-card {
+                padding: 20px;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-picture {
+                margin-bottom: 16px;
+            }
+
+            #currentlySellingItemsContainer > div,
+            #userItemsContainer > div,
+            #soldItemsContainer > div {
+                min-width: 250px;
+                max-width: 250px;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+<header class="navbar-header">
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+        ☰
+    </button>
+    <div class="header-content">
+        <img alt="CamFlea Logo" class="logo h-16 w-35" src="../../Homepage_images/LOGO_WHITE.png"/>
+    </div>
+</header>
+
+<div class="sidenav-overlay" id="sidenavOverlay"></div>
+<div class="layout-container">
+    <aside class="sidenav" id="sidenav">
+        <nav class="nav-menu">
+            <a id="navHome" class="nav-link" href="../../main.html">
+                <i class="fas fa-home mr-2"></i>Home
+            </a>
+            <a class="nav-link logout-link" href="../../index.html">
+                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </a>
+        </nav>
+    </aside>
+    
+    <main class="main-content">
+        <!-- Desktop navbar for screens >= 1024px -->
+        <nav class="desktop-navbar">
+            <div class="desktop-nav-links">
+                <a id="navHomeDesktop" class="nav-link" href="../../main.html">
+                    <i class="fas fa-home mr-2"></i>Home
+                </a>
+            </div>
+            <img alt="CamFlea Logo" class="logo h-16 w-35" src="../../Homepage_images/LOGO_WHITE.png"/>
+            <div class="desktop-logout">
+                <a class="nav-link logout-link" href="../../Login_page.html">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </a>
+            </div>
+        </nav>
+
+<!-- Profile Section -->
+<div class="content-wrapper max-w-6xl mx-auto p-6">
+    <div class="profile-layout flex flex-col lg:flex-row gap-8 mb-8">
+        <!-- Profile Card -->
+        <div class="profile-card flex flex-col w-full lg:w-2/5 relative">
+            <!-- Profile Header -->
+            <div class="profile-header flex items-center justify-between mb-6">
+                <div class="flex items-center space-x-4">
+                    <!-- Profile Picture -->
+                    <div class="flex-shrink-0">
+                        <img
+                            id="profilePicture"
+                            alt="Profile Picture"
+                            class="profile-picture rounded-full object-cover"
+                            src="../../Homepage_images/circle-user.png"
+                        />
+                    </div>
+                    
+                    <!-- Name and Rating -->
+                    <div class="profile-info">
+                        <h2 id="userName" class="profile-name">User Name</h2>
+                        <div class="rating-container">
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <span id="visitorStars" class="rating-text">0.0 (0)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Program Logo -->
+                <div class="flex-shrink-0">
+                    <img
+                        id="programLogo"
+                        alt="Program Logo"
+                        class="program-logo"
+                        src="../../Program_images/ccs.png"
+                        style="display: none;"
+                    />
+                </div>
+            </div>
+            
+            <!-- Student Details Grid -->
+            <div class="student-details-grid">
+                <div class="detail-item">
+                    <i class="fas fa-birthday-cake detail-icon"></i>
+                    <span class="detail-label">Age:</span>
+                    <span id="userAge" class="detail-value"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-graduation-cap detail-icon"></i>
+                    <span class="detail-label">Year Level:</span>
+                    <span id="userYearLevel" class="detail-value"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-book detail-icon"></i>
+                    <span class="detail-label">Program:</span>
+                    <span id="userCourse" class="detail-value"></span>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-university detail-icon"></i>
+                    <span class="detail-label">Department:</span>
+                    <span id="userProgram" class="detail-value"></span>
+                </div>
+            </div>
+            
+            <p id="userSchool" style="display: none;">School Name</p>
+            
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button id="messageButton" class="action-btn primary">
+                    <i class="fas fa-envelope mr-2"></i>Message
+                </button>
+                <button id="reportButton" class="action-btn danger">
+                    <i class="fas fa-flag mr-2"></i>Report
+                </button>
+            </div>
+        </div>
+        
+        <!-- Bio Section -->
+        <div class="flex-1">
+            <div class="bio-outer-container">
+                <div class="bio-container">
+                    <div id="bioDisplay"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Items Sections -->
+<div class="content-wrapper max-w-6xl mx-auto p-6">
+    <div class="space-y-8">
+        <!-- Currently Selling Items -->
+        <div class="items-section">
+            <div class="section-header">
+                <i class="fas fa-store mr-3"></i>Currently Selling Items
+            </div>
+            <div class="section-content">
+                <div id="currentlySellingItemsContainer">
+                    <p id="noCurrentlySellingItemsMessage" class="empty-message">
+                        <i class="fas fa-box-open text-4xl mb-4 block"></i>
+                        No currently selling items...
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Items Posted -->
+        <div class="items-section">
+            <div class="section-header">
+                <i class="fas fa-list mr-3"></i>Items Posted
+            </div>
+            <div class="section-content">
+                <div id="userItemsContainer">
+                    <p id="noItemsMessage" class="empty-message">
+                        <i class="fas fa-plus-circle text-4xl mb-4 block"></i>
+                        No posted items yet...
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sold Items -->
+        <div class="items-section">
+            <div class="section-header">
+                <i class="fas fa-check-circle mr-3"></i>Sold Items
+            </div>
+            <div class="section-content">
+                <div id="soldItemsContainer">
+                    <p id="noSoldItemsMessage" class="empty-message">
+                        <i class="fas fa-handshake text-4xl mb-4 block"></i>
+                        No sold items yet...
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="content-wrapper max-w-6xl mx-auto p-6">
+    <!-- Feedback Section -->
+    <div class="feedback-section">
+        <div class="section-header">
+            <i class="fas fa-comments mr-3"></i>Buyer's Feedback
+        </div>
+        <div class="section-content">
+            <ul id="feedbackList" class="feedback-list">
+                <li class="empty-message">
+                    <i class="fas fa-comment-alt text-4xl mb-4 block"></i>
+                    No feedback received yet.
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+    // --- Visitor Mode: you must provide the user id as a query param like ?stud_id=123 ---
+    function getQueryParam(param) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(param);
+    }
+
+    const supabaseUrl = 'https://wuhgqjeijmxsgvnykttj.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1aGdxamVpam14c2d2bnlrdHRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4MjkzMDQsImV4cCI6MjA1ODQwNTMwNH0._lZy7CE2A8HM1hatjGYrMR8QAUi8nk4L_EuV7Fojhwg';
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    function timeAgo(createdAt) {
+        const now = new Date();
+        const createdDate = new Date(createdAt);
+        const diffInSeconds = Math.floor((now - createdDate) / 1000);
+
+        if (diffInSeconds < 60) {
+            return `${diffInSeconds} second${diffInSeconds === 1 ? '' : 's'} ago`;
+        }
+        const diffInMinutes = Math.floor(diffInSeconds / 60);
+        if (diffInMinutes < 60) {
+            return `${diffInMinutes} minute${diffInMinutes === 1 ? '' : 's'} ago`;
+        }
+        const diffInHours = Math.floor(diffInMinutes / 60);
+        if (diffInHours < 24) {
+            return `${diffInHours} hour${diffInHours === 1 ? '' : 's'} ago`;
+        }
+        const diffInDays = Math.floor(diffInHours / 24);
+        if (diffInDays < 7) {
+            return `${diffInDays} day${diffInDays === 1 ? '' : 's'} ago`;
+        }
+        const diffInWeeks = Math.floor(diffInDays / 7);
+        if (diffInWeeks < 4) {
+            return `${diffInWeeks} week${diffInWeeks === 1 ? '' : 's'} ago`;
+        }
+        const diffInMonths = Math.floor(diffInDays / 30);
+        return `${diffInMonths} month${diffInMonths === 1 ? '' : 's'} ago`;
+    }
+
+    async function fetchProfile(studId) {
+        const { data: user, error } = await supabase
+            .from('student')
+            .select('stud_fname, stud_lname, stud_school, stud_bio, stud_picture, stud_age, stud_course, stud_program, stud_year')
+            .eq('stud_id', studId)
+            .single();
+
+        if (error || !user) {
+            document.getElementById('userName').innerText = "Unknown User";
+            document.getElementById('userSchool').innerText = "";
+            document.getElementById('bioDisplay').textContent = "";
+            document.getElementById('profilePicture').src = "Homepage_images/circle-user.png";
+            document.getElementById('userAge').innerText = "Age: ";
+            document.getElementById('userYearLevel').innerText = "Year Level: ";
+            document.getElementById('userCourse').innerText = "Course: ";
+            document.getElementById('userProgram').innerText = "Program: ";
+            return;
+        }
+
+        document.getElementById('userName').innerText = `${user.stud_fname} ${user.stud_lname}`;
+        document.getElementById('userSchool').innerText = user.stud_school;
+        document.getElementById('bioDisplay').textContent = user.stud_bio || '';
+
+        // Display the profile picture
+        const profilePicture = document.getElementById('profilePicture');
+        profilePicture.src = user.stud_picture || 'Homepage_images/circle-user.png';
+
+        // Display additional fields
+        document.getElementById('userAge').innerText = user.stud_age || '';
+        document.getElementById('userYearLevel').innerText = user.stud_year || '';
+        document.getElementById('userCourse').innerText = user.stud_course || '';
+        document.getElementById('userProgram').innerText = user.stud_program || '';
+
+        // Display the program logo based on program
+        const programLogo = document.getElementById('programLogo');
+        if (programLogo && user.stud_program) {
+            const programName = user.stud_program.toLowerCase().trim();
+            let programImagePath = '';
+            
+            switch(programName) {
+                case 'ccs':
+                    programImagePath = '../../Program_images/ccs.png';
+                    break;
+                case 'cba':
+                    programImagePath = '../../Program_images/cba.png';
+                    break;
+                case 'chtm':
+                    programImagePath = '../../Program_images/chtm.png';
+                    break;
+                case 'cahs':
+                    programImagePath = '../../Program_images/cahs.png';
+                    break;
+                case 'ceas':
+                    programImagePath = '../../Program_images/ceas.png';
+                    break;
+            }
+            
+            if (programImagePath) {
+                programLogo.src = programImagePath;
+                programLogo.style.display = 'block';
+            }
+        }
+    }
+
+    async function fetchUserPostedItems(studId) {
+        try {
+            // Fetch user's posted items from Supabase
+            const { data: items, error } = await supabase
+                .from('item')
+                .select('item_id, item_name, item_price, item_price_type, item_price_min, item_price_max, item_condition, item_type, item_status, photos, created_at')
+                .eq('stud_id', studId);
+
+            // Fetch user's average rating
+            const { data: feedbacks, error: feedbackError } = await supabase
+                .from('feedback')
+                .select('stars')
+                .eq('seller_id', studId);
+
+            let avgRating = 0;
+            let ratingCount = 0;
+            if (feedbacks && feedbacks.length > 0) {
+                const totalStars = feedbacks.reduce((sum, fb) => sum + fb.stars, 0);
+                avgRating = totalStars / feedbacks.length;
+                ratingCount = feedbacks.length;
+            }
+
+            // Update the profile rating display
+            const ratingSpan = document.getElementById('visitorStars');
+            if (ratingSpan) {
+                ratingSpan.textContent = `${avgRating.toFixed(1)} (${ratingCount})`;
+            }
+
+            const sellingContainer = document.getElementById('currentlySellingItemsContainer');
+            const postedContainer = document.getElementById('userItemsContainer');
+            const soldContainer = document.getElementById('soldItemsContainer');
+            sellingContainer.innerHTML = '';
+            postedContainer.innerHTML = '';
+            soldContainer.innerHTML = '';
+
+            let noSellingMessage = document.getElementById('noCurrentlySellingItemsMessage');
+            let noItemsMessage = document.getElementById('noItemsMessage');
+            let noSoldMessage = document.getElementById('noSoldItemsMessage');
+            if (!noSellingMessage) {
+                noSellingMessage = document.createElement('p');
+                noSellingMessage.id = 'noCurrentlySellingItemsMessage';
+                noSellingMessage.className = 'text-gray-500';
+                noSellingMessage.textContent = "No currently selling items...";
+                sellingContainer.appendChild(noSellingMessage);
+            }
+            if (!noItemsMessage) {
+                noItemsMessage = document.createElement('p');
+                noItemsMessage.id = 'noItemsMessage';
+                noItemsMessage.className = 'text-gray-500';
+                noItemsMessage.textContent = "No posted items yet...";
+                postedContainer.appendChild(noItemsMessage);
+            }
+            if (!noSoldMessage) {
+                noSoldMessage = document.createElement('p');
+                noSoldMessage.id = 'noSoldItemsMessage';
+                noSoldMessage.className = 'text-gray-500';
+                noSoldMessage.textContent = "No sold items yet...";
+                soldContainer.appendChild(noSoldMessage);
+            }
+
+            if (!items || items.length === 0) {
+                noSellingMessage.style.display = 'block';
+                noItemsMessage.style.display = 'block';
+                noSoldMessage.style.display = 'block';
+                return;
+            }
+
+            // Separate items by status
+            const reservedItems = items.filter(item => item.item_status === 'reserved');
+            const otherItems = items.filter(item => item.item_status === 'available');
+            const soldItems = items.filter(item => item.item_status === 'sold');
+
+            // Helper function to create item card
+            const createItemCard = (item) => {
+                const photoUrl = item.photos?.[0] || 'https://via.placeholder.com/250x200?text=No+Image';
+                const timePosted = timeAgo(item.created_at);
+
+                let priceDisplay = '';
+                if (item.item_price_type === 'single') {
+                    priceDisplay = `PHP${item.item_price}`;
+                } else if (item.item_price_type === 'range') {
+                    priceDisplay = `PHP${item.item_price_min} - PHP${item.item_price_max}`;
+                } else if (item.item_price_type === 'hidden') {
+                    priceDisplay = 'Price hidden';
+                } else {
+                    priceDisplay = 'Price not available';
+                }
+
+                const itemCard = document.createElement('div');
+                itemCard.className = 'item-card';
+
+                itemCard.innerHTML = `
+                    <img src="${photoUrl}" alt="${item.item_name}">
+                    <h3>${item.item_name}</h3>
+                    <div class="price-time">
+                        <span class="price">${priceDisplay}</span>
+                        <span class="time-ago">${timePosted}</span>
+                    </div>
+                    <div class="condition">${item.item_condition}</div>
+                    <div class="rating-status">
+                        <span class="rating"><i class="fas fa-star"></i> ${avgRating.toFixed(1)} (${ratingCount})</span>
+                        <span class="status" style="color: ${item.item_status === 'available' ? 'green' : item.item_status === 'reserved' ? 'orange' : 'gray'};">${item.item_status.charAt(0).toUpperCase() + item.item_status.slice(1)}</span>
+                    </div>
+                `;
+
+                itemCard.addEventListener('click', () => {
+                    const modal = document.getElementById('detailedPostModal');
+                    const iframe = document.getElementById('detailedPostIframe');
+                    iframe.src = `Detailed_post.html?item_id=${encodeURIComponent(item.item_id)}&embedded=1`;
+                    modal.style.display = 'flex';
+                });
+
+                return itemCard;
+            };
+
+            // Render reserved items
+            if (reservedItems.length === 0) {
+                noSellingMessage.style.display = 'block';
+            } else {
+                noSellingMessage.style.display = 'none';
+                reservedItems.forEach(item => {
+                    sellingContainer.appendChild(createItemCard(item));
+                });
+            }
+
+            // Render other items
+            if (otherItems.length === 0) {
+                noItemsMessage.style.display = 'block';
+            } else {
+                noItemsMessage.style.display = 'none';
+                otherItems.forEach(item => {
+                    postedContainer.appendChild(createItemCard(item));
+                });
+            }
+
+            // Render sold items
+            if (soldItems.length === 0) {
+                noSoldMessage.style.display = 'block';
+            } else {
+                noSoldMessage.style.display = 'none';
+                soldItems.forEach(item => {
+                    soldContainer.appendChild(createItemCard(item));
+                });
+            }
+        } catch (error) {
+            console.error('Error in fetchUserPostedItems:', error);
+        }
+    }
+
+    async function fetchFeedback(studId) {
+        const { data, error } = await supabase
+            .from('feedback')
+            .select(`
+                feedback_id,
+                item:item_id (
+                    item_name
+                ),
+                stars,
+                comment,
+                created_at,
+                buyer:buyer_id (
+                    stud_fname,
+                    stud_lname
+                )
+            `)
+            .eq('seller_id', studId)
+            .order('created_at', { ascending: false });
+
+        return error ? [] : data;
+    }
+
+    async function renderFeedback(studId) {
+        const feedbackList = document.getElementById('feedbackList');
+        feedbackList.innerHTML = '';
+        const feedbacks = await fetchFeedback(studId);
+
+        // Calculate average stars
+        let totalStars = 0;
+        let count = 0;
+        if (feedbacks && feedbacks.length > 0) {
+            feedbacks.forEach(fb => {
+                totalStars += fb.stars;
+                count++;
+            });
+        }
+        const avgStars = count > 0 ? (totalStars / count) : 0;
+
+        // Update average star rating display in profile section
+        const ratingSpan = document.getElementById('visitorStars');
+        if (ratingSpan) {
+            ratingSpan.textContent = `${avgStars.toFixed(1)} (${count})`;
+        }
+
+        if (!feedbacks || feedbacks.length === 0) {
+            const emptyMsg = document.createElement('li');
+            emptyMsg.className = 'empty-message';
+            emptyMsg.textContent = 'No feedback received yet.';
+            feedbackList.appendChild(emptyMsg);
+            return;
+        }
+
+        feedbacks.forEach(fb => {
+            const li = document.createElement('li');
+            li.style.borderBottom = '1px solid #eee';
+            li.style.padding = '8px 5px';
+
+            const starsSpan = document.createElement('span');
+            starsSpan.style.color = '#FFD700';
+            starsSpan.style.fontSize = '18px';
+            starsSpan.style.marginRight = '10px';
+            starsSpan.textContent = '★'.repeat(fb.stars) + '☆'.repeat(5 - fb.stars);
+
+            const buyerSpan = document.createElement('span');
+            buyerSpan.style.fontWeight = 'bold';
+            buyerSpan.textContent = `${fb.buyer.stud_fname} ${fb.buyer.stud_lname}`;
+
+            const itemSpan = document.createElement('span');
+            itemSpan.style.fontStyle = 'italic';
+            itemSpan.style.marginLeft = '10px';
+            itemSpan.textContent = `on "${fb.item ? fb.item.item_name : 'Unknown item'}"`;
+
+            const commentP = document.createElement('p');
+            commentP.textContent = fb.comment || '';
+            commentP.style.margin = '5px 0 0 0';
+
+            li.appendChild(starsSpan);
+            li.appendChild(buyerSpan);
+            li.appendChild(itemSpan);
+            li.appendChild(commentP);
+            feedbackList.appendChild(li);
+        });
+    }
+
+    // Main visitor mode entrypoint
+    window.addEventListener('DOMContentLoaded', async () => {
+        const studId = getQueryParam('stud_id');
+        if (!studId) {
+            alert("No user id provided.");
+            return;
+        }
+        await fetchProfile(studId);
+        await fetchUserPostedItems(studId);
+        await renderFeedback(studId);
+    });
+    </script>
+    <style>
+        /* Modal styles for report popup */
+        #reportModalOverlay {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        #reportModalOverlay.active {
+            display: flex;
+        }
+        /* Added CSS to center message modal overlay */
+        #messageModalOverlay {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        #messageModalOverlay.active {
+            display: flex;
+        }
+        #reportModalContent {
+            position: relative;
+            width: 90vw;
+            max-width: 600px;
+            height: 90vh;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        #reportModalCloseBtn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #d9534f;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #reportModalCloseBtn:hover {
+            background: #c9302c;
+        }
+        #reportModalIframe {
+            flex: 1 1 auto;
+            border: none;
+            border-radius: 12px;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+
+    <!-- Modal container for report popup -->
+    <div id="reportModalOverlay">
+        <div id="reportModalContent">
+            <button id="reportModalCloseBtn" aria-label="Close report popup">&times;</button>
+            <iframe id="reportModalIframe" src="" title="Report User"></iframe>
+        </div>
+    </div>
+
+<script>
+    // Add event listeners for message and report buttons to navigate with stud_id query param
+    document.addEventListener('DOMContentLoaded', () => {
+        function getQueryParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+        const studId = getQueryParam('stud_id');
+        const messageButton = document.getElementById('messageButton');
+        const reportButton = document.getElementById('reportButton');
+        const reportModalOverlay = document.getElementById('reportModalOverlay');
+        const reportModalCloseBtn = document.getElementById('reportModalCloseBtn');
+        const reportModalIframe = document.getElementById('reportModalIframe');
+
+        const messageModalOverlay = document.getElementById('messageModalOverlay');
+        const messageModalCloseBtn = document.getElementById('messageModalCloseBtn');
+        const messageModalIframe = document.getElementById('messageModalIframe');
+
+if (messageButton) {
+    messageButton.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (studId) {
+            messageModalIframe.src = `message_page.html?seller_id=${encodeURIComponent(studId)}`;
+            messageModalOverlay.classList.add('active');
+            messageModalOverlay.classList.remove('hidden'); // <-- Add this
+        } else {
+            alert('User ID not found.');
+        }
+    });
+}
+if (messageModalCloseBtn) {
+    messageModalCloseBtn.addEventListener('click', () => {
+        messageModalOverlay.classList.remove('active');
+        messageModalOverlay.classList.add('hidden'); // <-- Add this
+        messageModalIframe.src = '';
+    });
+}
+
+        if (reportButton) {
+            reportButton.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (studId) {
+                    // Set iframe src to report.html with stud_id query param
+                    reportModalIframe.src = `report.html?stud_id=${encodeURIComponent(studId)}`;
+                    // Show modal
+                    reportModalOverlay.classList.add('active');
+                } else {
+                    alert('User ID not found.');
+                }
+            });
+        }
+
+        // Close report modal on close button click
+        reportModalCloseBtn.addEventListener('click', () => {
+            reportModalOverlay.classList.remove('active');
+            // Clear iframe src to stop loading and reset state
+            reportModalIframe.src = '';
+        });
+
+        // Close message modal on close button click
+        messageModalCloseBtn.addEventListener('click', () => {
+            messageModalOverlay.classList.remove('active');
+            // Clear iframe src to stop loading and reset state
+            messageModalIframe.src = '';
+        });
+
+        // Optional: close report modal when clicking outside modal content
+        reportModalOverlay.addEventListener('click', (e) => {
+            if (e.target === reportModalOverlay) {
+                reportModalOverlay.classList.remove('active');
+                reportModalIframe.src = '';
+            }
+        });
+
+        // Optional: close message modal when clicking outside modal content
+        messageModalOverlay.addEventListener('click', (e) => {
+            if (e.target === messageModalOverlay) {
+                messageModalOverlay.classList.remove('active');
+                messageModalIframe.src = '';
+            }
+        });
+    });
+</script>
+<!-- Modal container for message popup -->
+<div id="messageModalOverlay" class="fixed inset-0 bg-black bg-opacity-50 hidden justify-center items-center z-50">
+    <div class="bg-white rounded-lg shadow-lg w-full max-w-xl relative flex flex-col" style="height: 80vh;">
+        <button id="messageModalCloseBtn" aria-label="Close message popup" class="absolute top-2 right-2 bg-[#069210] text-white rounded-full w-8 h-8 flex items-center justify-center text-lg z-10">&times;</button>
+        <iframe id="messageModalIframe" src="" title="Message User" class="flex-1 rounded-b-lg border-0 w-full" style="height: 100%;"></iframe>
+    </div>
+</div>
+<!-- Add image zoom modal to View_other.html -->
+<style>
+  #parentImageZoomModal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+    z-index: 100000;
+  }
+  #parentZoomedImage {
+    max-width: 90vw;
+    max-height: 90vh;
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    cursor: zoom-out;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+</style>
+
+<div id="parentImageZoomModal" aria-hidden="true" role="dialog" aria-label="Zoomed image view">
+  <img id="parentZoomedImage" src="" alt="Zoomed image" />
+</div>
+
+<script>
+  // Listen for zoomImage messages from iframe
+  window.addEventListener('message', (event) => {
+    if (!event.data || event.data.type !== 'zoomImage') return;
+
+    const modal = document.getElementById('parentImageZoomModal');
+    const zoomedImg = document.getElementById('parentZoomedImage');
+
+    zoomedImg.src = event.data.src;
+    modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden', 'false');
+
+    // Focus for accessibility
+    zoomedImg.focus();
+  });
+
+  // Close modal on click outside image or on image
+  document.getElementById('parentImageZoomModal').addEventListener('click', (e) => {
+    if (e.target.id === 'parentImageZoomModal' || e.target.id === 'parentZoomedImage') {
+      const modal = document.getElementById('parentImageZoomModal');
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden', 'true');
+      document.getElementById('parentZoomedImage').src = '';
+    }
+  });
+
+  // Optional: close modal on Escape key
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('parentImageZoomModal');
+      if (modal.style.display === 'flex') {
+        modal.style.display = 'none';
+        modal.setAttribute('aria-hidden', 'true');
+        document.getElementById('parentZoomedImage').src = '';
+      }
+    }
+  });
+</script>
+
+
+  <!-- Modal for Detailed Post -->
+  <div id="detailedPostModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background-color: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center;">
+    <div style="position: relative; width: 90%; max-width: 900px; height: 90%; background: white; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: flex; flex-direction: column;">
+      <button id="closeDetailedPostModal" style="position: absolute; top: 10px; right: 10px; background: #069210; color: white; border: none; border-radius: 5px; padding: 8px 12px; font-size: 16px; cursor: pointer; z-index: 2100;">Close</button>
+      <iframe id="detailedPostIframe" src="" style="flex-grow: 1; border: none; border-radius: 0 0 10px 10px;"></iframe>
+    </div>
+  </div>
+
+<script>
+  // Function to open detailed post modal with given item_id
+  function openDetailedPostModal(itemId) {
+    const modal = document.getElementById('detailedPostModal');
+    const iframe = document.getElementById('detailedPostIframe');
+    iframe.src = `Detailed_post.html?item_id=${encodeURIComponent(itemId)}&embedded=1`;
+    modal.style.display = 'flex';
+  }
+
+  // Function to close detailed post modal
+  function closeDetailedPostModal() {
+    const modal = document.getElementById('detailedPostModal');
+    const iframe = document.getElementById('detailedPostIframe');
+    iframe.src = '';
+    modal.style.display = 'none';
+  }
+
+  // Add event listener to close button
+  document.addEventListener('DOMContentLoaded', () => {
+    const closeBtn = document.getElementById('closeDetailedPostModal');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeDetailedPostModal);
+    }
+  });
+
+  // Modify item card click handlers to open modal instead of navigating
+  document.addEventListener('DOMContentLoaded', () => {
+    const currentlySellingItemsContainer = document.getElementById('currentlySellingItemsContainer');
+    const userItemsContainer = document.getElementById('userItemsContainer');
+    const soldItemsContainer = document.getElementById('soldItemsContainer');
+
+    function attachClickHandlers(container) {
+      if (!container) return;
+      const itemCards = container.querySelectorAll('div.p-4.border');
+      itemCards.forEach(card => {
+        card.style.cursor = 'pointer';
+        card.onclick = (e) => {
+          e.preventDefault();
+          // Extract item_id from the click handler closure or from dataset if available
+          // Since the original code uses closure, we can store item_id in dataset attribute
+          const itemId = card.getAttribute('data-item-id');
+          if (itemId) {
+            openDetailedPostModal(itemId);
+          } else {
+            // Fallback: try to parse from innerHTML or alert error
+            alert('Item ID not found.');
+          }
+        };
+      });
+    }
+
+    // Wait a bit for items to be rendered, then attach handlers
+    setTimeout(() => {
+      attachClickHandlers(currentlySellingItemsContainer);
+      attachClickHandlers(userItemsContainer);
+      attachClickHandlers(soldItemsContainer);
+    }, 500);
+  });
+</script>
+
+<script>
+    // Mobile navigation toggle functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const menuToggle = document.getElementById('menuToggle');
+        const sidenav = document.getElementById('sidenav');
+        const sidenavOverlay = document.getElementById('sidenavOverlay');
+
+        if (menuToggle && sidenav && sidenavOverlay) {
+            menuToggle.addEventListener('click', function() {
+                sidenav.classList.toggle('open');
+                sidenavOverlay.classList.toggle('active');
+            });
+
+            sidenavOverlay.addEventListener('click', function() {
+                sidenav.classList.remove('open');
+                sidenavOverlay.classList.remove('active');
+            });
+        }
+    });
+</script>
+    </main>
+</div>
+
+<script src="notification-listener.js"></script>
+
+</body>
+</html>
