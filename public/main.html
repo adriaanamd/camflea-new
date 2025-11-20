@@ -5,6 +5,7 @@
     <title>CamFlea</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
     <script src="modal-system.js"></script>
+    <script src="notification-listener.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="loading-screen.css">
 
@@ -733,9 +734,220 @@
         }
 
         /* Modal for Detailed Post */
-        #detailedPostModal {
+          #detailedPostModal {
             display: none;
             position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 10000 !important; /* Set a high z-index to appear above the navbar */
+            justify-content: center;
+            align-items: center;
+            /* Removed inline styles from the div and put them here */
+          }
+          #detailedPostModal > div {
+            position: relative;
+            width: 90%;
+            max-width: 900px;
+            height: 90%;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            /* Removed inline styles from the inner div */
+          }
+          /* Close button for detailed post modal */
+          #detailedPostModal #closeDetailedPostModal {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #069210;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 12px;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 2100; /* Ensure close button is above modal content */
+          }
+          #detailedPostModal iframe {
+            flex-grow: 1;
+            border: none;
+            border-radius: 0 0 10px 10px;
+          }
+          .loader-spinner {
+            border: 10px solid #e3f0fa;
+            border-top: 10px solid #069210;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            animation: spin 1s linear infinite;
+          }
+          @keyframes spin {
+            0% { transform: rotate(0deg);}
+            100% { transform: rotate(360deg);}
+          }
+          #imageZoomModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+          }
+          /* Responsive Media Queries */
+          @media screen and (max-width: 1200px) {
+            .content-container {
+              flex-direction: column;
+              align-items: center;
+            }
+            .search-filter-sidebar {
+              width: 90%;
+              max-width: 600px;
+              margin-bottom: 20px;
+            }
+            #items-container {
+              margin-top: 20px;
+              padding-left: 0;
+            }
+          }
+          @media screen and (max-width: 992px) {
+            .navbar {
+              padding: 10px;
+              height: auto;
+              min-height: 70px;
+            }
+            .main-content {
+              width: 95%;
+              padding-left: 0;
+              gap: 10px;
+            }
+            .logo {
+              height: 35px;
+            }
+            .search-bar {
+              min-width: 150px;
+            }
+            .profile-section {
+              left: 10px;
+              top: 10px;
+            }
+            .notifications-container {
+              right: 10px;
+            }
+            #items-container {
+              margin-top: 200px;
+              gap: 15px;
+            }
+          }
+          @media screen and (max-width: 768px) {
+            .navbar {
+              padding: 8px;
+              min-height: 60px;
+            }
+            .profile-section,
+            .notifications-container {
+              position: relative;
+              left: 0;
+              right: 0;
+              top: 0;
+              justify-content: center;
+              margin-bottom: 5px;
+              /* Ensure mobile view is horizontal */
+              display: flex !important;
+              flex-direction: row !important;
+              flex-wrap: wrap;
+              gap: 8px;
+            }
+            .main-content {
+              flex-direction: column;
+              gap: 10px;
+              padding-top: 40px;
+            }
+            .logo {
+              height: 30px;
+              margin-bottom: 5px;
+            }
+            .search-bar {
+              width: 100%;
+            }
+            .topbar-action-icons {
+              margin-top: 10px;
+              margin-left: 0;
+            }
+            .topbar-action-icons button {
+              width: 40px !important;
+              height: 40px !important;
+            }
+            .item-card {
+              width: 45%;
+              min-width: 150px;
+            }
+            #items-container {
+              margin-top: 180px;
+              gap: 10px;
+            }
+            .content-container {
+              margin-top: 150px;
+            }
+          }
+          @media screen and (max-width: 576px) {
+            .navbar {
+              min-height: 50px;
+            }
+            .profile-section, .notifications-container {
+              position: relative;
+              left: 0;
+              right: 0;
+              top: 0;
+              justify-content: center;
+              margin-bottom: 5px;
+              /* Ensure mobile view is horizontal */
+              display: flex !important;
+              flex-direction: row !important;
+              flex-wrap: wrap;
+              gap: 8px;
+            }
+            .profile-section a,
+            .notifications-container a {
+              font-size: 0.75rem; /* Reduce font size for mobile */
+              padding: 4px 8px; /* Adjust padding */
+            }
+            .main-content {
+              position: relative;
+              transform: none;
+              left: 0;
+              top: 0;
+              width: 80%; /* Further reduce width in mobile view */
+              padding: 0; /* Remove padding from here */
+              margin: 0 auto; /* Center main content block */
+            }
+            .item-card {
+              width: 100%;
+            }
+            #items-container {
+              margin-top: 150px;
+            }
+            .search-filter-sidebar {
+              width: 95%; /* Make sidebar shorter */
+              margin: 0 auto; /* Center the shorter sidebar */
+            }
+            #conversationPanel,
+            #notificationPanel,
+            #transactionPanel {
+              width: 100% !important;
+              right: -100% !important;
+            }
+          }
+        #detailedPostModal {
             top: 0 !important;
             left: 0 !important;
             width: 100vw !important;
@@ -1374,7 +1586,7 @@
       <!-- Profile Section (Left Side) -->
       <div class="profile-section" style="display: flex; align-items: center; gap: 8px;">
         <img src="Homepage_images/circle-user.png" alt="Profile" class="profile-icon">
-        <span><a href="user/viewprofile/ViewProfile.html" class="link" style="background-color: #069210; padding: 6px 12px; border-radius: 4px; color: white; font-weight: 600; text-decoration: none; cursor: pointer;">Visit your profile</a></span>
+        <span><a href="ViewProfile.html" class="link" style="background-color: #069210; padding: 6px 12px; border-radius: 4px; color: white; font-weight: 600; text-decoration: none; cursor: pointer;">Visit your profile</a></span>
         <span><a href="post_item.html" id="postItemLink" class="link" style="background-color: #069210; padding: 6px 12px; border-radius: 4px; color: white; font-weight: 600; text-decoration: none; cursor: pointer;">Post Item</a></span>
       </div>
   
@@ -1410,50 +1622,7 @@
           <button id="myConversationsBtn" title="My Conversations" class="topbar-action-btn"><i class="fa-solid fa-comments"></i></button>
         </div>
         <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
-<!-- Image Zoom Modal -->
-<div id="imageZoomModal" style="display:none; position:fixed; top:0; left: 0; width:100vw; height:100vh; background:rgba(0,0,0,0.85); justify-content:center; align-items:center; z-index:9999;">
-  <img id="zoomedImage" src="" style="max-width:90vw; max-height:90vh; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,0.4);">
-</div>
-<script>
-window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'zoomImage' && event.data.src) {
-        console.log('Received zoomImage message in index.html:', event.data.src);
-        const modal = document.getElementById('imageZoomModal');
-        const img = document.getElementById('zoomedImage');
-        img.src = event.data.src;
-        modal.style.display = 'flex';
-        // The modal CSS already centers content, no need to set styles here
-        img.style.maxWidth = '90vw';
-        img.style.maxHeight = '90vh';
-        img.style.borderRadius = '12px';
-        img.style.boxShadow = '0 4px 24px rgba(0,0,0,0.4)';
-        img.style.position = 'relative';
-        img.style.transform = 'none';
-        img.style.top = 'auto';
-        img.style.left = 'auto';
-    } else if (event.data && event.data.type === 'newNotification') {
-        // Received notification from notification.html iframe when a new notification arrives
-        console.log('Received newNotification message from notification panel iframe');
-        if (!notificationPanelIsOpen) {
-            // Increment the count and directly update badge without fetching from backend
-            newItemNotificationCount = (newItemNotificationCount || 0) + 1;
-            localStorage.setItem('notificationCounter', newItemNotificationCount);
-            const badge = document.getElementById('notificationBadge');
-            if (badge && newItemNotificationCount > 0) {
-                badge.style.display = 'inline-block';
-                badge.textContent = newItemNotificationCount;
-                console.log('Badge updated with count:', newItemNotificationCount);
-            }
-        }
-    }
-});
-document.getElementById('imageZoomModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        this.style.display = 'none';
-        document.getElementById('zoomedImage').src = '';
-    }
-});
-</script>
+<!-- (Removed legacy imageZoomModal - handled by global zoom modal to avoid duplicates) -->
         <script>
           document.addEventListener("DOMContentLoaded", () => {
             const searchInput = document.querySelector(".search-bar input");
@@ -2698,57 +2867,12 @@ let loggedInStudId = null;
                 .single();
             if (student) {
                 loggedInStudId = student.stud_id;
-                console.log('Logged in student ID set for notifications:', loggedInStudId);
-                
-                // Subscribe to notifications after we have the student ID
-                supabaseClient
-                    .channel('public:notifications')
-                    .on(
-                        'postgres_changes',
-                        {
-                            event: 'INSERT',
-                            schema: 'public',
-                            table: 'notifications',
-                            filter: `receiver_id=eq.${loggedInStudId}`
-                        },
-                        (payload) => {
-                            console.log('New notification received in main.html:', payload);
-                            
-                            // Play notification sound using persistent audio element
-                            try {
-                                const audioEl = document.getElementById('notificationSound');
-                                if (audioEl) {
-                                    audioEl.currentTime = 0;
-                                    const playPromise = audioEl.play();
-                                    if (playPromise && typeof playPromise.catch === 'function') {
-                                        playPromise.catch(err => {
-                                            console.warn('Notification audio play was blocked:', err);
-                                        });
-                                    }
-                                }
-                            } catch (err) {
-                                console.warn('Error playing notification sound:', err);
-                            }
-                            
-                            // Update badge counter
-                            if (!notificationPanelIsOpen) {
-                                newItemNotificationCount = (newItemNotificationCount || 0) + 1;
-                                localStorage.setItem('notificationCounter', newItemNotificationCount);
-                                const badge = document.getElementById('notificationBadge');
-                                if (badge && newItemNotificationCount > 0) {
-                                    badge.style.display = 'inline-block';
-                                    badge.textContent = newItemNotificationCount;
-                                    console.log('Badge updated in main.html with count:', newItemNotificationCount);
-                                }
-                            }
-                        }
-                    )
-                    .subscribe();
-                console.log('Subscribed to notifications channel in main.html');
+                console.log('Logged in student ID set:', loggedInStudId);
+                // Notification subscription is now handled by notification-listener.js to avoid duplicates
             }
         }
     } catch (err) {
-        console.error('Error setting up notification subscription in main.html:', err);
+        console.error('Error setting up student ID in main.html:', err);
     }
 })();
 
@@ -3321,10 +3445,135 @@ document.addEventListener('DOMContentLoaded', () => {
       <button id="submitFeedbackBtn" disabled style="background-color: #069210; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; width: 100%; font-size: 16px;">Submit</button>
       <div id="feedbackMessage" style="text-align: center; margin-top: 10px; color: green; font-weight: bold;"></div>
     </div>
-  </div>
+    </div>
 
-  <script>
-    (function() {
+    <!-- Image Zoom Modal (minimal, placed with other global modals) -->
+    <div id="globalImageZoomModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:100000; justify-content:center; align-items:center;">
+      <div id="globalImageZoomInner" style="position:relative; max-width:90vw; max-height:90vh; margin:auto; display:flex; justify-content:center; align-items:center;">
+        <button id="globalImageZoomClose" aria-label="Close image" style="position:absolute; top:-14px; right:-14px; background:#fff; border:none; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.2); cursor:pointer; z-index:100001;"><i class="fa fa-times" style="color:#069210; font-size:16px;"></i></button>
+        <img id="globalZoomedImage" src="" alt="zoomed" style="max-width:100%; max-height:100%; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,0.4); display:block;">
+      </div>
+    </div>
+
+    <script>
+      (function(){
+        const modal = document.getElementById('globalImageZoomModal');
+        const img = document.getElementById('globalZoomedImage');
+        const closeBtn = document.getElementById('globalImageZoomClose');
+        
+        let zoomLevel = 1; // Track current zoom level
+        const maxZoomLevel = 3;
+        const zoomStep = 1;
+
+        // Open modal when receiving zoomImage message from message iframe/page
+        window.addEventListener('message', function(ev){
+          try{
+            if (ev.data && ev.data.type === 'zoomImage' && ev.data.src) {
+              // Reset any inline styles left by other scripts
+              img.removeAttribute('style');
+              img.style.maxWidth = '100%';
+              img.style.maxHeight = '100%';
+              img.style.borderRadius = '12px';
+              img.style.boxShadow = '0 4px 24px rgba(0,0,0,0.4)';
+              img.style.display = 'block';
+              img.style.cursor = 'zoom-in';
+              img.style.transition = 'transform 0.3s ease';
+              img.src = ev.data.src;
+              zoomLevel = 1;
+              img.style.transform = `scale(${zoomLevel})`;
+              modal.style.display = 'flex';
+              // move focus to close button for accessibility
+              if (closeBtn) closeBtn.focus();
+              // Disable the detailed post modal's close button (if present) to prevent accidental clicks
+              try {
+                const detailedClose = document.getElementById('closeDetailedPostModal');
+                if (detailedClose) {
+                  // store previous pointerEvents to restore later
+                  detailedClose.__prevPointerEvents = detailedClose.style.pointerEvents || '';
+                  detailedClose.__prevTabIndex = detailedClose.getAttribute('tabindex');
+                  detailedClose.style.pointerEvents = 'none';
+                  detailedClose.setAttribute('aria-hidden', 'true');
+                  detailedClose.setAttribute('tabindex', '-1');
+                }
+              } catch (err) { console.error('Error disabling detailed close button', err); }
+            }
+          }catch(e){console.error(e)}
+        }, false);
+
+        // Close modal helpers
+        function closeModal(){
+          modal.style.display = 'none';
+          img.src = '';
+          zoomLevel = 1;
+          // Restore detailed post modal close button if we disabled it
+          try {
+            const detailedClose = document.getElementById('closeDetailedPostModal');
+            if (detailedClose && typeof detailedClose.__prevPointerEvents !== 'undefined') {
+              detailedClose.style.pointerEvents = detailedClose.__prevPointerEvents;
+              if (detailedClose.__prevTabIndex === null) detailedClose.removeAttribute('tabindex');
+              else detailedClose.setAttribute('tabindex', detailedClose.__prevTabIndex);
+              detailedClose.removeAttribute('aria-hidden');
+              delete detailedClose.__prevPointerEvents;
+              delete detailedClose.__prevTabIndex;
+            }
+          } catch (err) { console.error('Error restoring detailed close button', err); }
+        }
+
+        // Zoom toggle function - cycles through zoom levels like Detailed_post.html
+        function zoomToggle(e){
+          e.stopPropagation();
+          if (zoomLevel < maxZoomLevel) {
+            zoomLevel += zoomStep;
+            img.style.transform = `scale(${zoomLevel})`;
+            img.style.cursor = 'zoom-out';
+          } else {
+            zoomLevel = 1;
+            img.style.transform = 'scale(1)';
+            img.style.cursor = 'zoom-in';
+          }
+        }
+
+        // Click/tap image to zoom (works for both desktop and mobile single tap)
+        img.addEventListener('click', zoomToggle);
+
+        // Close button only (NOT backdrop click)
+        closeBtn.addEventListener('click', closeModal);
+
+        // ESC key closes
+        document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && modal.style.display === 'flex') closeModal(); });
+
+        // Pinch-to-zoom (mobile) - for fine-tuned zooming
+        let lastDistance = 0;
+        img.addEventListener('touchstart', function(e){
+          if (e.touches.length === 2) {
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            lastDistance = Math.sqrt(dx * dx + dy * dy);
+          }
+        }, false);
+
+        img.addEventListener('touchmove', function(e){
+          if (e.touches.length === 2) {
+            e.preventDefault(); // Prevent default pinch behavior
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (lastDistance > 0) {
+              const scale = distance / lastDistance;
+              zoomLevel = Math.max(1, Math.min(zoomLevel * scale, maxZoomLevel)); // Clamp between 1 and 3
+              img.style.transform = `scale(${zoomLevel})`;
+              img.style.cursor = zoomLevel > 1 ? 'zoom-out' : 'zoom-in';
+            }
+            lastDistance = distance;
+          }
+        }, false);
+
+        img.addEventListener('touchend', function(e){
+          lastDistance = 0;
+        }, false);
+      })();
+      (function(){
       const feedbackPopupContainer = document.getElementById('feedbackPopupContainer');
       const closeBtn = document.getElementById('closeFeedbackPopupBtn');
       const stars = feedbackPopupContainer.querySelectorAll('.star');

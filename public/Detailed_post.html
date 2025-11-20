@@ -350,6 +350,12 @@
         .back-button:hover {
             background: #17607d;
         }
+        .back-button.disabled-during-zoom {
+            opacity: 0.45;
+            filter: grayscale(0.2) brightness(0.8);
+            cursor: default;
+            pointer-events: none;
+        }
         .carousel-container {
             position: relative;
             width: 320px;
@@ -453,27 +459,7 @@
             transition: transform 0.2s;
             box-shadow: 0 2px 16px rgba(0,0,0,0.10);
         }
-        .zoomed-modal .close-btn {
-            position: absolute;
-            top: 12px;
-            right: 16px;
-            font-size: 2rem;
-            color: #333;
-            background: #f3f3f3;
-            border: none;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            cursor: pointer;
-            z-index: 10001;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.10);
-        }
-        .zoomed-modal .close-btn:hover {
-            background: #e0e0e0;
-        }
+
         /* --- Begin Carousel & Modal Styles --- */
         .item-image-section {
             display: flex;
@@ -550,14 +536,7 @@
             justify-content: center;
         }
         #close-image-modal {
-            position: absolute;
-            top: 32px;
-            right: 48px;
-            color: #fff;
-            font-size: 2.2rem;
-            font-weight: bold;
-            cursor: pointer;
-            z-index: 10001;
+            display: none;
         }
         #modal-image {
             max-width: 80vw;
@@ -1504,6 +1483,35 @@ zoomModal.style.alignItems = 'center';
 zoomModal.style.zIndex = '10000';
 zoomModal.style.flexDirection = 'column';
 
+const zoomModalInner = document.createElement('div');
+zoomModalInner.id = 'zoom-modal-inner';
+zoomModalInner.style.position = 'relative';
+zoomModalInner.style.maxWidth = '90vw';
+zoomModalInner.style.maxHeight = '90vh';
+zoomModalInner.style.margin = 'auto';
+zoomModalInner.style.display = 'flex';
+zoomModalInner.style.justifyContent = 'center';
+zoomModalInner.style.alignItems = 'center';
+
+const closeZoomButton = document.createElement('button');
+closeZoomButton.id = 'close-zoom-btn';
+closeZoomButton.setAttribute('aria-label', 'Close image');
+closeZoomButton.style.position = 'absolute';
+closeZoomButton.style.top = '-14px';
+closeZoomButton.style.right = '-14px';
+closeZoomButton.style.background = '#fff';
+closeZoomButton.style.border = 'none';
+closeZoomButton.style.borderRadius = '50%';
+closeZoomButton.style.width = '40px';
+closeZoomButton.style.height = '40px';
+closeZoomButton.style.display = 'flex';
+closeZoomButton.style.alignItems = 'center';
+closeZoomButton.style.justifyContent = 'center';
+closeZoomButton.style.boxShadow = '0 2px 8px rgba(0,0,0,0.2)';
+closeZoomButton.style.cursor = 'pointer';
+closeZoomButton.style.zIndex = '10001';
+closeZoomButton.innerHTML = '<i class="fa fa-times" style="color:#069210; font-size:16px;"></i>';
+
 const zoomedImage = document.createElement('img');
 zoomedImage.id = 'zoomed-image';
 zoomedImage.style.maxWidth = '80vw';
@@ -1520,7 +1528,9 @@ const nextButton = document.createElement('button');
 nextButton.innerHTML = '&#8594;'; // Right arrow
 nextButton.className = 'modal-arrow right';
 
-zoomModal.appendChild(zoomedImage);
+zoomModalInner.appendChild(closeZoomButton);
+zoomModalInner.appendChild(zoomedImage);
+zoomModal.appendChild(zoomModalInner);
 zoomModal.appendChild(prevButton); // Append directly to modal
 zoomModal.appendChild(nextButton); // Append directly to modal
 document.body.appendChild(zoomModal);
@@ -1549,7 +1559,14 @@ function openZoomModal(index, images) {
     // Hide main page back button when zoom modal is open
     const backButton = document.getElementById('backButton');
     if (backButton) {
-        backButton.style.display = 'none';
+        // Add a disabled class to visually darken and prevent clicks while zoom is open
+        backButton.classList.add('disabled-during-zoom');
+        backButton.setAttribute('aria-hidden', 'true');
+        // Also explicitly disable pointer events and remove from tab order to be extra-safe
+        try {
+            backButton.style.pointerEvents = 'none';
+            backButton.setAttribute('tabindex', '-1');
+        } catch (e) { /* ignore */ }
     }
 
     // Hide prev/next buttons if only one image
@@ -1569,7 +1586,13 @@ function closeZoomModal() {
     // Hide main page back button when zoom modal is closed (to remove it as requested)
     const backButton = document.getElementById('backButton');
     if (backButton) {
-        backButton.style.display = 'none';
+        // Remove disabled class to restore normal behavior
+        backButton.classList.remove('disabled-during-zoom');
+        backButton.setAttribute('aria-hidden', 'false');
+        try {
+            backButton.style.pointerEvents = '';
+            backButton.removeAttribute('tabindex');
+        } catch (e) { /* ignore */ }
     }
 }
 
@@ -1587,8 +1610,16 @@ function zoomToggle(e) {
 }
 
 zoomedImage.addEventListener('click', zoomToggle);
-zoomModal.addEventListener('click', (e) => {
-    if (e.target === zoomModal) {
+
+// Close button listener - only closes zoom, doesn't exit the page
+closeZoomButton.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeZoomModal();
+});
+
+// ESC key to close zoom modal
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && zoomModal.style.display === 'flex') {
         closeZoomModal();
     }
 });
@@ -1608,6 +1639,17 @@ nextButton.addEventListener('click', (e) => {
 });
 
 function zoomImage(imgElement) {
+    // If this page is embedded in an iframe (opened from main.html), delegate zoom to the parent
+    try {
+        if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'zoomImage', src: imgElement.src }, '*');
+            return;
+        }
+    } catch (err) {
+        console.error('Unable to postMessage to parent for image zoom:', err);
+    }
+
+    // Fallback: handle zoom locally when not embedded
     // Find thumbnails images
     let images = Array.from(document.querySelectorAll('.carousel-thumbs img'));
     if (images.length === 0) {

@@ -1,4 +1,3 @@
-notification-listener.js.txt
 // Shared notification listener setup for all pages
 // This ensures notifications work on any page, not just main.html
 
@@ -18,8 +17,8 @@ notification-listener.js.txt
     }
 
     try {
-        const supabaseUrl = 'https://wuhgqjeijmxsgvnykttj.supabase.co';
-        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1aGdxamVpam14c2d2bnlrdHRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4MjkzMDQsImV4cCI6MjA1ODQwNTMwNH0._lZy7CE2A8HM1hatjGYrMR8QAUi8nk4L_EuV7Fojhwg';
+        const supabaseUrl = process.env.SUPABASE_URL;
+        const supabaseKey = process.env.SUPABASE_KEY;
         const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
 
         // Get logged in student ID
@@ -43,6 +42,44 @@ notification-listener.js.txt
 
         const loggedInStudId = student.stud_id;
         console.log('Notification listener initialized for student:', loggedInStudId);
+
+        // On login, fetch unread notification count from backend to restore badge for notifications received while logged out
+        try {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session && session.access_token) {
+                const response = await fetch('/notifications', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${session.access_token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success && result.notifications && Array.isArray(result.notifications)) {
+                        // Count unread notifications
+                        const unreadCount = result.notifications.filter(n => !n.is_read).length;
+                        if (unreadCount > 0) {
+                            // Store the unread count in localStorage so the badge displays
+                            localStorage.setItem('notificationCounter', unreadCount);
+                            console.log('Restored ' + unreadCount + ' unread notifications from database on login');
+
+                            // Try to update badge immediately if it exists on this page
+                            const badge = document.getElementById('notificationBadge');
+                            if (badge) {
+                                badge.style.display = 'inline-block';
+                                badge.textContent = unreadCount;
+                                console.log('Notification badge initialized with count:', unreadCount);
+                            }
+                        }
+                    }
+                } else {
+                    console.warn('Failed to fetch notifications on login:', response.status);
+                }
+            }
+        } catch (err) {
+            console.error('Error fetching notifications on login:', err);
+        }
 
         // Subscribe to notifications
         supabaseClient
@@ -80,19 +117,24 @@ notification-listener.js.txt
                         console.warn('Error playing notification sound:', err);
                     }
 
-                    // Update badge counter in localStorage
+                    // Update badge counter in localStorage (only if notification panel is closed)
                     try {
-                        let currentCount = parseInt(localStorage.getItem('notificationCounter') || '0');
-                        currentCount = (currentCount || 0) + 1;
-                        localStorage.setItem('notificationCounter', currentCount);
-                        console.log('Notification counter incremented to:', currentCount);
+                        // Check if we can access notificationPanelIsOpen from main.html
+                        const isNotificationPanelOpen = window.notificationPanelIsOpen || false;
+                        
+                        if (!isNotificationPanelOpen) {
+                            let currentCount = parseInt(localStorage.getItem('notificationCounter') || '0');
+                            currentCount = (currentCount || 0) + 1;
+                            localStorage.setItem('notificationCounter', currentCount);
+                            console.log('Notification counter incremented to:', currentCount);
 
-                        // Try to update badge if page has one
-                        const badge = document.getElementById('notificationBadge');
-                        if (badge && currentCount > 0) {
-                            badge.style.display = 'inline-block';
-                            badge.textContent = currentCount;
-                            console.log('Badge updated with count:', currentCount);
+                            // Try to update badge if page has one
+                            const badge = document.getElementById('notificationBadge');
+                            if (badge && currentCount > 0) {
+                                badge.style.display = 'inline-block';
+                                badge.textContent = currentCount;
+                                console.log('Badge updated with count:', currentCount);
+                            }
                         }
                     } catch (err) {
                         console.warn('Error updating notification counter:', err);
