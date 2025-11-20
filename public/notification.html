@@ -1,3 +1,4 @@
+notification html.txt
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -108,6 +109,8 @@
 </head>
 <body>
     <h1>Notifications</h1>
+    <!-- Hidden audio element for notification sound -->
+    <audio id="notifSound" src="sound_effects/notif-soundeffect.mp3" preload="auto"></audio>
     <ul id="notificationList" class="notification-list" style="display:none;"></ul>
     <p id="noNotifications" class="no-notifications" style="display:none;">No notifications yet.</p>
 
@@ -433,6 +436,27 @@ else {
                         },
                     async (payload) => {
                         console.log('New notification received:', payload);
+                        try {
+                            const audioEl = document.getElementById('notifSound');
+                            if (audioEl) {
+                                try {
+                                    audioEl.currentTime = 0;
+                                    const playPromise = audioEl.play();
+                                    if (playPromise && typeof playPromise.catch === 'function') {
+                                        playPromise.catch(err => {
+                                            // Playback was likely prevented by browser autoplay policy
+                                            console.warn('Notification audio play was blocked:', err);
+                                        });
+                                    }
+                                } catch (err) {
+                                    console.warn('Error attempting to play notification audio:', err);
+                                }
+                            }
+                        } catch (err) {
+                            console.warn('Unexpected error when handling notification sound:', err);
+                        }
+                        // NOTE: Notification counter and sound are now handled by main.html realtime subscription
+                        // to avoid duplicates and ensure it works across all pages
                 if (window.loadNotificationsDebounceTimeout) {
                     clearTimeout(window.loadNotificationsDebounceTimeout);
                 }

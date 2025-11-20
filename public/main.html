@@ -116,6 +116,9 @@
             height: 18px;
             width: 18px;
         }
+        #notificationSound {
+            display: none;
+        }
         .notifications-container {
             position: absolute;
             right: 100px;
@@ -1359,11 +1362,14 @@
 
   if (!isLoggedIn || isLoggedIn !== 'true') {
     // User is not authenticated, redirect immediately
-    window.location.href = 'index.html';
+    window.location.href = 'Login_page.html';
     return;
   }
 })();
 </script>
+    <div id="pageLoader" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); display: flex; justify-content: center; align-items: center; z-index: 9999;">
+      <div class="loader-spinner"></div>
+    </div>
     <div class="navbar">
       <!-- Profile Section (Left Side) -->
       <div class="profile-section" style="display: flex; align-items: center; gap: 8px;">
@@ -1391,6 +1397,9 @@
             <!-- Recent searches will be dynamically inserted here -->
           </div>
         </div>
+        
+        <!-- Hidden audio element for notification sound -->
+        <audio id="notificationSound" src="sound_effects/notif-soundeffect.mp3" preload="auto"></audio>
         
         <div class="topbar-action-icons" style="display: flex; align-items: center; gap: 16px; margin-left: 16px;">
           <button id="transactionFloatBtn" title="Transactions" class="topbar-action-btn"><i class="fa-solid fa-credit-card"></i></button>
@@ -1422,6 +1431,20 @@ window.addEventListener('message', function(event) {
         img.style.transform = 'none';
         img.style.top = 'auto';
         img.style.left = 'auto';
+    } else if (event.data && event.data.type === 'newNotification') {
+        // Received notification from notification.html iframe when a new notification arrives
+        console.log('Received newNotification message from notification panel iframe');
+        if (!notificationPanelIsOpen) {
+            // Increment the count and directly update badge without fetching from backend
+            newItemNotificationCount = (newItemNotificationCount || 0) + 1;
+            localStorage.setItem('notificationCounter', newItemNotificationCount);
+            const badge = document.getElementById('notificationBadge');
+            if (badge && newItemNotificationCount > 0) {
+                badge.style.display = 'inline-block';
+                badge.textContent = newItemNotificationCount;
+                console.log('Badge updated with count:', newItemNotificationCount);
+            }
+        }
     }
 });
 document.getElementById('imageZoomModal').addEventListener('click', function(e) {
@@ -1725,7 +1748,9 @@ async function fetchAndDisplayItems() {
             created_at,
             stud_id,
             student:stud_id (
-                stud_school
+                stud_school,
+                stud_program,
+                stud_course
             )
         `
       )
@@ -1772,7 +1797,7 @@ async function fetchAndDisplayItems() {
     // Client-side filter to exclude items with missing student or stud_school
     filteredData = filteredData.filter(item => item.student && item.student.stud_school);
 
-    // Seller's rating filter
+    // Seller's rating filter - shows items with selected rating and above
     const ratingFilter = document.getElementById("rating-filter");
     let minRating = 0;
     let maxRating = 5.01; // default: show all
@@ -1781,28 +1806,28 @@ async function fetchAndDisplayItems() {
       const selected = parseInt(ratingFilter.value, 10);
       switch (selected) {
         case 1:
-          minRating = 0;
-          maxRating = 2;
+          minRating = 1;
+          maxRating = 5.01; // 1 star and above
           break;
         case 2:
           minRating = 2;
-          maxRating = 3;
+          maxRating = 5.01; // 2 stars and above
           break;
         case 3:
           minRating = 3;
-          maxRating = 4;
+          maxRating = 5.01; // 3 stars and above
           break;
         case 4:
           minRating = 4;
-          maxRating = 5;
+          maxRating = 5.01; // 4 stars and above
           break;
         case 5:
           minRating = 5;
-          maxRating = 5.01; // Only exactly 5.0
+          maxRating = 5.01; // 5 stars only
           break;
         default:
           minRating = 0;
-          maxRating = 5.01;
+          maxRating = 5.01; // Show all
       }
     }
 
@@ -1811,7 +1836,7 @@ async function fetchAndDisplayItems() {
       filteredData = filteredData.filter(item => {
         const sellerId = item.stud_id;
         const ratingObj = sellerRatings[sellerId] || { avg: 0 };
-        return ratingObj.avg >= minRating && ratingObj.avg < maxRating;
+        return ratingObj.avg >= minRating && ratingObj.avg <= maxRating;
       });
     }
 
@@ -1890,37 +1915,132 @@ case "price-high-low":
       return;
     }
 
-    // Setup Fuse.js for fuzzy search on filtered data
+    // Contextual keyword mapping for semantic search
+    // Maps search terms to related items they should match
+    const contextualKeywords = {
+      // Books & School Supplies
+      'books': ['book', 'textbook', 'notebook', 'workbook', 'study guide', 'stationery', 'pen', 'pencil', 'calculator', 'ruler', 'highlighter', 'binder', 'notepad', 'folder', 'backpack', 'school supplies'],
+
+      // Clothes, Accessories & Self Care
+      'clothes': ['clothes', 'shirt', 't-shirt', 'pants', 'jeans', 'shorts', 'dress', 'skirt', 'jacket', 'coat', 'hoodie', 'sweater', 'socks', 'underwear'],
+      'accessories': ['accessories', 'belt', 'hat', 'cap', 'scarf', 'gloves', 'wallet', 'belt', 'sunglasses', 'watch', 'jewelry'],
+      'self care': ['self care', 'skincare', 'cosmetics', 'makeup', 'toiletries', 'soap', 'shampoo', 'conditioner', 'perfume', 'deodorant', 'razor', 'grooming'],
+
+      // Gadgets & Electronics
+      'gadgets': ['laptop', 'computer', 'desktop', 'pc', 'macbook', 'tablet', 'ipad', 'phone', 'mobile', 'smartphone', 'charger', 'powerbank', 'usb cable', 'adapter', 'monitor', 'keyboard', 'mouse', 'headphones', 'earphones', 'speaker', 'camera', 'dslr', 'action camera', 'smartwatch', 'router', 'console'],
+      'electronics': ['electronics', 'tv', 'monitor', 'speaker', 'projector', 'printer', 'scanner', 'router', 'modem', 'hard drive', 'ssd', 'usb', 'hdmi'],
+
+      // Instruments & Recreations
+      'instruments': ['guitar', 'piano', 'keyboard (instrument)', 'ukulele', 'violin', 'drums', 'flute', 'saxophone', 'trumpet', 'instrument', 'amp', 'microphone'],
+      'recreation': ['recreation', 'board game', 'card game', 'puzzle', 'drone', 'skateboard', 'scooter', 'bicycle', 'bike', 'rollerblades', 'fishing rod'],
+
+      // Crafted & Collectibles
+      'crafted': ['handmade', 'crafted', 'handicraft', 'art', 'painting', 'drawing', 'ceramic', 'knitted', 'sewn', 'handmade jewelry'],
+      'collectibles': ['collectible', 'trading cards', 'pokemon', 'baseball cards', 'stamps', 'coins', 'figurine', 'vintage', 'antique'],
+
+      // Sports, Fitness & Outdoor
+      'sports': ['sports', 'fitness', 'gym', 'dumbbell', 'barbell', 'treadmill', 'yoga mat', 'resistance band', 'basketball', 'football', 'soccer ball', 'tennis racket', 'badminton', 'helmet', 'cleats', 'jersey'],
+      'outdoor': ['outdoor', 'camping', 'tent', 'sleeping bag', 'backpacking', 'hiking', 'kayak', 'bicycle', 'bike pump', 'camp stove']
+    };
+
+    // Build search strategy with contextual terms
+    const queryLower = searchQuery.toLowerCase().trim();
+    let expandedTerms = [];
+    let isContextualSearch = false;
+    
+    // Check if query matches a contextual category
+    for (const [category, relatedTerms] of Object.entries(contextualKeywords)) {
+      if (category.includes(queryLower) || queryLower.includes(category)) {
+        expandedTerms = relatedTerms; // Use contextual terms
+        isContextualSearch = true;
+        break;
+      }
+    }
+    
+    // If no contextual match, just search the original query
+    if (!isContextualSearch) {
+      expandedTerms = [queryLower];
+    }
+
+    // Setup Fuse.js for fuzzy search (only for direct query, not contextual terms)
+    // Balanced approach: higher threshold to reduce noise but still allow fuzzy matching
     const options = {
       keys: [
         { name: "item_name", weight: 0.9 },
         { name: "item_description", weight: 0.1 }
       ],
-      threshold: 0.5, // Increased threshold for better recall
+      threshold: 0.55,
       includeMatches: true,
-      minMatchCharLength: 2, // Lowered minMatchCharLength to allow shorter matches
+      minMatchCharLength: 2,
       ignoreLocation: false,
     };
     const fuse = new Fuse(filteredData, options);
-    let result = fuse.search(searchQuery);
+    
+    // Search results storage
+    let resultMap = new Map();
+    
+    // For direct queries (not contextual): use fuzzy matching
+    // For contextual related terms: use exact/substring matching only
+    if (!isContextualSearch) {
+      // Direct query: apply fuzzy matching
+      const termResults = fuse.search(queryLower);
+      termResults.forEach(r => {
+        resultMap.set(r.item.item_id, { ...r, isContextual: false });
+      });
+    } else {
+      // Contextual search: exact/substring matching only, no fuzzy
+      expandedTerms.forEach(term => {
+        filteredData.forEach(item => {
+          const itemName = item.item_name.toLowerCase();
+          const itemDesc = (item.item_description || '').toLowerCase();
+          
+          // Exact substring match only (no fuzzy for contextual)
+          if (itemName.includes(term) || itemDesc.includes(term)) {
+            if (!resultMap.has(item.item_id)) {
+              resultMap.set(item.item_id, {
+                item: item,
+                score: itemName.includes(term) ? 0.1 : 0.3, // Name match scores better
+                isContextual: true,
+                matches: []
+              });
+            }
+          }
+        });
+      });
+    }
+    
+    let result = Array.from(resultMap.values());
 
-    // Boost scores for exact word matches
-    const queryLower = searchQuery.toLowerCase();
+    // Multi-tier scoring to prioritize exact and word-boundary matches
     result.forEach(r => {
       const itemName = r.item.item_name.toLowerCase();
       const itemDesc = (r.item.item_description || "").toLowerCase();
-      const exactWordRegex = new RegExp(`\\b${queryLower}\\b`, 'i');
-      if (exactWordRegex.test(itemName) || exactWordRegex.test(itemDesc)) {
-        // Boost score by reducing it (better score)
-        r.score = r.score * 0.1; // More aggressive boost for exact matches
+      let scoreBoost = 1.0;
+      
+      // Highest priority: exact match to original query in name
+      if (itemName.includes(queryLower)) {
+        scoreBoost = 0.08;
       }
+      // High priority: exact word boundary match in name
+      else {
+        const exactWordRegex = new RegExp(`\\b${queryLower}\\b`, 'i');
+        if (exactWordRegex.test(itemName)) {
+          scoreBoost = 0.12;
+        } else if (exactWordRegex.test(itemDesc)) {
+          scoreBoost = 0.20; // Lower priority for description
+        } else if (itemDesc.includes(queryLower)) {
+          scoreBoost = 0.25;
+        } else {
+          // Context match (matched via expanded terms): slightly lower boost
+          scoreBoost = 0.45;
+        }
+      }
+      
+      r.score = r.score * scoreBoost;
     });
 
     // Sort results by adjusted score ascending
     result.sort((a, b) => a.score - b.score);
-
-    // Filter results by score to exclude low similarity matches
-    // result = result.filter(r => r.score !== undefined && r.score <= 0.4);
 
     if (result.length === 0) {
       container.innerHTML = "<p>No items found matching your search and filters.</p>";
@@ -1935,6 +2055,62 @@ case "price-high-low":
         matches: r.matches
       };
     });
+
+    // Apply sort-by filter to search results as well
+    if (sortFilter && sortFilter.value) {
+      switch (sortFilter.value) {
+        case "newest":
+          searchedItems.sort((a, b) => new Date(b.item.created_at) - new Date(a.item.created_at));
+          break;
+        case "price-low-high":
+          // Exclude items with hidden price
+          searchedItems = searchedItems.filter(entry =>
+            entry.item.item_price_type === "single" || entry.item.item_price_type === "range"
+          );
+          searchedItems.sort((a, b) => {
+            const getPrice = item =>
+              item.item_price_type === "single"
+                ? item.item_price
+                : item.item_price_type === "range"
+                ? item.item_price_min
+                : Number.MAX_VALUE;
+            return getPrice(a.item) - getPrice(b.item);
+          });
+          break;
+        case "price-high-low":
+          // Exclude items with hidden price
+          searchedItems = searchedItems.filter(entry =>
+            entry.item.item_price_type === "single" || entry.item.item_price_type === "range"
+          );
+          searchedItems.sort((a, b) => {
+            const getPrice = item =>
+              item.item_price_type === "single"
+                ? item.item_price
+                : item.item_price_type === "range"
+                ? item.item_price_max
+                : 0;
+            return getPrice(b.item) - getPrice(a.item);
+          });
+          break;
+        case "rating-high-low":
+          searchedItems.sort((a, b) => {
+            const ratingA = sellerRatings[a.item.stud_id]?.avg || 0;
+            const ratingB = sellerRatings[b.item.stud_id]?.avg || 0;
+            return ratingB - ratingA;
+          });
+          break;
+        case "condition":
+          // Order: brand new (best), gently used, heavily used (worst)
+          const conditionOrder = { "brand new": 0, "gently used": 1, "heavily used": 2 };
+          searchedItems.sort((a, b) => {
+            return (conditionOrder[a.item.item_condition] ?? 99) - (conditionOrder[b.item.item_condition] ?? 99);
+          });
+          break;
+        default:
+          // Default to newest
+          searchedItems.sort((a, b) => new Date(b.item.created_at) - new Date(a.item.created_at));
+      }
+    }
 
     displayItems(searchedItems, container, true);
   } finally {
@@ -2118,6 +2294,48 @@ const avgRatingDisplay = avgRating ? avgRating.toFixed(1) : '0.0';
 const ratingDisplay = `${starIcons} ${avgRatingDisplay} (${ratingObj.count})`;
 
     // Construct the inner HTML based on the image layout
+    // Use a strict mapping from full course names to abbreviations (keeps labels consistent)
+    const courseAbbrevMap = {
+      'Bachelor of Science in Nursing': 'BSN',
+      'Bachelor of Science in Midwifery': 'BSM',
+      'Bachelor of Science in Accountancy': 'BSAc',
+      'Bachelor of Science in Business Administration Major in Financial Management': 'BSBA-FM',
+      'Bachelor of Science in Business Administration Major in Human Resource Management': 'BSBA-HRM',
+      'Bachelor of Science in Business Administration Major in Marketing Management': 'BSBA-MM',
+      'Bachelor of Science in Customs Administration': 'BSCA',
+      'Bachelor of Science in Computer Science': 'BSCS',
+      'Bachelor of Science in Entertainment and Multimedia Computing': 'BSEMC',
+      'Bachelor of Science in Information Technology': 'BSIT',
+      'Bachelor of Arts in Communication': 'BAC',
+      'Bachelor of Early Childhood Education': 'BECE',
+      'Bachelor of Culture and Arts Education': 'BCAE',
+      'Bachelor of Physical Education': 'BPE',
+      'Bachelor of Elementary Education (General Education)': 'BEED',
+      'Bachelor of Secondary Education major in English': 'BSE-ENG',
+      'Bachelor of Secondary Education major in Filipino': 'BSE-FIL',
+      'Bachelor of Secondary Education major in Mathematics': 'BSE-MATH',
+      'Bachelor of Secondary Education major in Social Studies': 'BSE-SS',
+      'Bachelor of Secondary Education major in Sciences': 'BSE-SCI',
+      'Teacher Certificate Program (TCP)': 'TCP',
+      'Bachelor of Science in Hospitality Management': 'BSHM',
+      'Bachelor of Science in Tourism Management': 'BSTM'
+    };
+
+    // derive program-course label using mapping; fall back to heuristics if missing
+    const program = (item.student && item.student.stud_program) ? (item.student.stud_program || item.stud_program || '') : (item.stud_program || '');
+    const courseFull = (item.student && item.student.stud_course) ? (item.student.stud_course || item.stud_course || '') : (item.stud_course || '');
+    let courseCode = '';
+    if (courseFull && courseAbbrevMap[courseFull]) {
+      courseCode = courseAbbrevMap[courseFull];
+    } else if (courseFull) {
+      // fallback: take capitalized initials of main words
+      const stopwords = new Set(['of','in','major','and','the','for','with','program','certificate']);
+      const words = courseFull.split(/[^A-Za-z0-9]+/).filter(w => w && !stopwords.has(w.toLowerCase()));
+      courseCode = words.map(w => w[0].toUpperCase()).join('');
+    }
+    const progNorm = program ? String(program).trim().toUpperCase() : '';
+    const programCourseLabel = progNorm ? (courseCode ? `${progNorm}-${courseCode}` : progNorm) : (courseCode || '');
+
     card.innerHTML = `
       <img src="${photoUrl}" alt="${item.item_name}">
       <h3>${highlightedName}</h3>
@@ -2133,8 +2351,8 @@ const ratingDisplay = `${starIcons} ${avgRatingDisplay} (${ratingObj.count})`;
           </span>
       </div>
       <div class="school-location">
-          <i class="fas fa-map-marker-alt"></i>
-          <span>${highlightedSchool}</span>
+          <i class="fas fa-graduation-cap"></i>
+          <span>${programCourseLabel}</span>
       </div>
     `;
 
@@ -2464,6 +2682,76 @@ supabaseClient
   })
   .subscribe();
 
+// Add real-time subscription to notification table for new notifications
+let loggedInStudId = null;
+
+// Get logged in student ID first
+(async () => {
+    try {
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        if (sessionData && sessionData.session) {
+            const userEmail = sessionData.session.user.email;
+            const { data: student } = await supabaseClient
+                .from('student')
+                .select('stud_id')
+                .eq('stud_email', userEmail)
+                .single();
+            if (student) {
+                loggedInStudId = student.stud_id;
+                console.log('Logged in student ID set for notifications:', loggedInStudId);
+                
+                // Subscribe to notifications after we have the student ID
+                supabaseClient
+                    .channel('public:notifications')
+                    .on(
+                        'postgres_changes',
+                        {
+                            event: 'INSERT',
+                            schema: 'public',
+                            table: 'notifications',
+                            filter: `receiver_id=eq.${loggedInStudId}`
+                        },
+                        (payload) => {
+                            console.log('New notification received in main.html:', payload);
+                            
+                            // Play notification sound using persistent audio element
+                            try {
+                                const audioEl = document.getElementById('notificationSound');
+                                if (audioEl) {
+                                    audioEl.currentTime = 0;
+                                    const playPromise = audioEl.play();
+                                    if (playPromise && typeof playPromise.catch === 'function') {
+                                        playPromise.catch(err => {
+                                            console.warn('Notification audio play was blocked:', err);
+                                        });
+                                    }
+                                }
+                            } catch (err) {
+                                console.warn('Error playing notification sound:', err);
+                            }
+                            
+                            // Update badge counter
+                            if (!notificationPanelIsOpen) {
+                                newItemNotificationCount = (newItemNotificationCount || 0) + 1;
+                                localStorage.setItem('notificationCounter', newItemNotificationCount);
+                                const badge = document.getElementById('notificationBadge');
+                                if (badge && newItemNotificationCount > 0) {
+                                    badge.style.display = 'inline-block';
+                                    badge.textContent = newItemNotificationCount;
+                                    console.log('Badge updated in main.html with count:', newItemNotificationCount);
+                                }
+                            }
+                        }
+                    )
+                    .subscribe();
+                console.log('Subscribed to notifications channel in main.html');
+            }
+        }
+    } catch (err) {
+        console.error('Error setting up notification subscription in main.html:', err);
+    }
+})();
+
 // document.addEventListener('DOMContentLoaded', () => {
 //     const userName = `${localStorage.getItem('stud_fname')} ${localStorage.getItem('stud_lname')}`;
 //     const profileSection = document.querySelector('.profile-section span');
@@ -2687,8 +2975,8 @@ supabaseClient
         // localStorage.clear();
         // sessionStorage.clear();
 
-        // Redirect to index page
-        window.location.href = "index.html";
+        // Redirect to login page
+        window.location.href = "Login_page.html";
     }
     </script>
 
@@ -2791,15 +3079,13 @@ function closeConversationPanel() {
 
 
 let notificationPanelIsOpen = false;
-let newItemNotificationCount = 0; // Track count of new item notifications
+let newItemNotificationCount = parseInt(localStorage.getItem('notificationCounter') || '0'); // Track count of new item notifications, persist to localStorage
 
-// Function to fetch current unread "new item" notifications count from server
-async function fetchNewItemNotificationCount() {
+// Function to fetch current unread notifications count from server (all types)
+async function fetchUnreadNotificationsCount() {
     const accessToken = localStorage.getItem('access_token');
     if (!accessToken) {
         console.warn('No access token found in localStorage');
-        // Redirect to login page if no token
-        window.location.href = 'Login_page.html';
         return 0;
     }
     try {
@@ -2809,7 +3095,6 @@ async function fetchNewItemNotificationCount() {
             }
         });
         if (response.status === 401) {
-            // Unauthorized, redirect to login
             window.location.href = 'Login_page.html';
             return 0;
         }
@@ -2820,12 +3105,14 @@ async function fetchNewItemNotificationCount() {
         const data = await response.json();
         let count = 0;
         if (data && data.notifications) {
+            // Count all unread notifications (not just 'new item')
             for (const notif of data.notifications) {
-                if (notif.type === 'new item' && notif.is_read === false) {
+                if (notif.is_read === false) {
                     count += 1;
                 }
             }
         }
+        console.log('Fetched unread notifications count from backend:', count);
         return count;
     } catch (error) {
         console.error('Error fetching notifications:', error);
@@ -2840,15 +3127,22 @@ async function updateNotificationBadge() {
         return;
     }
 
-    // Always fetch fresh count from backend when updating badge
-    newItemNotificationCount = await fetchNewItemNotificationCount();
-    console.log('updateNotificationBadge: newItemNotificationCount:', newItemNotificationCount, 'notificationPanelIsOpen:', notificationPanelIsOpen);
-
-    if (!notificationPanelIsOpen && newItemNotificationCount > 0) {
+    // Check localStorage for persisted notification count first
+    let count = parseInt(localStorage.getItem('notificationCounter') || '0');
+    
+    // If no saved count, fetch from backend to handle notifications received while on other pages
+    if (count === 0) {
+        count = await fetchUnreadNotificationsCount();
+        if (count > 0) {
+            localStorage.setItem('notificationCounter', count);
+        }
+    }
+    
+    if (!notificationPanelIsOpen && count > 0) {
         badge.style.display = 'inline-block';
-        badge.textContent = newItemNotificationCount;
-        const userSchool = localStorage.getItem('userSchool') || 'your school';
-        badge.title = `There ${newItemNotificationCount === 1 ? 'is' : 'are'} ${newItemNotificationCount} new item${newItemNotificationCount > 1 ? 's' : ''} posted in ${userSchool}`;
+        badge.textContent = count;
+        newItemNotificationCount = count;
+        console.log('Badge updated with count:', count);
     } else {
         badge.style.display = 'none';
         badge.textContent = '';
@@ -2886,7 +3180,8 @@ async function toggleNotificationPanel() {
         notificationPanel.setAttribute("aria-hidden", "false");
         notificationPanelIsOpen = true;  
         // Reset count when panel is opened  
-        newItemNotificationCount = 0;  
+        newItemNotificationCount = 0;
+        localStorage.removeItem('notificationCounter');  
 
         // Call backend to update last_checked_at for the user when notification panel is opened  
         try {  
@@ -3358,9 +3653,35 @@ document.getElementById('clear-filters-btn').addEventListener('click', () => {
   </script>
 
 <script>
-  window.addEventListener('load', function() {
+  window.addEventListener('load', async function() {
   const loader = document.getElementById('pageLoader');
   if (loader) loader.style.display = 'none';
+  
+  // Restore notification badge on page load
+  if (!notificationPanelIsOpen) {
+    let savedCount = parseInt(localStorage.getItem('notificationCounter') || '0');
+    
+    // If no saved count, fetch from backend to handle case where user receives notification while on another page
+    if (savedCount === 0) {
+      console.log('No saved notification count, fetching from backend...');
+      savedCount = await fetchUnreadNotificationsCount();
+      if (savedCount > 0) {
+        localStorage.setItem('notificationCounter', savedCount);
+      }
+    }
+    
+    const badge = document.getElementById('notificationBadge');
+    if (badge) {
+      if (savedCount > 0) {
+        badge.style.display = 'inline-block';
+        badge.textContent = savedCount;
+        newItemNotificationCount = savedCount;
+        console.log('Restored notification badge with count:', savedCount);
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+  }
 });
   </script>
 </html>
