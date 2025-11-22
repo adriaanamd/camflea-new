@@ -384,10 +384,19 @@
 <script>
     function openPostItemModal() {
         if (window.ModalSystem) {
-            window.ModalSystem.showPageModal('../../post_item.html', 'Post Item');
+            window.ModalSystem.showPageModal('../../post_item.html', 'Post your item');
         } else {
             // Fallback if modal system isn't loaded
             window.location.href = '../../post_item.html';
+        }
+    }
+
+    function openEditItemModal() {
+        if (window.ModalSystem) {
+            window.ModalSystem.showPageModal('../../edit_item.html', 'Edit item');
+        } else {
+            // Fallback if modal system isn't loaded
+            window.location.href = '../../edit_item.html';
         }
     }
 </script>

@@ -217,6 +217,38 @@
             padding-bottom: 8px;
         }
 
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .loading-spinner {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .loading-spinner i {
+            font-size: 2rem;
+            color: #069210;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
         /* Responsive Design */
         @media (max-width: 768px) {
             .form-container {
@@ -265,19 +297,26 @@
     </style>
 </head>
 <body>
+    <!-- Add loading overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner"></i>
+            <p class="mt-2 text-gray-700">Loading...</p>
+        </div>
+    </div>
     <main class="form-container">
         <h1 class="form-title">Edit Item</h1>
-        <div class="form-group">
-            <label class="form-label" for="status">Item Status</label>
-            <select class="form-select" id="status" required>
-                <option value="">Select Status</option>
-                <option value="available">Available</option>
-                <option value="unavailable">Unavailable</option>
-                <option value="sold">Sold</option>
-                <option value="reserved">Reserved</option>
-            </select>
-        </div>
         <form id="edit-item-form">
+            <div class="form-group">
+                <label class="form-label" for="status">Item Status</label>
+                <select class="form-select" id="status" required>
+                    <option value="">Select Status</option>
+                    <option value="available">Available</option>
+                    <option value="unavailable">Unavailable</option>
+                    <option value="sold">Sold</option>
+                    <option value="reserved">Reserved</option>
+                </select>
+            </div>
             <div class="form-group">
                 <label class="form-label" for="title">Title</label>
                 <input class="form-input" id="title" type="text" placeholder="Add title here." required>
