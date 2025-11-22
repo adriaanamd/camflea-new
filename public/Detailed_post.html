@@ -178,32 +178,62 @@
             }
         }
         .price-box {
-            background: #069210;
+            background: linear-gradient(135deg, #069210, #037a12);
             color: white;
-            padding: 20px;
-            border-radius: 15px;
+            padding: 24px;
+            border-radius: 20px;
             text-align: center;
-            margin: 16px 0;
+            margin: 20px 0;
             transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(6, 146, 16, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.1);
         }
         
         .price-box:hover {
-            background: #037a12;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 16px rgba(6, 146, 16, 0.3);
+            background: linear-gradient(135deg, #037a12, #025a0e);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(6, 146, 16, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .price-display {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: -0.5px;
         }
         
         .price-box .posted-time {
-            font-size: 0.9rem;
-            opacity: 0.9;
+            font-size: 1rem;
+            opacity: 0.95;
+            font-weight: 500;
             margin-top: 8px;
         }
         
         /* Responsive adjustments for price-box */
         @media (max-width: 768px) {
             .price-box {
-                padding: 16px;
-                margin: 12px 0;
+                padding: 20px;
+                margin: 16px 0;
+            }
+            
+            .price-display {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .price-box {
+                padding: 18px;
+            }
+            
+            .price-display {
+                font-size: 1.8rem;
+            }
+            
+            .price-box .posted-time {
+                font-size: 0.9rem;
             }
         }
         .meta-table {
@@ -749,8 +779,8 @@
                 <!-- Add rating here if needed -->
             </div>
             <div class="price-box">
-                <span>${priceDisplay}</span>
-                <span class="posted-time">Posted: ${timePosted}</span>
+                <div class="price-display">${priceDisplay}</div>
+                <div class="posted-time">Posted ${timePosted}</div>
             </div>
             <div class="meta-table">
                 <span>Meeting Place</span><span>${item.meeting_place || 'N/A'}</span>
