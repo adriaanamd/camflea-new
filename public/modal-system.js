@@ -306,6 +306,152 @@ class ModalSystem {
         modal.style.display = 'flex';
     }
 
+    showPageModal(url, title = 'Page', options = {}) {
+        // Create page modal if it doesn't exist
+        let pageModal = document.getElementById('page-modal');
+        if (!pageModal) {
+            const pageModalHTML = `
+                <div id="page-modal" class="page-modal-overlay" style="display: none;">
+                    <div class="page-modal-container">
+                        <div class="page-modal-header">
+                            <h3 id="page-modal-title">${title}</h3>
+                            <button class="page-modal-close" id="page-modal-close-btn">&times;</button>
+                        </div>
+                        <div class="page-modal-body">
+                            <iframe id="page-modal-iframe" src="" frameborder="0"></iframe>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const pageModalCSS = `
+                <style id="page-modal-styles">
+                    .page-modal-overlay {
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        background-color: rgba(0, 0, 0, 0.5);
+                        z-index: 10000;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        animation: fadeIn 0.3s ease-out;
+                    }
+
+                    .page-modal-container {
+                        background: white;
+                        border-radius: 12px;
+                        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+                        width: 90%;
+                        max-width: 1000px;
+                        height: 80vh;
+                        max-height: 600px;
+                        overflow: hidden;
+                        animation: slideIn 0.3s ease-out;
+                        display: flex;
+                        flex-direction: column;
+                    }
+
+                    .page-modal-header {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        padding: 16px 24px;
+                        border-bottom: 1px solid #e5e5e5;
+                        background: #f8f9fa;
+                    }
+
+                    .page-modal-header h3 {
+                        margin: 0;
+                        color: #069210;
+                        font-size: 18px;
+                        font-weight: 600;
+                    }
+
+                    .page-modal-close {
+                        background: none;
+                        border: none;
+                        font-size: 24px;
+                        color: #666;
+                        cursor: pointer;
+                        padding: 0;
+                        width: 30px;
+                        height: 30px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        border-radius: 50%;
+                        transition: background-color 0.2s;
+                    }
+
+                    .page-modal-close:hover {
+                        background-color: #f0f0f0;
+                    }
+
+                    .page-modal-body {
+                        flex: 1;
+                        padding: 0;
+                        overflow: hidden;
+                    }
+
+                    #page-modal-iframe {
+                        width: 100%;
+                        height: 100%;
+                        border: none;
+                    }
+
+                    @media (max-width: 768px) {
+                        .page-modal-container {
+                            width: 95%;
+                            height: 85vh;
+                        }
+                    }
+                </style>
+            `;
+
+            // Add CSS and HTML
+            document.head.insertAdjacentHTML('beforeend', pageModalCSS);
+            document.body.insertAdjacentHTML('beforeend', pageModalHTML);
+            pageModal = document.getElementById('page-modal');
+
+            // Bind events
+            const closeBtn = document.getElementById('page-modal-close-btn');
+            const iframe = document.getElementById('page-modal-iframe');
+
+            const closePageModal = () => {
+                pageModal.style.display = 'none';
+                document.body.style.overflow = '';
+                iframe.src = 'about:blank'; // Clear iframe
+            };
+
+            closeBtn.addEventListener('click', closePageModal);
+
+            // Close on overlay click
+            pageModal.addEventListener('click', (e) => {
+                if (e.target === pageModal) {
+                    closePageModal();
+                }
+            });
+
+            // Close on Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && pageModal.style.display === 'flex') {
+                    closePageModal();
+                }
+            });
+        }
+
+        // Set title and URL
+        document.getElementById('page-modal-title').textContent = title;
+        document.getElementById('page-modal-iframe').src = url;
+
+        // Show modal
+        pageModal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
     // Convenience methods
     info(message, title = 'Information') {
         this.show(message, { title, type: 'info' });

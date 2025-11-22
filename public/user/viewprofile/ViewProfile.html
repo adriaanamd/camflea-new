@@ -34,7 +34,7 @@
             <a id="navHome" class="nav-link pointer-events-none opacity-50" href="../../main.html">
                 <i class="fas fa-home mr-2"></i>Home
             </a>
-            <a id="navPostItem" class="nav-link pointer-events-none opacity-50" href="../../post_item.html">
+            <a id="navPostItem" class="nav-link" href="#" onclick="openPostItemModal(); return false;">
                 <i class="fas fa-plus-circle mr-2"></i>Post Item
             </a>
             <a class="nav-link logout-link" href="../../index.html">
@@ -50,7 +50,7 @@
                 <a id="navHomeDesktop" class="nav-link" href="../../main.html">
                     <i class="fas fa-home mr-2"></i>Home
                 </a>
-                <a id="navPostItemDesktop" class="nav-link" href="../../post_item.html">
+                <a id="navPostItemDesktop" class="nav-link" href="#" onclick="openPostItemModal(); return false;">
                     <i class="fas fa-plus-circle mr-2"></i>Post Item
                 </a>
             </div>
@@ -382,7 +382,14 @@
 
 <script src="ViewProfileBelow.js"></script>
 <script>
-
+    function openPostItemModal() {
+        if (window.ModalSystem) {
+            window.ModalSystem.showPageModal('../../post_item.html', 'Post Item');
+        } else {
+            // Fallback if modal system isn't loaded
+            window.location.href = '../../post_item.html';
+        }
+    }
 </script>
 </body>
 </html>

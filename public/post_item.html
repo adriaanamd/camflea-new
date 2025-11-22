@@ -13,18 +13,198 @@
     />
     <link rel="stylesheet" href="loading-screen.css">
     <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(to right, #e0eafc, #cfdef3);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .form-container {
+            max-width: 800px;
+            margin: 24px auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 32px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .form-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #069210;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #069210;
+            box-shadow: 0 0 0 3px rgba(6, 146, 16, 0.1);
+        }
+
+        .form-hint {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .radio-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+            accent-color: #069210;
+        }
+
+        .upload-area {
+            border: 2px dashed #069210;
+            border-radius: 15px;
+            padding: 24px;
+            text-align: center;
+            background: #f8fafc;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: #f1f5f9;
+            border-color: #037a12;
+        }
+
+        .upload-button {
+            background: #069210;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .upload-button:hover {
+            background: #037a12;
+            transform: translateY(-1px);
+        }
+
         .image-preview {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 10px;
+            gap: 12px;
+            margin-top: 16px;
         }
+
         .image-preview img {
-            width: 100px;
-            height: auto;
-            border-radius: 5px;
-            border: 1px solid #ccc;
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
         }
+
+        .image-preview img:hover {
+            border-color: #069210;
+            transform: scale(1.05);
+        }
+
+        .price-inputs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .price-input {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            min-width: 140px;
+        }
+
+        .btn-primary {
+            background: #069210;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #037a12;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(6, 146, 16, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(107, 114, 128, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #069210;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
         .loading-overlay {
             position: fixed;
             top: 0;
@@ -37,24 +217,74 @@
             align-items: center;
             z-index: 1000;
         }
+        
         .loading-spinner {
             background: white;
             padding: 2rem;
-            border-radius: 0.5rem;
+            border-radius: 12px;
             text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         }
+        
         .loading-spinner i {
             font-size: 2rem;
             color: #069210;
             animation: spin 1s linear infinite;
         }
+        
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-container {
+                margin: 16px;
+                padding: 24px;
+                border-radius: 15px;
+            }
+
+            .form-title {
+                font-size: 1.75rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .price-inputs {
+                flex-direction: column;
+            }
+
+            .radio-group {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                margin: 12px;
+                padding: 20px;
+            }
+
+            .form-title {
+                font-size: 1.5rem;
+            }
+
+            .image-preview img {
+                width: 100px;
+                height: 100px;
+            }
+        }
     </style>
 </head>
-<body class="bg-gray-100">
+<body>
     <!-- Add loading overlay -->
     <div class="loading-overlay" id="loadingOverlay">
         <div class="loading-spinner">
@@ -62,86 +292,42 @@
             <p class="mt-2 text-gray-700">Uploading files...</p>
         </div>
     </div>
-    <header class="bg-[#069210] p-8 flex justify-between items-center">
-        <div class="flex flex-col items-center space-y-2 -mt-4">
-            <div class="flex items-center space-x-2 text-sm">
-                <i class="fas fa-user-circle text-white text-xl"></i>
-                <a class="text-white" href="user/viewprofile/ViewProfile.html">Visit your profile</a>
-            </div>
-            <div class="ml-16">
-                <img
-                    src="Homepage_images/LOGO_WHITE.png"
-                    alt="CampLea Logo"
-                    class="mx-auto"
-                    width="152"
-                    height="42"
-                />
-            </div>
-        </div>
-        <div class="flex items-center space-x-4 -mt-16 text-sm">
-            <a class="text-white flex items-center" href="#"
-                ><i class="fas fa-bell mr-2"></i>Notifications</a
-            >
-            <a class="text-white" href="Login_page.html">Logout</a>
-        </div>
-    </header>
-    <main class="max-w-4xl mx-auto p-6 bg-white mt-6 shadow-md rounded-md">
+    <main class="form-container">
+        <h1 class="form-title">Post Item</h1>
         <form>
-            <div class="mb-4">
-                <label
-                    class="block text-gray-700 text-sm font-bold mb-2"
-                    for="title"
-                    >Title</label
-                >
-                <p class="text-gray-600 text-xs italic">
-                    Use words people would search for when looking for your item.
-                </p>
+            <div class="form-group">
+                <label for="title" class="form-label">Title*</label>
                 <input
-                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
                     id="title"
                     type="text"
+                    class="form-input"
                     placeholder="Add title here."
                     required
                 />
+                <div class="form-hint">Use words people would search for when looking for your item.</div>
             </div>
-            <div class="mb-4">
-                <label
-                    class="block text-gray-700 text-sm font-bold mb-2"
-                    for="meeting_place"
-                    >Meeting Place</label
-                >
-                <p class="text-gray-600 text-xs italic">
-                    Specific location should not be shared and should be discuss with
-                    the buyer instead for safety.
-                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="meeting_place" class="form-label">Meeting Place*</label>
                 <input
-                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
                     id="meeting_place"
                     type="text"
+                    class="form-input"
                     placeholder="Provide meeting place here."
                     required
                 />
+                <div class="form-hint">Specific location should not be shared and should be discussed with the buyer instead for safety.</div>
             </div>
-            <div class="mb-4">
-                <label
-                    class="block text-gray-700 text-sm font-bold mb-2"
-                    >Item Specifics</label
-                >
-                <p class="text-gray-600 text-xs italic">
-                    Please be honest about the details of the item to avoid conflicts.
-                </p>
+            </div>
 
-                <div class="mb-2">
-                    <label
-                        class="block text-gray-700 text-sm mb-2"
-                        for="condition"
-                        >Item Condition</label
-                    >
-                    <select
-                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        id="condition"
-                        required
-                    >
+            <div class="form-group">
+                <div class="section-title">Item Specifics</div>
+                <div class="form-hint" style="margin-bottom: 20px;">Please be honest about the details of the item to avoid conflicts.</div>
+
+                <div class="form-group">
+                    <label for="condition" class="form-label">Item Condition*</label>
+                    <select id="condition" class="form-select" required>
                         <option value="">Select ungraded condition</option>
                         <option value="brand new">Brand New</option>
                         <option value="gently used">Gently Used</option>
@@ -149,45 +335,26 @@
                     </select>
                 </div>
 
-                <div>
-                    <label
-                        class="block text-gray-700 text-sm mb-2"
-                        for="item_type"
-                        >Item Type</label
-                    >
-                    <select
-                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        id="item_type"
-                        required
-                    >
+                <div class="form-group">
+                    <label for="item_type" class="form-label">Item Type*</label>
+                    <select id="item_type" class="form-select" required>
                         <option value="">Select Item Type</option>
-                        <option value="books & school supplies">
-                            Books & School Supplies
-                        </option>
+                        <option value="books & school supplies">Books & School Supplies</option>
                         <option value="clothes & accessories">Clothes & Accessories</option>
                         <option value="gadgets & electronics">Gadgets & Electronics</option>
-                        <option value="instruments & recreations">
-                            Instruments & Recreations
-                        </option>
+                        <option value="instruments & recreations">Instruments & Recreations</option>
                         <option value="crafted & collectibles">Crafted & Collectibles</option>
                         <option value="sports & fitness">Sports & Fitness</option>
                     </select>
                 </div>
             </div>
-            <div class="mb-4">
-                <label
-                    class="block text-gray-700 text-sm font-bold mb-2"
-                    for="description"
-                    >Photos & Video</label
-                >
-                <p class="text-gray-600 text-xs italic mb-2">
-                    You can add photos and a 1-minute video. Buyers want to see all
-                    details and angles.
-                </p>
+            </div>
 
-                <div
-                    class="border-2 border-dashed border-gray-400 rounded-lg p-6 text-center"
-                >
+            <div class="form-group">
+                <div class="section-title">Photos & Video</div>
+                <div class="form-hint" style="margin-bottom: 16px;">You can add photos and a 1-minute video. Buyers want to see all details and angles.</div>
+
+                <div class="upload-area">
                     <p class="text-gray-600 mb-2">Drag and drop files</p>
                     <input
                         type="file"
@@ -196,92 +363,84 @@
                         multiple
                         class="hidden"
                     />
-                    <label
-                        for="file-upload"
-                        class="bg-gray-200 text-gray-700 py-2 px-4 rounded cursor-pointer"
-                        >Upload from Computer</label
-                    >
+                    <label for="file-upload" class="upload-button">Upload from Computer</label>
                     <div class="image-preview" id="image-preview"></div>
                 </div>
             </div>
-            <div class="mb-4">
-                <label
-                    class="block text-gray-700 text-sm font-bold mb-2"
-                    for="description"
-                    >Item Description</label
-                >
-                <p class="text-gray-600 text-xs italic">
-                    Include all the necessary details of the product, reason for
-                    selling, etc.
-                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="description" class="form-label">Item Description*</label>
                 <textarea
-                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
                     id="description"
                     rows="5"
+                    class="form-textarea"
                     placeholder="Add detailed description here."
                     required
                 ></textarea>
+                <div class="form-hint">Include all the necessary details of the product, reason for selling, etc.</div>
             </div>
-            <div class="mb-4">
-                <label
-                    class="block text-gray-700 text-sm font-bold mb-2"
-                    >Pricing</label
-                >
-                <p class="text-gray-600 text-xs italic mb-2">Set the price of your item.</p>
+            </div>
 
-                <div class="mb-2">
-                    <label class="inline-flex items-center mr-4">
+            <div class="form-group">
+                <div class="section-title">Pricing</div>
+                <div class="form-hint" style="margin-bottom: 16px;">Set the price of your item.</div>
+
+                <div class="radio-group" style="margin-bottom: 16px;">
+                    <label class="radio-item">
                         <input
                             type="radio"
                             name="price_type"
                             value="single"
                             checked
-                            class="form-radio"
                         />
-                        <span class="ml-2">Single Price</span>
+                        Single Price
                     </label>
-                    <label class="inline-flex items-center mr-4">
+                    <label class="radio-item">
                         <input
                             type="radio"
                             name="price_type"
                             value="range"
-                            class="form-radio"
                         />
-                        <span class="ml-2">Price Range</span>
+                        Price Range
                     </label>
-                    <label class="inline-flex items-center">
+                    <label class="radio-item">
                         <input
                             type="radio"
                             name="price_type"
                             value="hidden"
-                            class="form-radio"
                         />
-                        <span class="ml-2">Hidden Price</span>
+                        Hidden Price
                     </label>
                 </div>
 
-                <div id="single-price-container" class="mb-2">
+                <div id="single-price-container" class="price-input">
                     <input
-                        class="shadow appearance-none border rounded w-1/3 py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
                         id="price"
                         type="number"
+                        class="form-input"
                         placeholder="PHP"
+                        style="max-width: 200px;"
                     />
                 </div>
 
-                <div id="range-price-container" class="mb-2 hidden">
-                    <input
-                        class="shadow appearance-none border rounded w-1/4 py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline mr-2"
-                        id="price_min"
-                        type="number"
-                        placeholder="Min Price PHP"
-                    />
-                    <input
-                        class="shadow appearance-none border rounded w-1/4 py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        id="price_max"
-                        type="number"
-                        placeholder="Max Price PHP"
-                    />
+                <div id="range-price-container" class="price-inputs hidden">
+                    <div class="price-input">
+                        <input
+                            id="price_min"
+                            type="number"
+                            class="form-input"
+                            placeholder="Min Price PHP"
+                        />
+                    </div>
+                    <div class="price-input">
+                        <input
+                            id="price_max"
+                            type="number"
+                            class="form-input"
+                            placeholder="Max Price PHP"
+                        />
+                    </div>
                 </div>
             </div>
             <div id="error-message" style="
@@ -300,10 +459,12 @@
                 max-width: 90%;
                 text-align: center;
                             "></div>
-            <div class="flex justify-between">
+            </div>
+
+            <div class="button-group">
                 <button
                     type="button"
-                    class="bg-[#069210] text-white py-2 px-16 rounded"
+                    class="btn btn-secondary"
                     onclick="closePostItemPopup()"
                 >
                     Cancel
@@ -311,9 +472,9 @@
 
                 <button
                     type="submit"
-                    class="bg-[#069210] text-white py-2 px-16 rounded"
+                    class="btn btn-primary"
                 >
-                    Post
+                    Post Item
                 </button>
             </div>
         </form>
@@ -624,29 +785,30 @@ submitButton.innerText = 'Post';
         });
     </script>
 <script>
-  // Hide the header if loaded inside an iframe
-  if (window.self !== window.top) {
-    const header = document.querySelector('header');
-    if (header) {
-      header.style.display = 'none';
-    }
-  }
-
   // Function to close the post item popup
   function closePostItemPopup() {
-    // Assuming this page is loaded in a modal or iframe, hide or close it
-    // If this page is embedded in an iframe or modal, you can hide the modal container
-    // For example, if this page is in an iframe inside a modal div with id 'postItemModal':
-    const modal = window.parent.document.getElementById('postItemModal');
-    if (modal) {
-      modal.style.display = 'none';
+    if (window.self !== window.top) {
+      // If in iframe, try to close via parent window
+      try {
+        if (window.parent.closePageModal) {
+          window.parent.closePageModal();
+        } else {
+          // Fallback for older modal systems
+          const modal = window.parent.document.querySelector('.page-modal-container, #postItemModal');
+          if (modal) {
+            modal.style.display = 'none';
+          }
+        }
+      } catch (e) {
+        console.log('Could not close modal via parent:', e);
+      }
     } else {
-      // If no modal container found, fallback to resetting form and hiding content
-      document.querySelector('form').reset();
-      document.getElementById('image-preview').innerHTML = '';
+      // If standalone page, redirect back
+      window.history.back();
     }
   }
 </script>
 <script src="loading-screen.js"></script>
+<script src="js/notification-listerner.js"></script>
 </body>
 </html>
