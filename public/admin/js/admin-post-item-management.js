@@ -32,7 +32,7 @@ const itemsPerPage = 15;
 
 logoutBtn.addEventListener('click', () => {
     // Use absolute lowercase path to the login redirect
-    window.location.href = '/Login_page.html';
+    window.location.href = '/index.html';
 });
 
 clearFiltersBtn.addEventListener('click', () => {
@@ -539,7 +539,7 @@ async function fetchLoggedInAdmin() {
     if (sessionError || !sessionData.session) {
         console.error('No active session found for admin:', sessionError);
         // Redirect to login or handle unauthorized access
-        window.location.href = '/Login_page.html';
+        window.location.href = '/index.html';
         return null;
     }
     loggedInAdminUUID = sessionData.session.user.id;

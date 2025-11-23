@@ -272,7 +272,7 @@ message_page .html.txt
                 if (sessionError || !session) {
                     console.error('User is not authenticated:', sessionError);
                     alert('You must be logged in to access this page.');
-                    window.location.href = 'Login_page.html'; // Redirect to login page
+                    window.location.href = 'index.html'; // Redirect to login page
                     return;
                 }
 
@@ -283,7 +283,7 @@ message_page .html.txt
 /*
 async function reauthenticateUser() {
     alert('Your session has expired. Please log in again.');
-    window.location.href = 'Login_page.html'; // Redirect to login page
+    window.location.href = 'index.html'; // Redirect to login page
 }
 
 document.getElementById('reauth-btn').addEventListener('click', reauthenticateUser);
@@ -502,7 +502,7 @@ let sellerId = null; // Declare sellerId globally
         if (sessionError || !session || !session.session) {
             console.error('User is not authenticated:', sessionError);
             alert('You must be logged in to send a message.');
-            window.location.href = 'Login_page.html'; // Redirect to login page
+            window.location.href = 'index.html'; // Redirect to login page
             return;
         }
 

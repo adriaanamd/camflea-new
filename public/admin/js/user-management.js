@@ -250,15 +250,91 @@ function getActionButtons(user) {
 }
 
 // View user details function
-function viewUserDetails(studId) {
-    const modal = document.getElementById('viewUserModal');
-    const iframe = document.getElementById('viewUserIframe');
+async function viewUserDetails(studId) {
+    try {
+        // First check if user is banned
+        const { data: user, error } = await supabase
+            .from('student')
+            .select('is_role, stud_fname, stud_lname')
+            .eq('stud_id', studId)
+            .single();
+
+        if (error) {
+            console.error('Error fetching user:', error);
+            showAlert('Error', 'Failed to fetch user information.');
+            return;
+        }
+
+        // If user is banned (is_role = 2), show admin banned modal
+        if (user && user.is_role === 2) {
+            showBannedUserAdminModal(studId, `${user.stud_fname} ${user.stud_lname}`);
+        } else {
+            // User is not banned, show normal profile view
+            const modal = document.getElementById('viewUserModal');
+            const iframe = document.getElementById('viewUserIframe');
+            
+            // Set iframe source to View_other.html with the user ID and admin flag
+            iframe.src = `../../View_other.html?stud_id=${encodeURIComponent(studId)}&admin=true`;
+            
+            // Show the modal
+            modal.classList.add('show');
+        }
+    } catch (error) {
+        console.error('Error in viewUserDetails:', error);
+        showAlert('Error', 'An error occurred while loading user details.');
+    }
+}
+
+// Show banned user admin modal
+function showBannedUserAdminModal(studId, userName) {
+    window.currentBannedUserId = studId;
+    window.currentBannedUserName = userName;
     
-    // Set iframe source to View_other.html with the user ID
-    iframe.src = `../../View_other.html?stud_id=${encodeURIComponent(studId)}`;
-    
-    // Show the modal
+    const modal = document.getElementById('bannedUserAdminModal');
     modal.classList.add('show');
+}
+
+// Close banned user admin modal
+function closeBannedUserAdminModal() {
+    const modal = document.getElementById('bannedUserAdminModal');
+    modal.classList.remove('show');
+    window.currentBannedUserId = null;
+    window.currentBannedUserName = null;
+}
+
+// Unban user function
+async function unbanUser() {
+    if (!window.currentBannedUserId) return;
+    
+    try {
+        const { error } = await supabase
+            .from('student')
+            .update({ is_role: 0 }) // Set to normal user
+            .eq('stud_id', window.currentBannedUserId);
+
+        if (error) {
+            console.error('Error unbanning user:', error);
+            showAlert('Error', 'Failed to unban user.');
+            return;
+        }
+
+        showAlert('Success', `User ${window.currentBannedUserName} has been unbanned successfully!`);
+        closeBannedUserAdminModal();
+        
+        // Refresh the users table to reflect changes
+        if (typeof fetchAndDisplayUsers === 'function') {
+            await fetchAndDisplayUsers();
+        }
+        
+        // Now show the normal profile view
+        setTimeout(() => {
+            viewUserDetails(window.currentBannedUserId);
+        }, 1000);
+        
+    } catch (error) {
+        console.error('Error unbanning user:', error);
+        showAlert('Error', 'An error occurred while unbanning the user.');
+    }
 }
 
 // Close view user modal function
@@ -273,11 +349,22 @@ function closeViewUserModal() {
     iframe.src = '';
 }
 
-// Close modal when clicking outside
+// Make functions globally accessible
+window.closeViewUserModal = closeViewUserModal;
+window.closeBannedUserAdminModal = closeBannedUserAdminModal;
+window.unbanUser = unbanUser;
+
+// Close modals when clicking outside
 window.addEventListener('click', function(event) {
-    const modal = document.getElementById('viewUserModal');
-    if (event.target === modal) {
+    const viewModal = document.getElementById('viewUserModal');
+    const bannedModal = document.getElementById('bannedUserAdminModal');
+    
+    if (event.target === viewModal) {
         closeViewUserModal();
+    }
+    
+    if (event.target === bannedModal) {
+        closeBannedUserAdminModal();
     }
 });
 
@@ -640,7 +727,7 @@ if (exportUsersBtn) {
 const logoutBtn = document.getElementById('logoutBtn');
 logoutBtn.addEventListener('click', () => {
     // Redirect to lowercase login redirect page
-    window.location.href = '/Login_page.html';
+    window.location.href = '/index.html';
 });
 
 window.addEventListener('DOMContentLoaded', async () => {

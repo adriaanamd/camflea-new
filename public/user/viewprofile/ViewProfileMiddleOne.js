@@ -14,7 +14,7 @@ async function saveBioToDatabase(bioText) {
 const studId = localStorage.getItem('stud_id'); // Get the logged-in user's ID
 if (!studId) {
     alert('User not logged in. Redirecting to login page.');
-    window.location.href = 'Login_page.html';
+    window.location.href = 'index.html';
     return;
 }
 
@@ -85,7 +85,7 @@ async function fetchUserPostedItems() {
 const studId = localStorage.getItem('stud_id'); // Get the logged-in user's ID
 if (!studId) {
     alert('User not logged in. Redirecting to login page.');
-    window.location.href = 'Login_page.html';
+    window.location.href = 'index.html';
     return;
 }
 
@@ -544,7 +544,7 @@ if (!cancellationReason) {
 const studId = localStorage.getItem('stud_id');
 if (!studId) {
     alert('User not logged in. Redirecting to login page.');
-    window.location.href = 'Login_page.html';
+    window.location.href = 'index.html';
     return;
 }
 
@@ -761,7 +761,7 @@ if (!itemId) return;
 const studId = localStorage.getItem('stud_id');
 if (!studId) {
     alert('User not logged in. Redirecting to login page.');
-    window.location.href = 'Login_page.html';
+    window.location.href = 'index.html';
     return;
 }
 
@@ -995,7 +995,7 @@ async function uploadProfilePicture(event) {
     const studId = localStorage.getItem('stud_id');
     if (!studId) {
         alert('User not logged in. Redirecting to login page.');
-        window.location.href = 'Login_page.html';
+        window.location.href = 'index.html';
         return;
     }
 
@@ -1038,7 +1038,7 @@ async function fetchUserProfile() {
     const studId = localStorage.getItem('stud_id'); // Get the logged-in user's ID
     if (!studId) {
         alert('User not logged in. Redirecting to login page.');
-        window.location.href = 'Login_page.html';
+        window.location.href = 'index.html';
         return;
     }
 

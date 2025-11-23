@@ -13,7 +13,7 @@
         body {
             margin: 0;
             font-family: Arial, sans-serif;
-            background: linear-gradient(to right, #e8f5e8, #d4f3d4); /* Subtle green gradient similar to Login_page.html */
+            background: linear-gradient(to right, #e8f5e8, #d4f3d4); /* Subtle green gradient similar to index.html */
             overflow-x: hidden; /* Hide horizontal scrollbar */
             overflow-y: auto; /* Enable vertical scrollbar */
         }
@@ -1574,7 +1574,7 @@
 
   if (!isLoggedIn || isLoggedIn !== 'true') {
     // User is not authenticated, redirect immediately
-    window.location.href = 'Login_page.html';
+    window.location.href = 'index.html';
     return;
   }
 })();
@@ -3100,7 +3100,7 @@ supabaseClient
         // sessionStorage.clear();
 
         // Redirect to login page
-        window.location.href = "Login_page.html";
+        window.location.href = "index.html";
     }
     </script>
 
@@ -3219,7 +3219,7 @@ async function fetchUnreadNotificationsCount() {
             }
         });
         if (response.status === 401) {
-            window.location.href = 'Login_page.html';
+            window.location.href = 'index.html';
             return 0;
         }
         if (!response.ok) {
@@ -3646,7 +3646,7 @@ window.openFeedbackPopup = function(itemId, sellerId) {
         console.log('Submitting feedback with:', { currentItemId, currentSellerId, studId, selectedStars, comment });
         if (!studId) {
           alert('User not logged in. Redirecting to login page.');
-          window.location.href = 'Login_page.html';
+          window.location.href = 'index.html';
           return;
         }
         if (!currentItemId) {

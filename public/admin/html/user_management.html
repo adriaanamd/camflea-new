@@ -102,6 +102,147 @@
                 border-radius: 0 0 10px 10px;
             }
         }
+
+        /* Banned User Admin Modal Styles */
+        .banned-user-admin-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 10001;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .banned-user-admin-modal.show {
+            display: flex;
+        }
+
+        .banned-user-admin-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        .banned-user-admin-header {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .banned-user-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .banned-user-admin-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .banned-user-admin-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background-color 0.3s ease;
+        }
+
+        .banned-user-admin-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .banned-user-admin-body {
+            padding: 30px;
+        }
+
+        .banned-user-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .banned-message {
+            font-size: 1.1rem;
+            color: #374151;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .access-message {
+            color: #6b7280;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .banned-user-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .admin-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .unban-btn {
+            background: #059669;
+            color: white;
+        }
+
+        .unban-btn:hover {
+            background: #047857;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(5, 150, 105, 0.3);
+        }
+
+        .cancel-btn {
+            background: #6b7280;
+            color: white;
+        }
+
+        .cancel-btn:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(107, 114, 128, 0.3);
+        }
+
+        @keyframes modalSlideIn {
+            from { 
+                transform: scale(0.9) translateY(-20px);
+                opacity: 0;
+            }
+            to { 
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
     </style>
 </head>
 <body>
@@ -318,6 +459,33 @@
             </div>
             <div class="view-user-modal-body">
                 <iframe id="viewUserIframe" src="" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banned User Admin Modal -->
+    <div id="bannedUserAdminModal" class="banned-user-admin-modal">
+        <div class="banned-user-admin-content">
+            <div class="banned-user-admin-header">
+                <i class="fas fa-ban banned-user-icon"></i>
+                <h3>User Banned by Admin</h3>
+                <button class="banned-user-admin-close" onclick="closeBannedUserAdminModal()">&times;</button>
+            </div>
+            <div class="banned-user-admin-body">
+                <div class="banned-user-info">
+                    <p class="banned-message">This user has been banned from the platform and their profile is restricted.</p>
+                    <p class="access-message">To view their profile, you need to unban them first.</p>
+                </div>
+                <div class="banned-user-actions">
+                    <button class="admin-btn unban-btn" onclick="unbanUser()">
+                        <i class="fas fa-unlock"></i>
+                        Unban User
+                    </button>
+                    <button class="admin-btn cancel-btn" onclick="closeBannedUserAdminModal()">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                </div>
             </div>
         </div>
     </div>

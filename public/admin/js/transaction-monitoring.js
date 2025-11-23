@@ -68,7 +68,7 @@ const logoutBtn = document.getElementById('logoutBtn');
 const exportPdfBtn = document.getElementById('exportPdfBtn');
 
 logoutBtn.addEventListener('click', () => {
-    window.location.href = '/Login_page.html';
+    window.location.href = '/index.html';
 });
 
 // PDF Export functionality

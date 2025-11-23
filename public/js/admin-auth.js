@@ -11,7 +11,7 @@
     
     if (!supabaseUrl || !supabaseKey) {
         console.error('Supabase configuration not available');
-        window.location.href = '/Login_page.html';
+        window.location.href = '/index.html';
         return;
     }
     
@@ -23,7 +23,7 @@
         
         if (sessionError || !sessionData.session) {
             console.error('No active session found');
-            window.location.href = '/Login_page.html';
+            window.location.href = '/index.html';
             return;
         }
         
@@ -53,6 +53,6 @@
         
     } catch (error) {
         console.error('Error during admin authentication check:', error);
-        window.location.href = '/Login_page.html';
+        window.location.href = '/index.html';
     }
 })();

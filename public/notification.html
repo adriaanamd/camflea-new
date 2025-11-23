@@ -126,7 +126,7 @@
             const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
             if (sessionError || !sessionData.session) {
                 alert('You must be logged in to view notifications.');
-                window.location.href = 'Login_page.html';
+                window.location.href = 'index.html';
                 return null;
             }
             loggedInUserUUID = sessionData.session.user.id; // auth.uid()

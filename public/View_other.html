@@ -9,7 +9,92 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
     <link href="banned-profile.css" rel="stylesheet"/>
     <link href="banned-profile.css" rel="stylesheet"/>
+    <script>
+        // Check if we're in admin context - run immediately to avoid flash
+        const urlParams = new URLSearchParams(window.location.search);
+        const isAdminView = urlParams.get('admin') === 'true';
+        
+        if (isAdminView) {
+            document.documentElement.classList.add('admin-view');
+            // Also add data attribute as backup
+            document.body.setAttribute('data-admin-view', 'true');
+            // Also add immediate inline styles to prevent any flash
+            document.addEventListener('DOMContentLoaded', function() {
+                // Target all navigation elements specifically
+                const navElements = document.querySelectorAll('header.navbar-header, .sidenav-overlay, .sidenav, .desktop-navbar');
+                navElements.forEach(el => {
+                    if (el) {
+                        el.style.display = 'none !important';
+                        el.style.visibility = 'hidden !important';
+                    }
+                });
+                
+                const layoutContainer = document.querySelector('.layout-container');
+                if (layoutContainer) {
+                    layoutContainer.style.marginLeft = '0 !important';
+                    layoutContainer.style.paddingLeft = '0 !important';
+                }
+                
+                const mainContent = document.querySelector('.main-content');
+                if (mainContent) {
+                    mainContent.style.marginLeft = '0 !important';
+                    mainContent.style.width = '100% !important';
+                    mainContent.style.paddingLeft = '0 !important';
+                }
+                
+                // Also hide any other potential navigation elements
+                const body = document.body;
+                if (body) {
+                    body.style.paddingTop = '0 !important';
+                    body.style.marginTop = '0 !important';
+                }
+            });
+        }
+    </script>
     <style>
+        /* Hide navbar when in admin modal - most aggressive approach */
+        html.admin-view header.navbar-header,
+        html.admin-view .navbar-header,
+        html.admin-view .sidenav-overlay,
+        html.admin-view .sidenav,
+        html.admin-view .desktop-navbar,
+        html.admin-view header,
+        html.admin-view .layout-container .sidenav,
+        html.admin-view .layout-container aside.sidenav {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            height: 0 !important;
+            overflow: hidden !important;
+        }
+        
+        html.admin-view .layout-container {
+            margin-left: 0 !important;
+            padding-left: 0 !important;
+            display: block !important;
+        }
+        
+        html.admin-view .main-content {
+            margin-left: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            padding-left: 0 !important;
+        }
+        
+        html.admin-view body {
+            padding-top: 0 !important;
+            margin-top: 0 !important;
+        }
+        
+        /* Backup - if admin param exists, hide navigation */
+        body[data-admin-view] header.navbar-header,
+        body[data-admin-view] .navbar-header,
+        body[data-admin-view] .sidenav-overlay,
+        body[data-admin-view] .sidenav,
+        body[data-admin-view] .desktop-navbar {
+            display: none !important;
+        }
+
         /* Global Styles */
         * {
             margin: 0;
@@ -897,7 +982,7 @@
             </div>
             <img alt="CamFlea Logo" class="logo h-16 w-35" src="../../Homepage_images/LOGO_WHITE.png"/>
             <div class="desktop-logout">
-                <a class="nav-link logout-link" href="../../Login_page.html">
+                <a class="nav-link logout-link" href="../../index.html">
                     <i class="fas fa-sign-out-alt mr-2"></i>Logout
                 </a>
             </div>
@@ -1431,8 +1516,15 @@
     <script>
         // Global function for closing banned modal
         function closeBannedModal() {
-            // Always redirect to main.html when modal is closed
-            window.location.href = 'main.html';
+            if (isAdminView) {
+                // In admin context, close the parent modal instead
+                if (window.parent && window.parent.closeViewUserModal) {
+                    window.parent.closeViewUserModal();
+                }
+            } else {
+                // Always redirect to main.html when modal is closed
+                window.location.href = 'main.html';
+            }
         }
     </script>
     

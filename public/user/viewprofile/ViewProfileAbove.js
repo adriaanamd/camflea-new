@@ -169,7 +169,7 @@ window.addEventListener('load', async function () {
             const studId = localStorage.getItem('stud_id');
             if (!studId) {
                 alert('User not logged in. Redirecting to login page.');
-                window.location.href = '../../Login_page.html';
+                window.location.href = '../../index.html';
                 return;
             }
 
