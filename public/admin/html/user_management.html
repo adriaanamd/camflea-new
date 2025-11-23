@@ -10,6 +10,98 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="/admin/css/user-management.css" />
     <style>
+        /* View User Modal Styles */
+        .view-user-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .view-user-modal.show {
+            display: flex;
+        }
+
+        .view-user-modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 95%;
+            height: 95%;
+            max-width: 1400px;
+            max-height: 900px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        .view-user-modal-header {
+            background: #069210;
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .view-user-modal-header h3 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .view-user-modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 50%;
+            transition: background-color 0.3s ease;
+        }
+
+        .view-user-modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .view-user-modal-body {
+            flex: 1;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .view-user-modal-body iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 0 0 15px 15px;
+        }
+
+        @media (max-width: 768px) {
+            .view-user-modal-content {
+                width: 98%;
+                height: 98%;
+                border-radius: 10px;
+            }
+            
+            .view-user-modal-header {
+                padding: 15px 20px;
+                border-radius: 10px 10px 0 0;
+            }
+            
+            .view-user-modal-body iframe {
+                border-radius: 0 0 10px 10px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -213,6 +305,19 @@
                 <div class="modal-footer">
                     <button class="modal-btn confirm-btn" onclick="closeAlertModal()">OK</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View User Profile Modal -->
+    <div id="viewUserModal" class="view-user-modal">
+        <div class="view-user-modal-content">
+            <div class="view-user-modal-header">
+                <h3>User Profile</h3>
+                <button class="view-user-modal-close" onclick="closeViewUserModal()">&times;</button>
+            </div>
+            <div class="view-user-modal-body">
+                <iframe id="viewUserIframe" src="" frameborder="0"></iframe>
             </div>
         </div>
     </div>

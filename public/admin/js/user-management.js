@@ -251,8 +251,35 @@ function getActionButtons(user) {
 
 // View user details function
 function viewUserDetails(studId) {
-    window.location.href = `../View_other.html?stud_id=${encodeURIComponent(studId)}`;
+    const modal = document.getElementById('viewUserModal');
+    const iframe = document.getElementById('viewUserIframe');
+    
+    // Set iframe source to View_other.html with the user ID
+    iframe.src = `../../View_other.html?stud_id=${encodeURIComponent(studId)}`;
+    
+    // Show the modal
+    modal.classList.add('show');
 }
+
+// Close view user modal function
+function closeViewUserModal() {
+    const modal = document.getElementById('viewUserModal');
+    const iframe = document.getElementById('viewUserIframe');
+    
+    // Hide the modal
+    modal.classList.remove('show');
+    
+    // Clear iframe source to stop loading
+    iframe.src = '';
+}
+
+// Close modal when clicking outside
+window.addEventListener('click', function(event) {
+    const modal = document.getElementById('viewUserModal');
+    if (event.target === modal) {
+        closeViewUserModal();
+    }
+});
 
 // Custom Modal System
 let currentModalAction = null;
