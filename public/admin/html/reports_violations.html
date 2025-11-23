@@ -10,7 +10,124 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="/admin/css/reports-violations.css" />
     <style>
- 
+        /* Alert Modal Styles */
+        .alert-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 10002;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .alert-modal.show {
+            display: flex;
+        }
+
+        .alert-modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            animation: alertSlideIn 0.3s ease-out;
+        }
+
+        .alert-header {
+            padding: 25px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .alert-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 1.8rem;
+        }
+
+        .alert-icon.success {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .alert-icon.error {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .alert-icon.warning {
+            background: #fefce8;
+            color: #ca8a04;
+        }
+
+        .alert-icon.info {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .alert-header h3 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .alert-body {
+            padding: 20px 25px;
+        }
+
+        .alert-body p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 1rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .alert-footer {
+            padding: 20px 25px;
+            text-align: center;
+        }
+
+        .alert-btn {
+            background: #069210;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .alert-btn:hover {
+            background: #047857;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(6, 146, 16, 0.3);
+        }
+
+        @keyframes alertSlideIn {
+            from { 
+                transform: scale(0.9) translateY(-20px);
+                opacity: 0;
+            }
+            to { 
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
     </style>
 </head>
 <body>
@@ -176,6 +293,24 @@
                 </div>
             </div>
         </main>
+    </div>
+
+    <!-- Alert Modal -->
+    <div id="alertModal" class="alert-modal">
+        <div class="alert-modal-content">
+            <div class="alert-header">
+                <div class="alert-icon">
+                    <i id="alertIcon" class="fas"></i>
+                </div>
+                <h3 id="alertTitle">Notification</h3>
+            </div>
+            <div class="alert-body">
+                <p id="alertMessage">Message goes here.</p>
+            </div>
+            <div class="alert-footer">
+                <button id="alertOkBtn" class="alert-btn" onclick="closeAlertModal()">OK</button>
+            </div>
+        </div>
     </div>
 
     <script src="/admin/js/reports-violations.js"></script>

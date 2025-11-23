@@ -178,6 +178,9 @@ let img = null;
 let controls = null;
 let zoomed = false;
 
+// Store photos by report ID for reliable access
+let reportPhotos = new Map();
+
 function createModalElements() {
     // Create modal container
     modal = document.createElement('div');
@@ -388,6 +391,15 @@ function animateCounter(elementId, targetValue) {
 }
 
 function showPhoto(index) {
+    console.log('showPhoto called with index:', index, 'currentPhotos:', currentPhotos);
+    
+    // Validate currentPhotos array
+    if (!currentPhotos || !Array.isArray(currentPhotos) || currentPhotos.length === 0) {
+        console.error('currentPhotos is invalid:', currentPhotos);
+        showPhotoError('No photos available');
+        return;
+    }
+    
     // Handle wraparound for navigation
     if (index < 0) {
         index = currentPhotos.length - 1;
@@ -398,8 +410,11 @@ function showPhoto(index) {
     currentPhotoIndex = index;
     const url = currentPhotos[currentPhotoIndex];
     
-    if (!url) {
-        console.error('Photo URL is undefined or null at index', currentPhotoIndex);
+    console.log('Attempting to load photo at index', currentPhotoIndex, ':', url);
+    
+    if (!url || typeof url !== 'string' || url.trim().length === 0) {
+        console.error('Photo URL is invalid at index', currentPhotoIndex, ':', url);
+        console.log('Full currentPhotos array:', currentPhotos);
         showPhotoError('Invalid photo URL');
         return;
     }
@@ -527,7 +542,26 @@ function retryPhotoLoad() {
 }
 
 function showPhotoModal(photoUrls) {
-    currentPhotos = photoUrls;
+    console.log('showPhotoModal called with:', photoUrls);
+    
+    // Validate input
+    if (!photoUrls || !Array.isArray(photoUrls) || photoUrls.length === 0) {
+        console.error('Invalid photo URLs provided:', photoUrls);
+        showAlert('No valid photos available to display.', 'warning', 'Photos Unavailable');
+        return;
+    }
+    
+    // Filter out any null/undefined URLs
+    const validPhotos = photoUrls.filter(url => url && typeof url === 'string' && url.trim().length > 0);
+    
+    if (validPhotos.length === 0) {
+        console.error('No valid photo URLs found after filtering:', photoUrls);
+        showAlert('No valid photos available to display.', 'warning', 'Photos Unavailable');
+        return;
+    }
+    
+    console.log('Valid photos to display:', validPhotos);
+    currentPhotos = validPhotos;
     
     // Show modal immediately with loading state
     modal.style.display = 'flex';
@@ -567,9 +601,14 @@ function createReportRow(report, isResolved) {
     const tr = document.createElement('tr');
     const getName = (user) => user ? `${user.stud_fname} ${user.stud_lname}` : 'N/A';
     
-    // Create photo cell content
+    // Store photos in the global map for reliable access
+    if (report.photo_urls && Array.isArray(report.photo_urls) && report.photo_urls.length > 0) {
+        reportPhotos.set(report.report_id, report.photo_urls);
+    }
+    
+    // Create photo cell content using data attributes
     const photoCellContent = report.photo_urls?.length > 0 
-        ? `<a href="#" class="photo-link" style="cursor: pointer;" onclick="event.preventDefault(); showPhotoModal(${JSON.stringify(report.photo_urls).replace(/"/g, '&quot;')});"><i class="fas fa-eye"></i> View Photo(s)</a>`
+        ? `<a href="#" class="photo-link" data-report-id="${report.report_id}" style="cursor: pointer;"><i class="fas fa-eye"></i> View Photo(s)</a>`
         : '<span style="color: #a0aec0; font-style: italic;"><i class="fas fa-times-circle"></i> None</span>';
 
     tr.innerHTML = `
@@ -620,12 +659,81 @@ function unresolveReport(reportId) {
     }
 }
 
+// Initialize photo link event handlers using delegation
+function initializePhotoLinkHandlers() {
+    // Use event delegation to handle dynamically created photo links
+    document.addEventListener('click', function(event) {
+        if (event.target.closest('.photo-link')) {
+            event.preventDefault();
+            const reportId = event.target.closest('.photo-link').getAttribute('data-report-id');
+            console.log('Photo link clicked for report ID:', reportId);
+            
+            if (reportId && reportPhotos.has(parseInt(reportId))) {
+                const photos = reportPhotos.get(parseInt(reportId));
+                console.log('Loading photos for report', reportId, ':', photos);
+                showPhotoModal(photos);
+            } else {
+                console.error('Photos not found for report ID:', reportId);
+                console.log('Available report photos:', Array.from(reportPhotos.keys()));
+                showAlert('Photos not available for this report.', 'error', 'Photos Not Found');
+            }
+        }
+    });
+}
+
+// Alert Modal Functions
+function showAlert(message, type = 'info', title = 'Notification') {
+    const modal = document.getElementById('alertModal');
+    const alertTitle = document.getElementById('alertTitle');
+    const alertMessage = document.getElementById('alertMessage');
+    const alertIcon = document.getElementById('alertIcon');
+    
+    alertTitle.textContent = title;
+    alertMessage.textContent = message;
+    
+    // Reset icon classes
+    alertIcon.className = 'fas';
+    alertIcon.parentElement.className = 'alert-icon';
+    
+    // Set icon based on type
+    switch(type) {
+        case 'success':
+            alertIcon.classList.add('fa-check-circle');
+            alertIcon.parentElement.classList.add('success');
+            break;
+        case 'error':
+            alertIcon.classList.add('fa-exclamation-circle');
+            alertIcon.parentElement.classList.add('error');
+            break;
+        case 'warning':
+            alertIcon.classList.add('fa-exclamation-triangle');
+            alertIcon.parentElement.classList.add('warning');
+            break;
+        default:
+            alertIcon.classList.add('fa-info-circle');
+            alertIcon.parentElement.classList.add('info');
+    }
+    
+    modal.classList.add('show');
+}
+
+function closeAlertModal() {
+    const modal = document.getElementById('alertModal');
+    modal.classList.remove('show');
+}
+
+// Make closeAlertModal globally accessible
+window.closeAlertModal = closeAlertModal;
+
 // Initial fetch
 window.addEventListener('DOMContentLoaded', async () => {
     // Initialize Supabase configuration first
     if (!supabase) {
         await initializeSupabase();
     }
+    
+    // Initialize photo link handlers
+    initializePhotoLinkHandlers();
     
     fetchReports();
 });
