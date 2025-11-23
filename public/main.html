@@ -2336,6 +2336,18 @@ async function displayItems(items, container, withHighlight = false, page = 1) {
     if (diffInHours < 24)
       return `${diffInHours} hr${diffInHours === 1 ? "" : "s"} ago`;
     const diffInDays = Math.floor(diffInHours / 24);
+    
+    // Switch to months after 30 days
+    if (diffInDays >= 30) {
+      const diffInMonths = Math.floor(diffInDays / 30);
+      // Switch to years after 12 months
+      if (diffInMonths >= 12) {
+        const diffInYears = Math.floor(diffInMonths / 12);
+        return `${diffInYears} year${diffInYears === 1 ? "" : "s"} ago`;
+      }
+      return `${diffInMonths} month${diffInMonths === 1 ? "" : "s"} ago`;
+    }
+    
     return `${diffInDays} day${diffInDays === 1 ? "" : "s"} ago`;
   }
 
@@ -2913,15 +2925,15 @@ function updateTimeAgoElements() {
           timeAgoText = `${diffInHours} hour${diffInHours === 1 ? '' : 's'} ago`;
         } else {
           const diffInDays = Math.floor(diffInHours / 24);
-          if (diffInDays < 7) {
+          if (diffInDays < 30) {
             timeAgoText = `${diffInDays} day${diffInDays === 1 ? '' : 's'} ago`;
           } else {
-            const diffInWeeks = Math.floor(diffInDays / 7);
-            if (diffInWeeks < 4) {
-              timeAgoText = `${diffInWeeks} week${diffInWeeks === 1 ? '' : 's'} ago`;
-            } else {
-              const diffInMonths = Math.floor(diffInDays / 30);
+            const diffInMonths = Math.floor(diffInDays / 30);
+            if (diffInMonths < 12) {
               timeAgoText = `${diffInMonths} month${diffInMonths === 1 ? '' : 's'} ago`;
+            } else {
+              const diffInYears = Math.floor(diffInMonths / 12);
+              timeAgoText = `${diffInYears} year${diffInYears === 1 ? '' : 's'} ago`;
             }
           }
         }
