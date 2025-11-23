@@ -51,6 +51,26 @@
       "dest": "/public/admin/css/$1"
     },
     {
+      "src": "/admin/admin\\.html",
+      "dest": "/public/admin/html/admin.html"
+    },
+    {
+      "src": "/admin/user_management\\.html",
+      "dest": "/public/admin/html/user_management.html"
+    },
+    {
+      "src": "/admin/transaction_monitoring\\.html",
+      "dest": "/public/admin/html/transaction_monitoring.html"
+    },
+    {
+      "src": "/admin/reports_violations\\.html",
+      "dest": "/public/admin/html/reports_violations.html"
+    },
+    {
+      "src": "/admin/admin_post_item_management\\.html",
+      "dest": "/public/admin/html/admin_post_item_management.html"
+    },
+    {
       "src": "/admin/(.*)",
       "dest": "/public/admin/html/$1"
     },
