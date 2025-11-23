@@ -7,6 +7,8 @@
         <script src="modal-system.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+    <link href="banned-profile.css" rel="stylesheet"/>
+    <link href="banned-profile.css" rel="stylesheet"/>
     <style>
         /* Global Styles */
         * {
@@ -1099,7 +1101,7 @@
     async function fetchProfile(studId) {
         const { data: user, error } = await supabase
             .from('student')
-            .select('stud_fname, stud_lname, stud_school, stud_bio, stud_picture, stud_age, stud_course, stud_program, stud_year')
+            .select('stud_fname, stud_lname, stud_school, stud_bio, stud_picture, stud_age, stud_course, stud_program, stud_year, is_role')
             .eq('stud_id', studId)
             .single();
 
@@ -1112,6 +1114,12 @@
             document.getElementById('userYearLevel').innerText = "Year Level: ";
             document.getElementById('userCourse').innerText = "Course: ";
             document.getElementById('userProgram').innerText = "Program: ";
+            return;
+        }
+
+        // Check if user is banned (is_role = 2)
+        if (user.is_role === 2) {
+            showBannedProfile();
             return;
         }
 
@@ -1393,6 +1401,20 @@
         });
     }
 
+    function showBannedProfile() {
+        // Show the banned modal
+        const bannedModal = document.getElementById('bannedModal');
+        if (bannedModal) {
+            bannedModal.classList.add('show');
+        }
+        
+        // Hide all page content
+        const contentWrapper = document.querySelector('.content-wrapper');
+        if (contentWrapper) {
+            contentWrapper.style.display = 'none';
+        }
+    }
+
     // Main visitor mode entrypoint
     window.addEventListener('DOMContentLoaded', async () => {
         const studId = getQueryParam('stud_id');
@@ -1405,6 +1427,15 @@
         await renderFeedback(studId);
     });
     </script>
+    
+    <script>
+        // Global function for closing banned modal
+        function closeBannedModal() {
+            // Always redirect to main.html when modal is closed
+            window.location.href = 'main.html';
+        }
+    </script>
+    
     <style>
         /* Modal styles for report popup */
         #reportModalOverlay {
@@ -1733,6 +1764,24 @@ if (messageModalCloseBtn) {
     });
 </script>
     </main>
+</div>
+
+<!-- Banned User Modal -->
+<div id="bannedModal" class="banned-modal">
+    <div class="banned-modal-content">
+        <div class="banned-icon">
+            <i class="fas fa-ban"></i>
+        </div>
+        <div class="banned-title">
+            This Profile has been banned / frozen by CamFlea
+        </div>
+        <div class="banned-subtitle">
+            This user has been restricted from the platform due to violations of our community guidelines.
+        </div>
+        <button class="banned-button" onclick="closeBannedModal()">
+            OK
+        </button>
+    </div>
 </div>
 
 <script src="js/notification-listerner.js"></script>
