@@ -61,6 +61,16 @@ app.use('/admin', express.static(path.join(__dirname, 'public', 'admin', 'html')
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Health check endpoint for Vercel
+app.get('/api/health', (req, res) => {
+    res.status(200).json({
+        status: 'healthy',
+        timestamp: new Date().toISOString(),
+        version: '1.0.0',
+        environment: process.env.NODE_ENV || 'development'
+    });
+});
+
 // API endpoint to provide configuration (excluding sensitive keys)
 app.get('/api/config', (req, res) => {
     res.json({

@@ -13,6 +13,11 @@
       "use": "@vercel/static"
     }
   ],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 30
+    }
+  },
   "routes": [
     {
       "src": "/api/(.*)",
@@ -41,6 +46,29 @@
     {
       "src": "/complete-transaction",
       "dest": "/api/index.js"
+    },
+    {
+      "src": "/admin/js/(.*)",
+      "dest": "/public/js/$1"
+    },
+    {
+      "src": "/admin/css/(.*)",
+      "dest": "/public/admin/css/$1"
+    },
+    {
+      "src": "/admin/(.*)",
+      "dest": "/public/admin/html/$1"
+    },
+    {
+      "src": "/user/(.*)",
+      "dest": "/public/user/$1"
+    },
+    {
+      "src": "/(.*\\.(css|js|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot))$",
+      "dest": "/public/$1",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      }
     },
     {
       "src": "/(.*)",
