@@ -126,6 +126,9 @@
             <button id="debugDbBtn" style="padding: 10px 15px; background: #17a2b8; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 600;">
                 🔍 Check DB
             </button>
+            <button id="testConnBtn" style="padding: 10px 15px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 600;">
+                🧪 Test Connection
+            </button>
             <button id="exportPdfBtn" style="padding: 10px 20px; background: linear-gradient(135deg, #049516 0%, #037a12 100%); color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 600; transition: transform 0.2s;">
                 📄 Export to PDF
             </button>
@@ -162,6 +165,7 @@
         const clearDebugBtn = document.getElementById('clearDebugBtn');
         const refreshBtn = document.getElementById('refreshBtn');
         const debugDbBtn = document.getElementById('debugDbBtn');
+        const testConnBtn = document.getElementById('testConnBtn');
         const errorDisplay = document.getElementById('errorDisplay');
         const errorMessage = document.getElementById('errorMessage');
         const loadingIndicator = document.getElementById('loadingIndicator');
@@ -232,47 +236,40 @@
             }
         });
 
+        // Test connection functionality
+        testConnBtn.addEventListener('click', async () => {
+            addDebugLog('Testing database connection...', 'info');
+            clearError();
+            
+            try {
+                if (typeof testConnection === 'function') {
+                    const result = await testConnection();
+                    if (result) {
+                        addDebugLog('✅ Connection test PASSED', 'success');
+                    } else {
+                        addDebugLog('❌ Connection test FAILED', 'error');
+                    }
+                } else {
+                    addDebugLog('testConnection function not available', 'warning');
+                }
+            } catch (error) {
+                addDebugLog(`Connection test error: ${error.message}`, 'error');
+            }
+        });
+
         // Debug database functionality
         debugDbBtn.addEventListener('click', async () => {
             addDebugLog('Checking database tables...', 'info');
             clearError();
             
             try {
-                // Get session token
-                const { data: sessionData } = await supabase.auth.getSession();
-                const token = sessionData.session?.access_token;
-                
-                if (!token) {
-                    addDebugLog('No access token for debug check', 'error');
-                    return;
-                }
-                
-                const response = await fetch('/api/admin/debug/tables', {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    }
-                });
-                
-                if (!response.ok) {
-                    throw new Error(`Debug API failed: ${response.status}`);
-                }
-                
-                const debugData = await response.json();
-                
-                if (debugData.success) {
-                    addDebugLog('=== DATABASE TABLE INFORMATION ===', 'info');
-                    Object.entries(debugData.tableInfo).forEach(([tableName, info]) => {
-                        addDebugLog(`📊 ${tableName.toUpperCase()}: ${info.count} records`, 'info');
-                        if (info.sample && info.sample.length > 0) {
-                            addDebugLog(`   Sample: ${JSON.stringify(info.sample[0], null, 2)}`, 'info');
-                        }
-                    });
+                if (typeof debugDatabaseTables === 'function') {
+                    await debugDatabaseTables();
                 } else {
-                    addDebugLog(`Debug check failed: ${debugData.message}`, 'error');
+                    addDebugLog('debugDatabaseTables function not available', 'warning');
                 }
             } catch (error) {
-                addDebugLog(`Error checking database: ${error.message}`, 'error');
+                addDebugLog(`Debug check error: ${error.message}`, 'error');
             }
         });
 
