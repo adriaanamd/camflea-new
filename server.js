@@ -5,6 +5,9 @@ const bodyParser = require('body-parser');
 const cors = require("cors");
 const path = require("path");
 const { createClient } = require("@supabase/supabase-js");
+const Groq = require("groq-sdk");
+const fs = require("fs");
+const pdf = require("pdf-parse");
 
 const app = express();
 const port = process.env.PORT || 5001;
@@ -209,25 +212,25 @@ app.get('/api/admin/transactions', async (req, res) => {
 
         // Use service role to bypass RLS and get all transactions
         console.log('🔍 Admin user verified, fetching transactions...');
-        
+
         // First, let's check if the transactions table has any data at all
         const { count: transactionCount, error: countError } = await supabaseClient
             .from('transactions')
             .select('*', { count: 'exact', head: true });
-            
+
         console.log('📊 Transaction count check:', { count: transactionCount, error: countError });
-        
+
         // Try a simple query first
         const { data: simpleTransactions, error: simpleError } = await supabaseClient
             .from('transactions')
             .select('*');
-            
-        console.log('📋 Simple transaction query:', { 
-            count: simpleTransactions?.length || 0, 
+
+        console.log('📋 Simple transaction query:', {
+            count: simpleTransactions?.length || 0,
             error: simpleError,
             sampleData: simpleTransactions?.[0] || null
         });
-        
+
         // Now try the complex query with joins
         const { data: transactions, error: transError } = await supabaseClient
             .from('transactions')
@@ -253,16 +256,16 @@ app.get('/api/admin/transactions', async (req, res) => {
             `)
             .order('created_at', { ascending: false });
 
-        console.log('🔗 Complex transaction query with joins:', { 
-            count: transactions?.length || 0, 
+        console.log('🔗 Complex transaction query with joins:', {
+            count: transactions?.length || 0,
             error: transError,
             sampleData: transactions?.[0] || null
         });
 
         if (transError) {
             console.error('❌ Error fetching transactions for admin:', transError);
-            return res.status(500).json({ 
-                success: false, 
+            return res.status(500).json({
+                success: false,
                 message: 'Error fetching transactions',
                 error: transError.message,
                 details: transError
@@ -272,8 +275,8 @@ app.get('/api/admin/transactions', async (req, res) => {
         // If complex query fails but simple query works, return simple data
         if (!transactions && simpleTransactions) {
             console.log('⚠️ Using simple transaction data due to join issues');
-            res.json({ 
-                success: true, 
+            res.json({
+                success: true,
                 data: simpleTransactions,
                 note: 'Using simplified data structure due to join constraints'
             });
@@ -282,10 +285,10 @@ app.get('/api/admin/transactions', async (req, res) => {
         }
     } catch (error) {
         console.error('❌ Error in admin transactions endpoint:', error);
-        res.status(500).json({ 
-            success: false, 
+        res.status(500).json({
+            success: false,
             message: 'Server error',
-            error: error.message 
+            error: error.message
         });
     }
 });
@@ -321,38 +324,38 @@ app.get('/api/admin/debug/tables', async (req, res) => {
 
         // Check various tables
         const tableInfo = {};
-        
+
         // Check transactions table
         const { count: transCount } = await supabaseClient
             .from('transactions')
             .select('*', { count: 'exact', head: true });
         tableInfo.transactions = { count: transCount };
-        
+
         // Check item table
         const { count: itemCount } = await supabaseClient
             .from('item')
             .select('*', { count: 'exact', head: true });
         tableInfo.item = { count: itemCount };
-        
+
         // Check student table
         const { count: studentCount } = await supabaseClient
             .from('student')
             .select('*', { count: 'exact', head: true });
         tableInfo.student = { count: studentCount };
-        
+
         // Get sample data from each table
         const { data: sampleTransactions } = await supabaseClient
             .from('transactions')
             .select('*')
             .limit(3);
         tableInfo.transactions.sample = sampleTransactions;
-        
+
         const { data: sampleItems } = await supabaseClient
             .from('item')
             .select('*')
             .limit(3);
         tableInfo.item.sample = sampleItems;
-        
+
         const { data: sampleStudents } = await supabaseClient
             .from('student')
             .select('stud_id, stud_fname, stud_lname, is_role')
@@ -524,7 +527,7 @@ app.post('/notifications/:notif_id/read', authenticateToken, async (req, res) =>
 app.post('/mark-notifications-read', authenticateToken, async (req, res) => {
     try {
         const userUuid = req.user.uid;
-        
+
         console.log(`[mark-notifications-read] Marking all notifications as read for user: ${userUuid}`);
 
         const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -561,7 +564,7 @@ app.post('/mark-notifications-read', authenticateToken, async (req, res) => {
 app.post('/signup', async (req, res) => {
     try {
         const { fname, lname, email, password, school, phone } = req.body;
-        
+
         // Sign up the user with Supabase Auth
         const { data, error } = await supabaseClient.auth.signUp({
             email: email,
@@ -581,10 +584,10 @@ app.post('/signup', async (req, res) => {
             return res.status(400).json({ success: false, message: error.message });
         }
 
-        res.json({ 
-            success: true, 
+        res.json({
+            success: true,
             message: 'Account created successfully! Please check your email to verify your account.',
-            user: data.user 
+            user: data.user
         });
     } catch (err) {
         console.error('Server error during signup:', err);
@@ -1133,9 +1136,9 @@ app.post('/message/send', async (req, res) => {
     const { conversation_id, sender_id, receiver_id, mess_content } = req.body;
 
     if (!conversation_id || !sender_id || !receiver_id || !mess_content) {
-        return res.status(400).json({ 
-            success: false, 
-            message: 'Missing required fields: conversation_id, sender_id, receiver_id, mess_content' 
+        return res.status(400).json({
+            success: false,
+            message: 'Missing required fields: conversation_id, sender_id, receiver_id, mess_content'
         });
     }
 
@@ -1208,6 +1211,90 @@ app.post('/message/send', async (req, res) => {
     } catch (err) {
         console.error('Server error in /message/send:', err);
         res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// Load PDF content
+let pdfContent = "";
+const pdfPath = path.join(__dirname, 'public', 'pdfs', 'AI-Chatbot.pdf');
+async function loadPdfContent() {
+    try {
+        if (fs.existsSync(pdfPath)) {
+            const dataBuffer = fs.readFileSync(pdfPath);
+            const data = await pdf(dataBuffer);
+            pdfContent = data.text;
+            console.log("✅ PDF content loaded successfully for Chatbot.");
+        } else {
+            console.warn("⚠️ Chatbot PDF not found at:", pdfPath);
+            pdfContent = "No PDF context available.";
+        }
+    } catch (error) {
+        console.error("❌ Error loading Chatbot PDF:", error);
+        pdfContent = "Error loading context.";
+    }
+}
+// Load PDF on startup
+loadPdfContent();
+
+// Chat endpoint
+app.post('/api/chat', async (req, res) => {
+    const { message } = req.body;
+    if (!message) return res.status(400).json({ error: "Message is required" });
+
+    try {
+        const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+
+        // Prepare context
+        const systemPrompt = `You are a helpful assistant for the CamFlea website. 
+Answer questions based clearly and concisely on the following context derived from the website's documentation (PDF):
+
+=== CONTEXT START ===
+${pdfContent}
+=== CONTEXT END ===
+
+If the answer is not in the context, politely say you don't know based on the available information. 
+Do not hallucinate or make up information not present in the context.`;
+
+        const completion = await groq.chat.completions.create({
+            messages: [
+                {
+                    role: "system",
+                    content: systemPrompt
+                },
+                {
+                    role: "user",
+                    content: message
+                }
+            ],
+            // User requested exactly this model
+            model: "openai/gpt-oss-120b",
+            temperature: 1,
+            max_completion_tokens: 8192,
+            top_p: 1,
+            stream: true,
+            stop: null
+        });
+
+        // Handle streaming response
+        res.setHeader('Content-Type', 'text/plain');
+        res.setHeader('Transfer-Encoding', 'chunked');
+
+        for await (const chunk of completion) {
+            const content = chunk.choices[0]?.delta?.content || "";
+            if (content) {
+                res.write(content);
+            }
+        }
+        res.end();
+
+    } catch (error) {
+        console.error("❌ Groq API error:", error);
+        // If headers sent, we can't send json error
+        if (!res.headersSent) {
+            res.status(500).json({ error: "Analysis failed: " + error.message });
+        } else {
+            res.end("\n[Error: Analysis failed]");
+        }
     }
 });
 

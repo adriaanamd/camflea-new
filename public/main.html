@@ -7,6 +7,7 @@
   <script src="dark-mode.js"></script>
   <link rel="stylesheet" href="dark-mode.css">
   <link rel="stylesheet" href="main-dark-mode.css">
+  <link rel="stylesheet" href="chatbot.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
   <script src="modal-system.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -3101,9 +3102,9 @@
           paginationContainer.appendChild(nextButton);
         }
       </script>
-      <div class="ask-ai-container" id="ask-ai-container" style="cursor: pointer;">
-        <img src="Homepage_images/ai.png" alt="Ask AI" class="ask-ai-icon" style="display:none;">
-        <span class="ask-ai" style="display:none;"><a href="#" class="link" id="ask-ai-link">Ask AI</a></span>
+      <div class="ask-ai-container" id="ask-ai-container" style="display: none;">
+        <img src="Homepage_images/ai.png" alt="Ask AI" class="ask-ai-icon">
+        <span class="ask-ai"><a href="#" class="link" id="ask-ai-link">Ask AI</a></span>
       </div>
     </div>
   </div>
@@ -3672,10 +3673,6 @@
 
 
     <script type="module">
-      import Chatbot from "https://cdn.jsdelivr.net/npm/@denserai/embed-chat@1/dist/web.min.js";
-      Chatbot.init({
-        chatbotId: "809cf4be-ec44-4edc-a65b-51746822a01e",
-      });
     </script>
 
     <script>
@@ -4027,6 +4024,30 @@
         }
       });
     </script>
+
+    <!-- Chatbot Trigger Button -->
+    <button id="chatbot-trigger" class="chatbot-trigger">
+      <i class="fa-solid fa-robot"></i>
+    </button>
+
+    <!-- Chatbot Popup -->
+    <div id="chatbot-popup" class="chatbot-popup">
+      <div class="chatbot-header">
+        <div class="chatbot-title">
+          <i class="fa-solid fa-robot"></i> CamFlea AI
+        </div>
+        <button id="chatbot-close" class="chatbot-close-btn">&times;</button>
+      </div>
+      <div id="chatbot-messages" class="chatbot-messages">
+        <div class="message bot-message">Hello! I'm your CamFlea AI assistant. I can answer questions about the school
+          policies and help you navigate the site using our documents. How can I help?</div>
+      </div>
+      <div class="chatbot-input-area">
+        <input type="text" id="chatbot-input" placeholder="Type your question..." autocomplete="off">
+        <button id="chatbot-send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+    <script src="chatbot.js"></script>
 </body>
 
 <!-- Modal for Detailed Post -->
