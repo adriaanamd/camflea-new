@@ -567,30 +567,45 @@
                       age--;
                   }
 
-                  const { data: student, error: studentError } = await supabaseClient
-                      .from('student')
-                      .insert({
-                          user_id: signupData.userId,
-                          stud_fname: signupData.firstName,
-                          stud_lname: signupData.lastName,
-                          stud_email: signupData.email,
-                          stud_phone: signupData.phoneNumber,
-                          stud_school: signupData.school,
-                          stud_age: age,
-                          stud_year: signupData.yearLevel,
-                          stud_course: signupData.course,
-                          stud_program: signupData.program,
-                          is_role: 0,
+                    // Send signup data to server endpoint that uses the service role key
+                    try {
+                      const payload = {
+                          userId: signupData.userId,
+                          firstName: signupData.firstName,
+                          lastName: signupData.lastName,
+                          email: signupData.email,
+                          phoneNumber: signupData.phoneNumber,
+                          school: signupData.school,
+                          birthday: signupData.birthday, // let DB trigger compute stud_age
+                          yearLevel: signupData.yearLevel,
+                          course: signupData.course,
+                          program: signupData.program,
+                          password: signupData.password // Include password to satisfy NOT NULL constraint
+                      };                      console.log('auth.html: Sending create-student payload to server:', payload);
+
+                      const resp = await fetch('/api/create-student', {
+                        method: 'POST',
+                        headers: {
+                          'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
                       });
 
-                  if (studentError) {
-                      console.error('Error inserting student details:', studentError);
+                      const result = await resp.json();
+                      if (!resp.ok || !result.success) {
+                        console.error('Server returned error creating student:', result);
+                        const msg = (result && result.message) ? result.message : 'Account creation failed on server.';
+                        showStatus(`Verification successful, but account creation failed: ${msg}`, 'error');
+                        return;
+                      }
+
+                      // Clear localStorage after successful insertion
+                      localStorage.removeItem('signupData');
+                    } catch (err) {
+                      console.error('Network or server error creating student:', err);
                       showStatus('Verification successful, but account creation failed. Please contact support.', 'error');
                       return;
-                  }
-
-                  // Clear localStorage after successful insertion
-                  localStorage.removeItem('signupData');
+                    }
               }
 
               const successMsg = "Verification successful! Account created. Redirecting to login...";

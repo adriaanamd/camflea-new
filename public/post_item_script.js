@@ -27,7 +27,25 @@ document.getElementById('file-upload').addEventListener('change', async function
     previewContainer.innerHTML = '';
     photos = [];
 
+    // Allowed file types: images and videos
+    const allowedImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    const allowedVideoTypes = ['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/x-ms-wmv'];
+    const allowedTypes = [...allowedImageTypes, ...allowedVideoTypes];
+    const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
     for (const file of files) {
+        // Validate file type
+        if (!allowedTypes.includes(file.type)) {
+            alert(`File "${file.name}" has an unsupported type. Please upload images (JPEG, PNG, GIF, WebP) or videos (MP4, MOV, AVI, WMV).`);
+            continue;
+        }
+
+        // Validate file size (10MB limit)
+        if (file.size > MAX_FILE_SIZE) {
+            alert(`File "${file.name}" exceeds the 10MB limit. File size: ${(file.size / 1024 / 1024).toFixed(2)}MB.`);
+            continue;
+        }
+
         const filePath = `${Date.now()}_${file.name}`;
         const { data, error } = await supabase.storage
             .from('item-photos')
@@ -41,13 +59,23 @@ document.getElementById('file-upload').addEventListener('change', async function
 
         const publicURL = `https://wuhgqjeijmxsgvnykttj.supabase.co/storage/v1/object/public/item-photos/${filePath}`;
 
-        // Add the uploaded photo to the preview with delete button
-        const imgContainer = document.createElement('div');
-        imgContainer.className = 'img-container';
+        // Add the uploaded file to the preview with delete button
+        const fileContainer = document.createElement('div');
+        fileContainer.className = 'img-container';
 
-        const img = document.createElement('img');
-        img.src = publicURL;
-        img.className = 'w-24 h-24 object-cover rounded border border-gray-300';
+        const isVideo = allowedVideoTypes.includes(file.type);
+        let mediaElement;
+        if (isVideo) {
+            mediaElement = document.createElement('video');
+            mediaElement.src = publicURL;
+            mediaElement.className = 'w-24 h-24 object-cover rounded border border-gray-300';
+            mediaElement.style.backgroundColor = '#f0f0f0';
+            mediaElement.controls = false;
+        } else {
+            mediaElement = document.createElement('img');
+            mediaElement.src = publicURL;
+            mediaElement.className = 'w-24 h-24 object-cover rounded border border-gray-300';
+        }
 
         const deleteButton = document.createElement('div');
         deleteButton.className = 'delete-button';
@@ -55,12 +83,21 @@ document.getElementById('file-upload').addEventListener('change', async function
         deleteButton.onclick = async () => {
             await deleteFileFromSupabase(filePath);
             photos = photos.filter((p) => p !== publicURL);
-            imgContainer.remove();
+            fileContainer.remove();
         };
 
-        imgContainer.appendChild(img);
-        imgContainer.appendChild(deleteButton);
-        previewContainer.appendChild(imgContainer);
+        // Add video badge if applicable
+        if (isVideo) {
+            const videoBadge = document.createElement('div');
+            videoBadge.className = 'absolute top-1 left-1 bg-blue-500 text-white text-xs px-2 py-1 rounded';
+            videoBadge.textContent = '▶ VIDEO';
+            fileContainer.style.position = 'relative';
+            fileContainer.appendChild(videoBadge);
+        }
+
+        fileContainer.appendChild(mediaElement);
+        fileContainer.appendChild(deleteButton);
+        previewContainer.appendChild(fileContainer);
 
         photos.push(publicURL);
     }

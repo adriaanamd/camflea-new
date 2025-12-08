@@ -1,4 +1,4 @@
-message_page .html.txt
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -89,16 +89,21 @@ message_page .html.txt
             max-width: 75%;
             margin-right: auto;
         }
-        .message img {
-    max-width: 100%;
-    max-height: 180px;
-    width: auto;
-    height: auto;
-    display: block;
-    margin: 6px 0 0 0;
-    border-radius: 8px;
-    object-fit: cover;
-}
+        .message img,
+        .message video {
+            max-width: 100%;
+            max-height: 300px;
+            width: auto;
+            height: auto;
+            display: block;
+            margin: 6px 0 0 0;
+            border-radius: 8px;
+            object-fit: contain;
+            background-color: #000;
+        }
+        .message video {
+            min-width: 200px;
+        }
 .message-container {
     max-width: 100%;
     /* ...existing styles... */
@@ -192,7 +197,7 @@ message_page .html.txt
         <!-- Message Input Section -->
         <form id="messageForm" class="flex flex-col space-y-4">
             <textarea id="messageContent" class="w-full p-2 border border-gray-300 rounded-lg" rows="3" placeholder="Type your message..."></textarea>
-            <input id="messagePhotos" type="file" class="" multiple accept="image/*">
+            <input id="messagePhotos" type="file" class="" multiple accept="image/*,video/mp4,video/quicktime,video/x-msvideo,video/x-ms-wmv">
             <div id="fileCountDisplay" class="text-gray-600 mt-1"></div>
             <div id="photoPreviewContainer" class="flex flex-wrap gap-2 mt-2"></div>
             <button type="submit" class="bg-[#069210] text-white px-4 py-2 rounded-lg shadow-md hover:bg-[#057a1a]">
@@ -205,13 +210,23 @@ message_page .html.txt
 
 <!-- Image Zoom Modal -->
 <div id="imageZoomModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.85); justify-content:center; align-items:center; z-index:9999;">
-  <img id="zoomedImage" src="" style="max-width:90vw; max-height:90vh; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,0.4);">
+    <button id="zoomPrevBtn" aria-label="Previous image" style="display:none; position:absolute; left:18px; top:50%; transform:translateY(-50%); background:transparent; border:none; color:#fff; font-size:36px; padding:8px; cursor:pointer; z-index:10001;">&#10094;</button>
+    <img id="zoomedImage" src="" style="max-width:90vw; max-height:90vh; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,0.4);">
+    <button id="zoomNextBtn" aria-label="Next image" style="display:none; position:absolute; right:18px; top:50%; transform:translateY(-50%); background:transparent; border:none; color:#fff; font-size:36px; padding:8px; cursor:pointer; z-index:10001;">&#10095;</button>
 </div>
 
     <script type="module">
         const supabaseUrl = 'https://wuhgqjeijmxsgvnykttj.supabase.co';
         const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1aGdxamVpam14c2d2bnlrdHRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4MjkzMDQsImV4cCI6MjA1ODQwNTMwNH0._lZy7CE2A8HM1hatjGYrMR8QAUi8nk4L_EuV7Fojhwg';
         const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+        // Zoom modal globals (used by zoom handlers below)
+        const _zoomModal = document.getElementById('imageZoomModal');
+        const _zoomedImage = document.getElementById('zoomedImage');
+        const _zoomPrevBtn = document.getElementById('zoomPrevBtn');
+        const _zoomNextBtn = document.getElementById('zoomNextBtn');
+        let _zoomImages = [];
+        let _currentZoomIndex = 0;
 
         // Show or hide the "Return to Detailed Post" button based on URL parameter "from"
         function handleReturnButtonVisibility() {
@@ -291,6 +306,7 @@ document.getElementById('reauth-btn').addEventListener('click', reauthenticateUs
 
 let senderUid = null; // Authenticated user's UID
 let loggedInStudId = null; // Authenticated user's student ID
+let currentConversationId = null; // Current conversation ID
 
 let presenceChannel = null;
 let otherUserIsPresent = false;
@@ -526,7 +542,6 @@ let sellerId = null; // Declare sellerId globally
         console.log('Authenticated user:', { senderUid, loggedInStudId });
 
         // Fetch or create conversation between loggedInStudId and sellerId
-        let currentConversationId = null;
         console.log('loggedInStudId:', loggedInStudId, 'sellerId:', sellerId);
 
                 // Order user IDs to satisfy user_order check constraint (user1_id < user2_id)
@@ -539,8 +554,8 @@ let sellerId = null; // Declare sellerId globally
                     const { data: existingConversations, error: existingError } = await supabaseClient
                         .from('conversation')
                         .select('conversation_id')
-                        .or(`and(user1_id.eq.${user1_id},user2_id.eq.${user2_id})`)
-                        .limit(1);
+                        .eq('user1_id', user1_id)
+                        .eq('user2_id', user2_id);
 
                     if (existingError) {
                         console.error('Error checking existing conversation:', existingError);
@@ -588,8 +603,8 @@ let sellerId = null; // Declare sellerId globally
                     const { data: existingConversations, error: existingError } = await supabaseClient
                         .from('conversation')
                         .select('conversation_id')
-                        .or(`and(user1_id.eq.${user1_id},user2_id.eq.${user2_id})`)
-                        .limit(1);
+                        .eq('user1_id', user1_id)
+                        .eq('user2_id', user2_id);
 
                     if (existingError) {
                         console.error('Error checking existing conversation:', existingError);
@@ -599,6 +614,7 @@ let sellerId = null; // Declare sellerId globally
 
                     if (existingConversations && existingConversations.length > 0) {
                         currentConversationId = existingConversations[0].conversation_id;
+                        console.log('Found existing conversation:', currentConversationId);
                     } else {
                         // Create new conversation
                         console.log('Creating new conversation with user1_id:', user1_id, 'user2_id:', user2_id);
@@ -667,13 +683,35 @@ let sellerId = null; // Declare sellerId globally
                 const files = Array.from(messagePhotosInput.files);
                 const uploadedUrls = [];
 
+                // Allowed file types: images and videos
+                const allowedImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                const allowedVideoTypes = ['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/x-ms-wmv'];
+                const allowedTypes = [...allowedImageTypes, ...allowedVideoTypes];
+                const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
                 for (const file of files) {
+                    // Validate file type
+                    if (!allowedTypes.includes(file.type)) {
+                        alert(`File "${file.name}" has an unsupported type. Please upload images (JPEG, PNG, GIF, WebP) or videos (MP4, MOV, AVI, WMV).`);
+                        isSending = false;
+                        sendButton.disabled = false;
+                        return;
+                    }
+
+                    // Validate file size (10MB limit)
+                    if (file.size > MAX_FILE_SIZE) {
+                        alert(`File "${file.name}" exceeds the 10MB limit. File size: ${(file.size / 1024 / 1024).toFixed(2)}MB.`);
+                        isSending = false;
+                        sendButton.disabled = false;
+                        return;
+                    }
+
                     const fileName = `${Date.now()}-${file.name}`;
                     const { data, error } = await supabaseClient.storage
                         .from('message-photos')
                         .upload(fileName, file);
                     if (error) {
-                        console.error('Error uploading photo:', error);
+                        console.error('Error uploading file:', error);
                         isSending = false;
                         sendButton.disabled = false;
                         return;
@@ -802,6 +840,10 @@ let sellerId = null; // Declare sellerId globally
                 console.error('Error inserting notification:', notificationError);
             } else {
                 console.log('Notification inserted:', newNotification);
+                // Send message to parent window to update notification badge
+                if (window.parent !== window) {
+                    window.parent.postMessage({ type: 'newNotificationCreated' }, '*');
+                }
             }
 
             console.log('Updating conversation with conversation_id:', currentConversationId, 'last_message_id mess_id:', newMessage.mess_id);
@@ -838,13 +880,16 @@ let sellerId = null; // Declare sellerId globally
             sendButton.disabled = false;
         });
 
-    // Preview selected images
+    // Preview selected images (accumulate selections across changes)
     const messagePhotosInput = document.getElementById('messagePhotos');
     const photoPreviewContainer = document.getElementById('photoPreviewContainer');
 
+    // Keep an accumulated DataTransfer so selections are preserved across change events
+    const accumulatedFiles = new DataTransfer();
+
     function updateFileCountDisplay(files) {
         const fileCountDisplay = document.getElementById('fileCountDisplay');
-        if (files.length === 0) {
+        if (!files || files.length === 0) {
             fileCountDisplay.textContent = 'No files selected';
         } else if (files.length === 1) {
             fileCountDisplay.textContent = '1 file selected';
@@ -853,55 +898,74 @@ let sellerId = null; // Declare sellerId globally
         }
     }
 
-    messagePhotosInput.addEventListener('change', () => {
-        photoPreviewContainer.innerHTML = '';
-        const files = Array.from(messagePhotosInput.files);
+    messagePhotosInput.addEventListener('change', (event) => {
+        // Files newly selected in this change event
+        const newFiles = Array.from(event.target.files || []);
 
-        files.forEach((file, index) => {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const imgWrapper = document.createElement('div');
-                imgWrapper.className = 'relative inline-block';
-
-                const img = document.createElement('img');
-                img.src = e.target.result;
-                img.className = 'h-20 w-20 object-cover rounded-lg border border-gray-300';
-
-                const deleteBtn = document.createElement('button');
-                deleteBtn.textContent = '×';
-                deleteBtn.className = 'absolute top-0 right-0 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center cursor-pointer';
-                deleteBtn.title = 'Remove image';
-
-                deleteBtn.addEventListener('click', () => {
-                    // Remove the image preview
-                    imgWrapper.remove();
-
-                    // Remove the file from the input.files by matching file name
-                    const dt = new DataTransfer();
-                    const currentFiles = Array.from(messagePhotosInput.files);
-                    currentFiles.forEach((file) => {
-                        if (file.name !== files[index].name) {
-                            dt.items.add(file);
-                        }
-                    });
-                    messagePhotosInput.files = dt.files;
-
-                    // Update file count display after deletion
-                    updateFileCountDisplay(Array.from(messagePhotosInput.files));
-                });
-
-                imgWrapper.appendChild(img);
-                imgWrapper.appendChild(deleteBtn);
-                photoPreviewContainer.appendChild(imgWrapper);
-            };
-            reader.readAsDataURL(file);
+        // Add new files to accumulatedFiles if not already present (by name)
+        const existingNames = new Set(Array.from(accumulatedFiles.files).map(f => f.name));
+        newFiles.forEach(file => {
+            if (!existingNames.has(file.name)) {
+                accumulatedFiles.items.add(file);
+            }
         });
 
-        // Update file count display on change
-        updateFileCountDisplay(files);
+        // Set the input's files to the accumulated list
+        messagePhotosInput.files = accumulatedFiles.files;
 
-        // Clear the default file input filename display
-        // Removing this line as it may interfere with file input state
+        // Render previews only for newly added files
+        newFiles.forEach(file => {
+            if (Array.from(accumulatedFiles.files).some(f => f.name === file.name)) {
+                // If a preview already exists for this file, skip (prevents duplicates)
+                if (photoPreviewContainer.querySelector(`[data-file-name="${CSS.escape(file.name)}"]`)) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const imgWrapper = document.createElement('div');
+                    imgWrapper.className = 'relative inline-block';
+                    imgWrapper.dataset.fileName = file.name;
+
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'h-20 w-20 object-cover rounded-lg border border-gray-300';
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = '×';
+                    deleteBtn.className = 'absolute top-0 right-0 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center cursor-pointer';
+                    deleteBtn.title = 'Remove image';
+
+                    deleteBtn.addEventListener('click', () => {
+                        // Remove preview element
+                        imgWrapper.remove();
+
+                        // Rebuild accumulatedFiles without the removed file
+                        const dt = new DataTransfer();
+                        Array.from(accumulatedFiles.files).forEach(f => {
+                            if (f.name !== file.name) dt.items.add(f);
+                        });
+                        // Replace accumulatedFiles items (clear and re-add)
+                        // Note: DataTransfer object is not directly mutable to remove items; create new and copy
+                        while (accumulatedFiles.items.length) accumulatedFiles.items.remove(0);
+                        Array.from(dt.files).forEach(f => accumulatedFiles.items.add(f));
+
+                        // Update the file input and counter
+                        messagePhotosInput.files = accumulatedFiles.files;
+                        updateFileCountDisplay(Array.from(accumulatedFiles.files));
+                    });
+
+                    imgWrapper.appendChild(img);
+                    imgWrapper.appendChild(deleteBtn);
+                    photoPreviewContainer.appendChild(imgWrapper);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Update file count display with accumulated files
+        updateFileCountDisplay(Array.from(accumulatedFiles.files));
+
+        // Clear native file input's displayed filename (keeps behavior consistent)
+        // but do not reset its files since we need it populated for upload
         // messagePhotosInput.value = '';
     });
 
@@ -950,12 +1014,11 @@ async function fetchMessages(sellerId) {
 
     const previousScrollTop = messageContainer.scrollTop;
 
+    // Use conversation_id to fetch messages
     const { data: messages, error } = await supabaseClient
         .from('message')
         .select('*')
-        .or(
-            `and(sender_id.eq.${loggedInStudId},receiver_id.eq.${sellerId}),and(sender_id.eq.${sellerId},receiver_id.eq.${loggedInStudId})`
-        )
+        .eq('conversation_id', currentConversationId)
         .order('mess_created', { ascending: true });
 
     if (error) {
@@ -1040,16 +1103,26 @@ function appendMessageToUI(message, loggedInStudId) {
     // For received messages (isSender is false), no status text is typically displayed for the sender's view.
     // If a status for received messages is needed, it would be handled here.
 
-    // Handle multiple images separated by commas
-    let imagesHtml = '';
+    // Handle multiple images and videos separated by commas
+    let mediaHtml = '';
     if (message.mess_photo) {
         const photoUrls = message.mess_photo.split(',');
-        imagesHtml = photoUrls.map(url => `<img src="${url.trim()}" class="mt-2 max-w-xs rounded-lg mr-2">`).join('');
+        mediaHtml = photoUrls.map(url => {
+            const trimmedUrl = url.trim();
+            // Detect if URL is a video based on file extension
+            const isVideo = /\.(mp4|mov|avi|wmv|webm|m4v)$/i.test(trimmedUrl);
+            
+            if (isVideo) {
+                return `<video src="${trimmedUrl}" controls preload="metadata" style="max-width: 100%; max-height: 300px; width: auto; height: auto; border-radius: 8px; object-fit: contain; background-color: #000;"></video>`;
+            } else {
+                return `<img src="${trimmedUrl}" style="max-width: 100%; max-height: 300px; width: auto; height: auto; border-radius: 8px; object-fit: contain;" alt="Message media">`;
+            }
+        }).join('');
     }
 
     messageDiv.innerHTML = `
         ${message.mess_content || ''}
-        ${imagesHtml}
+        ${mediaHtml}
         <div style="font-size: 0.75rem; color: #999; margin-top: 4px; display: flex; justify-content: space-between; align-items: center;">
             <span>${messageTime}</span>
             <span style="margin-left: 8px;">${statusText}</span>
@@ -1063,16 +1136,7 @@ function appendMessageToUI(message, loggedInStudId) {
     // }
 }
 
-
 console.log('Subscribing to real-time updates for sellerId:', sellerId);
-
-// Add periodic polling to fetch messages and mark as read every 5 seconds
-setInterval(() => {
-    if (sellerId && loggedInStudId) {
-        fetchMessages(sellerId);
-        markMessagesAsRead();
-    }
-}, 5000);
 
 document.addEventListener('click', function(e) {
     if (e.target.matches('.message img')) {
@@ -1085,11 +1149,26 @@ document.addEventListener('click', function(e) {
         } else {
             // Fallback: open modal in this window with zoom animation
 
-            const modal = document.getElementById('imageZoomModal');
-            const zoomed = document.getElementById('zoomedImage');
+            // use globals created earlier
+            const modal = _zoomModal;
+            const zoomed = _zoomedImage;
 
             // Set initial position and size of zoomed image to match clicked image
             const rect = e.target.getBoundingClientRect();
+
+            // collect images from the same message for navigation
+            const messageDiv = e.target.closest('.message');
+            if (messageDiv) {
+                _zoomImages = Array.from(messageDiv.querySelectorAll('img'));
+                _currentZoomIndex = _zoomImages.indexOf(e.target);
+                if (_currentZoomIndex === -1) _currentZoomIndex = 0;
+            } else {
+                _zoomImages = [e.target];
+                _currentZoomIndex = 0;
+            }
+
+            // save original rect so close animation can return to thumbnail
+            zoomed.dataset.originalRect = JSON.stringify({ top: rect.top, left: rect.left, width: rect.width, height: rect.height });
 
             zoomed.style.transition = 'none';
             zoomed.style.position = 'fixed';
@@ -1101,16 +1180,14 @@ document.addEventListener('click', function(e) {
             zoomed.style.maxHeight = 'none';
             zoomed.style.borderRadius = '8px';
             zoomed.style.boxShadow = '0 4px 24px rgba(0,0,0,0.4)';
-            zoomed.src = e.target.src;
+            zoomed.src = _zoomImages[_currentZoomIndex].src || e.target.src;
 
             modal.style.display = 'flex';
             modal.style.justifyContent = 'center';
             modal.style.alignItems = 'center';
 
-            // Force reflow to apply initial styles before transition
+            // Force reflow to apply initial styles before transition and animate
             zoomed.getBoundingClientRect();
-
-            // Animate to center with max size
             zoomed.style.transition = 'all 0.3s ease';
             zoomed.style.top = '50%';
             zoomed.style.left = '50%';
@@ -1121,6 +1198,15 @@ document.addEventListener('click', function(e) {
             zoomed.style.borderRadius = '12px';
             zoomed.style.boxShadow = '0 4px 24px rgba(0,0,0,0.4)';
             zoomed.style.transform = 'translate(-50%, -50%)';
+
+            // show/hide nav buttons depending on images count
+            if (_zoomImages.length > 1) {
+                _zoomPrevBtn.style.display = 'block';
+                _zoomNextBtn.style.display = 'block';
+            } else {
+                _zoomPrevBtn.style.display = 'none';
+                _zoomNextBtn.style.display = 'none';
+            }
         }
     }
 });
@@ -1167,6 +1253,40 @@ document.getElementById('imageZoomModal').addEventListener('click', function(e) 
         }
     }
 });
+
+// Prev/Next button handlers and keyboard navigation
+try {
+    if (_zoomPrevBtn && _zoomNextBtn) {
+        _zoomPrevBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!_zoomImages || _zoomImages.length === 0) return;
+            _currentZoomIndex = (_currentZoomIndex - 1 + _zoomImages.length) % _zoomImages.length;
+            _zoomedImage.src = _zoomImages[_currentZoomIndex].src;
+        });
+
+        _zoomNextBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!_zoomImages || _zoomImages.length === 0) return;
+            _currentZoomIndex = (_currentZoomIndex + 1) % _zoomImages.length;
+            _zoomedImage.src = _zoomImages[_currentZoomIndex].src;
+        });
+    }
+
+    document.addEventListener('keydown', function(e) {
+        const modalVisible = _zoomModal && _zoomModal.style.display === 'flex';
+        if (!modalVisible) return;
+        if (e.key === 'ArrowLeft') {
+            _zoomPrevBtn && _zoomPrevBtn.click();
+        } else if (e.key === 'ArrowRight') {
+            _zoomNextBtn && _zoomNextBtn.click();
+        } else if (e.key === 'Escape') {
+            // close modal by simulating background click so it animates
+            _zoomModal.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        }
+    });
+} catch (err) {
+    console.error('Error wiring zoom navigation:', err);
+}
 
 
     </script>

@@ -1,14 +1,73 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+let createClient;
+
+// Try to get createClient from ES module import, fallback to global library
+async function getCreateClientFunction() {
+    // First, try ES module import
+    try {
+        const supabaseModule = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm');
+        createClient = supabaseModule.createClient;
+        console.log('[ViewProfileMiddleOne] Using ES module import');
+        return;
+    } catch (importError) {
+        console.warn('[ViewProfileMiddleOne] ES module import failed:', importError);
+    }
+    
+    // Fallback: wait for global supabase library to load (with timeout)
+    let attempts = 0;
+    const maxAttempts = 50; // 50 * 100ms = 5 seconds
+    
+    while (attempts < maxAttempts) {
+        if (window.supabase && window.supabase.createClient) {
+            createClient = window.supabase.createClient;
+            console.log('[ViewProfileMiddleOne] Using global supabase library after', attempts * 100, 'ms');
+            return;
+        }
+        await new Promise(resolve => setTimeout(resolve, 100));
+        attempts++;
+    }
+    
+    throw new Error('Failed to load Supabase library from both ES module and global library');
+}
+
+// Get the createClient function first
+await getCreateClientFunction();
 
 // Fetch environment variables from server
-const configResponse = await fetch('/api/config');
-const config = await configResponse.json();
+let supabase;
 
-const supabaseUrl = config.supabaseUrl;
-const supabaseKey = config.supabaseKey;
+async function initializeSupabase() {
+    try {
+        const configResponse = await fetch('/api/config');
+        if (!configResponse.ok) {
+            throw new Error(`Failed to fetch config: ${configResponse.status}`);
+        }
+        const config = await configResponse.json();
 
-const supabase = createClient(supabaseUrl, supabaseKey);
-window.supabase = supabase; // Attach supabase client to window for global access
+        const supabaseUrl = config.supabaseUrl;
+        const supabaseKey = config.supabaseKey;
+
+        if (!supabaseUrl || !supabaseKey) {
+            throw new Error('Missing Supabase configuration');
+        }
+
+        supabase = createClient(supabaseUrl, supabaseKey);
+        window.supabase = supabase; // Attach supabase client to window for global access
+        
+        // Signal that Supabase is ready
+        window.supabaseReady = true;
+        window.dispatchEvent(new CustomEvent('supabaseReady'));
+        console.log('[ViewProfileMiddleOne] Supabase initialized successfully');
+        return true;
+    } catch (error) {
+        console.error('[ViewProfileMiddleOne] Failed to initialize Supabase:', error);
+        window.supabaseReady = false;
+        window.dispatchEvent(new CustomEvent('supabaseError', { detail: error }));
+        throw error;
+    }
+}
+
+// Initialize immediately when module loads
+await initializeSupabase();
 
 async function saveBioToDatabase(bioText) {
 const studId = localStorage.getItem('stud_id'); // Get the logged-in user's ID
@@ -37,6 +96,77 @@ console.log('Bio successfully saved to Supabase.');
 
 // Attach the function to the global window object
 window.saveBioToDatabase = saveBioToDatabase;
+
+// Function to save profile details to database
+async function saveDetailsToDatabase(age, yearLevel, course, program) {
+    const studId = localStorage.getItem('stud_id'); // Get the logged-in user's ID
+    if (!studId) {
+        alert('User not logged in. Redirecting to login page.');
+        window.location.href = 'index.html';
+        return;
+    }
+
+    console.log('Saving details to Supabase:', { age, yearLevel, course, program }); // Debugging
+
+    try {
+        // Update the student table
+        const { data, error } = await supabase
+            .from('student')
+            .update({ 
+                stud_age: age,
+                stud_year: yearLevel,
+                stud_course: course,
+                stud_program: program
+            })
+            .eq('stud_id', studId);
+
+        if (error) {
+            console.error('Error updating details in Supabase:', error);
+            console.error('Error details:', error.message, error.code);
+            
+            // Show error notification
+            const errorDiv = document.getElementById('error-message');
+            if (errorDiv) {
+                errorDiv.textContent = 'Failed to save details. Please try again.';
+                errorDiv.style.display = 'block';
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 4000);
+            }
+            return;
+        }
+
+        console.log('Details successfully saved to Supabase.');
+        
+        // Show success notification
+        const errorDiv = document.getElementById('error-message');
+        if (errorDiv) {
+            errorDiv.textContent = 'Details saved successfully!';
+            errorDiv.style.backgroundColor = '#28a745';
+            errorDiv.style.borderColor = '#218838';
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+                // Reset color for next use
+                errorDiv.style.backgroundColor = 'rgba(255, 255, 255, 0.95)';
+                errorDiv.style.borderColor = '1px solid rgba(255, 255, 255, 0.3)';
+            }, 4000);
+        }
+    } catch (err) {
+        console.error('Unexpected error:', err);
+        const errorDiv = document.getElementById('error-message');
+        if (errorDiv) {
+            errorDiv.textContent = 'An unexpected error occurred. Please try again.';
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 4000);
+        }
+    }
+}
+
+// Attach the function to the global window object
+window.saveDetailsToDatabase = saveDetailsToDatabase;
 
 window.deleteItemIdToConfirm = null;
 
@@ -176,7 +306,7 @@ const buyerIds = reservedItems.map(item => item.item_id);
 // Fetch transactions for these items to get buyer_id and status
 const { data: transactions, error: transError } = await supabase
     .from('transactions')
-    .select('item_uuid, buyer_id, status')
+    .select('transac_id, item_uuid, buyer_id, status, created_at')
     .in('item_uuid', buyerIds);
 
 if (transError) {
@@ -217,9 +347,15 @@ buyers.forEach(buyer => {
 
 // Create a map from item_id to transaction status for reserved items
 const itemIdToTransactionStatus = {};
+// Create a map from item_id to transaction created_at for reserved items
+const itemIdToTransactionCreatedAt = {};
+// Create a map from item_id to transac_id for reserved items
+const itemIdToTransacId = {};
 if (transactions) {
     transactions.forEach(tran => {
         itemIdToTransactionStatus[tran.item_uuid] = tran.status;
+        itemIdToTransactionCreatedAt[tran.item_uuid] = tran.created_at;
+        itemIdToTransacId[tran.item_uuid] = tran.transac_id;
     });
 }
 
@@ -246,19 +382,12 @@ if (reservedItems.length === 0) {
         const itemCard = document.createElement('div');
         itemCard.className = 'item-card';
         itemCard.dataset.itemId = item.item_id; // Add item ID to the card
-        // Store the timestamp in localStorage when the item is added to the DOM
-        const timestampKey = `cancelTimer_seller_${item.item_id}`;
-        let addedTimestamp = localStorage.getItem(timestampKey);
-        if (!addedTimestamp) {
-            addedTimestamp = Date.now().toString();
-            localStorage.setItem(timestampKey, addedTimestamp);
-        }
-        itemCard.dataset.addedTimestamp = addedTimestamp;
 
-        // Determine button state based on transaction status
+        // Determine button state based on transaction status AND localStorage flag
         const transactionStatus = itemIdToTransactionStatus[item.item_id];
+        const sellerMarkedSent = localStorage.getItem(`cancelTimer_seller_${item.item_id}_marked_sent`) === 'true';
         let markAsSentButtonHTML = '';
-        if (transactionStatus === 'sent' || transactionStatus === 'completed') {
+        if (sellerMarkedSent || transactionStatus === 'completed') {
             markAsSentButtonHTML = `<button class="action-btn success" disabled><i class="fas fa-check mr-1"></i>Marked as Sold</button>`;
         } else {
             markAsSentButtonHTML = `<button class="action-btn primary" onclick="event.stopPropagation(); markAsSent('${item.item_id}')"><i class="fas fa-shipping-fast mr-1"></i>Mark as Sold</button>`;
@@ -278,9 +407,11 @@ if (reservedItems.length === 0) {
             </div>
             <div class="action-buttons">
                 ${markAsSentButtonHTML}
-                <button class="action-btn warning" data-item-id="${item.item_id}" onclick="event.stopPropagation(); cancelTransaction('${item.item_id}')"><i class="fas fa-times mr-1"></i>Cancel</button>
+                <button class="action-btn warning" data-item-id="${item.item_id}" data-transac-id="${itemIdToTransacId[item.item_id]}" onclick="event.stopPropagation(); cancelTransaction('${item.item_id}')"><i class="fas fa-times mr-1"></i>Cancel</button>
             </div>
-            <span class="countdown-timer"></span>
+            <div style="margin-top: 8px; display: flex; justify-content: center; align-items: center; gap: 5px;">
+                <span class="countdown-timer" style="color: #e74c3c; font-weight: bold; font-size: 0.85rem;"></span>
+            </div>
             <div style="margin-top: 8px; color: #666; font-size: 0.8rem; text-align: center; font-style: italic;">
                 <i class="fas fa-hourglass-half mr-1"></i>Waiting for buyer confirmation
             </div>
@@ -312,7 +443,10 @@ if (reservedItems.length === 0) {
         });
 
         sellingContainer.appendChild(itemCard);
-        startCountdownForCancelButton(itemCard, item.item_id); // Start countdown for this item
+        
+        // Pass the transaction created_at timestamp from database as the third parameter
+        const transactionCreatedAt = itemIdToTransactionCreatedAt[item.item_id];
+        startCountdownForCancelButton(itemCard, item.item_id, transactionCreatedAt);
     });
 }
 
@@ -948,6 +1082,9 @@ yesButton.addEventListener('click', async () => {
             alert('Failed to mark as sent: ' + transError.message);
             return;
         }
+        
+        // Mark that seller has marked as sent/completed in localStorage
+        localStorage.setItem(`cancelTimer_seller_${itemId}_marked_sent`, 'true');
 
         // If transaction completed, update item status to sold
         if (newStatus === 'completed') {

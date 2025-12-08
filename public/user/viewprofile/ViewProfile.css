@@ -127,7 +127,7 @@ body {
 .main-content {
     flex: 1;
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: auto;
 }
 
 /* Desktop navbar - visible on screens >= 1024px */
@@ -170,6 +170,7 @@ body {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    white-space: nowrap;
 }
 
 .nav-link:hover {
@@ -358,6 +359,10 @@ body {
     margin-top: 20px;
 }
 
+.detail-item-fullwidth {
+    grid-column: 1 / -1;
+}
+
 .detail-item {
     display: flex;
     align-items: center;
@@ -367,6 +372,13 @@ body {
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.2);
     transition: all 0.3s ease;
+    min-width: 0;
+    overflow: visible;
+}
+
+.detail-item-fullwidth {
+    flex-wrap: wrap;
+    align-items: flex-start;
 }
 
 .detail-item:hover {
@@ -394,6 +406,14 @@ body {
     font-weight: 600;
     flex: 1;
     text-align: right;
+    min-width: 0;
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+.detail-item-fullwidth .detail-value {
+    text-align: left;
+    width: 100%;
 }
 
 .password-button-container {
@@ -439,6 +459,104 @@ body {
     font-weight: 600;
 }
 
+/* Details Edit Controls */
+.detail-edit {
+    flex: 1;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    color: white;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+.detail-edit:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.detail-edit::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* Select dropdown styling */
+select.detail-edit {
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 16px;
+    padding-right: 32px;
+}
+
+select.detail-edit option {
+    background: #2a2a2a;
+    color: white;
+}
+
+/* Details Actions */
+.details-actions {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.edit-details-btn,
+.save-details-btn,
+.cancel-details-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    color: white;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.edit-details-btn:hover,
+.save-details-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.cancel-details-btn:hover {
+    background: rgba(255, 100, 100, 0.3);
+    border-color: rgba(255, 100, 100, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 100, 100, 0.2);
+}
+
+.edit-details-btn:active,
+.save-details-btn:active,
+.cancel-details-btn:active {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.details-actions .hidden {
+    display: none;
+}
+
 @media (max-width: 768px) {
     .student-details-grid {
         grid-template-columns: 1fr;
@@ -464,7 +582,9 @@ body {
     border: 1px solid rgba(0, 0, 0, 0.1);
     border-radius: 15px;
     padding: 20px;
-    overflow: hidden;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
 }
 
 #bioDisplay {
@@ -486,7 +606,7 @@ body {
 }
 
 .editing #bioDisplay {
-    opacity: 0.7;
+    display: none;
 }
 
 #bioEdit {
@@ -497,12 +617,9 @@ body {
     word-break: break-word;
     white-space: pre-wrap;
     resize: none;
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    right: 20px;
     opacity: 0;
     z-index: -1;
+    position: static;
     background: transparent;
     border: none;
     outline: none;
@@ -510,6 +627,16 @@ body {
     font-family: inherit;
     font-size: 1rem;
     line-height: 1.5;
+    pointer-events: none;
+}
+
+.editing #bioEdit {
+    opacity: 1;
+    z-index: 1;
+    position: relative;
+    pointer-events: auto;
+    background: white;
+    border: 2px solid rgba(6, 146, 16, 0.3);
 }
 
 #bioEdit::placeholder {
@@ -553,7 +680,7 @@ body {
     border: 1px solid rgba(0, 0, 0, 0.1);
     border-radius: 20px;
     margin-bottom: 30px;
-    overflow: hidden;
+    overflow: visible;
     transition: all 0.3s ease;
 }
 
@@ -583,7 +710,7 @@ body {
     display: flex;
     flex-direction: row;
     gap: 20px;
-    overflow-x: auto;
+    overflow-x: scroll;
     padding-bottom: 10px;
 }
 
@@ -813,19 +940,25 @@ body {
 
 /* Scrollbar Styling */
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 12px;
+    height: 12px;
 }
 
 ::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.1);
+    background: #f1f1f1;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 4px;
+    background: #888;
+    border-radius: 6px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.5);
+    background: #555;
+}
+
+/* Firefox scrollbar */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #888 #f1f1f1;
 }

@@ -218,19 +218,92 @@
             return diffInMonths + ' month' + (diffInMonths === 1 ? '' : 's') + ' ago';
         }
 
-        // New function to hide conversation client-side
+        // New function to hide conversation client-side with confirmation
         function hideConversation(conversationId) {
-            let hiddenConversations = JSON.parse(localStorage.getItem('hiddenConversations') || '[]');
-            if (!hiddenConversations.includes(conversationId)) {
-                hiddenConversations.push(conversationId);
-                localStorage.setItem('hiddenConversations', JSON.stringify(hiddenConversations));
-            }
-            // Remove the conversation element from the DOM
-            const list = document.getElementById('conversationList');
-            const convElement = list.querySelector(`li[data-conversation-id="${conversationId}"]`);
-            if (convElement) {
-                list.removeChild(convElement);
-            }
+            // Create confirmation popup overlay
+            const popupOverlay = document.createElement('div');
+            popupOverlay.id = 'hide-conversation-overlay';
+            popupOverlay.style.position = 'fixed';
+            popupOverlay.style.top = '0';
+            popupOverlay.style.left = '0';
+            popupOverlay.style.width = '100%';
+            popupOverlay.style.height = '100%';
+            popupOverlay.style.backgroundColor = 'rgba(0,0,0,0.5)';
+            popupOverlay.style.display = 'flex';
+            popupOverlay.style.justifyContent = 'center';
+            popupOverlay.style.alignItems = 'center';
+            popupOverlay.style.zIndex = '2000';
+
+            // Create popup box
+            const popupBox = document.createElement('div');
+            popupBox.style.backgroundColor = 'white';
+            popupBox.style.padding = '20px';
+            popupBox.style.borderRadius = '8px';
+            popupBox.style.textAlign = 'center';
+            popupBox.style.maxWidth = '320px';
+            popupBox.style.boxShadow = '0 2px 10px rgba(0,0,0,0.3)';
+
+            // Popup message
+            const message = document.createElement('p');
+            message.textContent = 'Hide this conversation? You can restore it when they message you again.';
+            message.style.marginBottom = '20px';
+            message.style.color = '#333';
+
+            // Cancel button
+            const cancelButton = document.createElement('button');
+            cancelButton.textContent = 'Cancel';
+            cancelButton.style.marginRight = '10px';
+            cancelButton.style.padding = '10px 20px';
+            cancelButton.style.backgroundColor = '#ccc';
+            cancelButton.style.color = '#333';
+            cancelButton.style.border = 'none';
+            cancelButton.style.borderRadius = '5px';
+            cancelButton.style.cursor = 'pointer';
+            cancelButton.style.fontWeight = 'bold';
+
+            // Confirm button
+            const confirmButton = document.createElement('button');
+            confirmButton.textContent = 'Hide';
+            confirmButton.style.padding = '10px 20px';
+            confirmButton.style.backgroundColor = '#d9534f';
+            confirmButton.style.color = 'white';
+            confirmButton.style.border = 'none';
+            confirmButton.style.borderRadius = '5px';
+            confirmButton.style.cursor = 'pointer';
+            confirmButton.style.fontWeight = 'bold';
+
+            // Append message and buttons to popup box
+            popupBox.appendChild(message);
+            popupBox.appendChild(cancelButton);
+            popupBox.appendChild(confirmButton);
+
+            // Append popup box to overlay
+            popupOverlay.appendChild(popupBox);
+
+            // Append overlay to body
+            document.body.appendChild(popupOverlay);
+
+            // Cancel button closes popup
+            cancelButton.addEventListener('click', () => {
+                document.body.removeChild(popupOverlay);
+            });
+
+            // Confirm button proceeds with hiding conversation
+            confirmButton.addEventListener('click', () => {
+                let hiddenConversations = JSON.parse(localStorage.getItem('hiddenConversations') || '[]');
+                if (!hiddenConversations.includes(conversationId)) {
+                    hiddenConversations.push(conversationId);
+                    localStorage.setItem('hiddenConversations', JSON.stringify(hiddenConversations));
+                }
+                // Remove the conversation element from the DOM
+                const list = document.getElementById('conversationList');
+                const convElement = list.querySelector(`li[data-conversation-id="${conversationId}"]`);
+                if (convElement) {
+                    list.removeChild(convElement);
+                }
+                // Remove popup overlay
+                document.body.removeChild(popupOverlay);
+            });
         }
 
         function createConversationElement(conversation) {
@@ -244,11 +317,19 @@
                 const lastMsg = conversation.last_message[0];
                 console.log('Last message details:', lastMsg);
                 if (lastMsg.mess_photo && (!lastMsg.mess_content || lastMsg.mess_content.trim() === '')) {
+                    // Detect if it's a video or photo based on file extension
+                    const photoUrls = lastMsg.mess_photo.split(',');
+                    const firstMediaUrl = photoUrls[0].trim();
+                    const isVideo = /\.(mp4|mov|avi|wmv|webm|m4v)$/i.test(firstMediaUrl);
+                    
+                    const mediaType = isVideo ? 'video' : 'photo';
+                    const pluralMediaType = photoUrls.length > 1 ? (isVideo ? 'videos' : 'photos') : mediaType;
+                    
                     if (lastMsg.sender_id === loggedInStudId) {
-                        latestMessage = 'You sent a photo';
+                        latestMessage = photoUrls.length > 1 ? `You sent ${photoUrls.length} ${pluralMediaType}` : `You sent a ${mediaType}`;
                     } else {
                         const otherUserFullName = otherUser.stud_fname + ' ' + otherUser.stud_lname;
-                        latestMessage = `${otherUserFullName} sent a photo`;
+                        latestMessage = photoUrls.length > 1 ? `${otherUserFullName} sent ${photoUrls.length} ${pluralMediaType}` : `${otherUserFullName} sent a ${mediaType}`;
                     }
                 } else if (lastMsg.mess_content && lastMsg.mess_content.trim() !== '') {
                     if (lastMsg.sender_id === loggedInStudId) {

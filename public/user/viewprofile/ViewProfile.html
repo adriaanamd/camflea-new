@@ -7,13 +7,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="../../modal-system.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <!-- Supabase library - try both CDN methods for maximum compatibility -->
+    <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
     <link rel="stylesheet" href="ViewProfile.css"/>
     <style>
         /* moved to viewprofile.css */
     </style>
-<script src="ViewProfileAbove.js"></script>
+<script defer src="ViewProfileAbove.js"></script>
 <script>
 // moved to viewprofileabove.js
 </script>
@@ -119,22 +120,63 @@
                     <i class="fas fa-birthday-cake detail-icon"></i>
                     <span class="detail-label">Age:</span>
                     <span id="userAge" class="detail-value"></span>
+                    <input type="number" id="ageEdit" class="detail-edit" min="1" max="150" style="display: none;">
                 </div>
                 <div class="detail-item">
                     <i class="fas fa-graduation-cap detail-icon"></i>
                     <span class="detail-label">Year Level:</span>
                     <span id="userYearLevel" class="detail-value"></span>
+                    <select id="yearLevelEdit" class="detail-edit" style="display: none;">
+                        <option value="">Select Year Level</option>
+                        <option value="1st">1st</option>
+                        <option value="2nd">2nd</option>
+                        <option value="3rd">3rd</option>
+                        <option value="4th">4th</option>
+                    </select>
                 </div>
-                <div class="detail-item">
+                <div class="detail-item detail-item-fullwidth">
                     <i class="fas fa-book detail-icon"></i>
                     <span class="detail-label">Program:</span>
                     <span id="userCourse" class="detail-value"></span>
+                    <select id="courseEdit" class="detail-edit" style="display: none;">
+                        <option value="">Select Program</option>
+                        <option value="Bachelor of Science in Nursing">Bachelor of Science in Nursing</option>
+                        <option value="Bachelor of Science in Midwifery">Bachelor of Science in Midwifery</option>
+                        <option value="Bachelor of Science in Accountancy">Bachelor of Science in Accountancy</option>
+                        <option value="Bachelor of Science in Business Administration Major in Financial Management">Bachelor of Science in Business Administration Major in Financial Management</option>
+                        <option value="Bachelor of Science in Business Administration Major in Marketing Management">Bachelor of Science in Business Administration Major in Marketing Management</option>
+                        <option value="Bachelor of Science in Customs Administration">Bachelor of Science in Customs Administration</option>
+                        <option value="Bachelor of Science in Computer Science">Bachelor of Science in Computer Science</option>
+                        <option value="Bachelor of Science in Information Technology">Bachelor of Science in Information Technology</option>
+                        <option value="Bachelor of Science in Entertainment and Multimedia Computing">Bachelor of Science in Entertainment and Multimedia Computing</option>
+                        <option value="Bachelor of Arts in Communication">Bachelor of Arts in Communication</option>
+                        <option value="Bachelor of Elementary Education">Bachelor of Elementary Education</option>
+                        <option value="Bachelor of Secondary Education Major in English">Bachelor of Secondary Education Major in English</option>
+                        <option value="Bachelor of Secondary Education Major in Mathematics">Bachelor of Secondary Education Major in Mathematics</option>
+                        <option value="Bachelor of Technology and Livelihood Education">Bachelor of Technology and Livelihood Education</option>
+                    </select>
                 </div>
                 <div class="detail-item">
                     <i class="fas fa-university detail-icon"></i>
                     <span class="detail-label">Department:</span>
                     <span id="userProgram" class="detail-value"></span>
                 </div>
+            </div>
+            
+            <!-- Edit Details Actions -->
+            <div class="details-actions">
+                <button id="editDetailsButton" class="edit-details-btn" onclick="enableDetailsEditing()">
+                    <i class="fas fa-edit"></i>
+                    <span>Edit Details</span>
+                </button>
+                <button id="saveDetailsButton" class="save-details-btn hidden" onclick="saveDetails()">
+                    <i class="fas fa-save"></i>
+                    <span>Save Details</span>
+                </button>
+                <button id="cancelDetailsButton" class="cancel-details-btn hidden" onclick="cancelDetailsEditing()">
+                    <i class="fas fa-times"></i>
+                    <span>Cancel</span>
+                </button>
             </div>
             
             <p id="userSchool" class="hidden">School Name</p>
@@ -380,15 +422,21 @@
     </main>
 </div>
 
+  <!-- Modal for Post Item -->
+  <div id="postItemModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background-color: rgba(0,0,0,0.7); z-index: 10000; justify-content: center; align-items: center;">
+    <div style="position: relative; width: 90%; max-width: 900px; height: 90%; background: white; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: flex; flex-direction: column;">
+      <button id="closePostItemModal" style="position: absolute; top: 10px; right: 10px; background: #069210; color: white; border: none; border-radius: 5px; padding: 8px 12px; font-size: 16px; cursor: pointer; z-index: 2200;">Close</button>
+      <iframe id="postItemIframe" src="" style="flex-grow: 1; border: none; border-radius: 0 0 10px 10px;"></iframe>
+    </div>
+  </div>
+
 <script src="ViewProfileBelow.js"></script>
 <script>
     function openPostItemModal() {
-        if (window.ModalSystem) {
-            window.ModalSystem.showPageModal('../../post_item.html', 'Post your item');
-        } else {
-            // Fallback if modal system isn't loaded
-            window.location.href = '../../post_item.html';
-        }
+        const modal = document.getElementById('postItemModal');
+        const iframe = document.getElementById('postItemIframe');
+        iframe.src = '../../post_item.html';
+        modal.style.display = 'flex';
     }
 
     function openEditItemModal() {
@@ -399,6 +447,14 @@
             window.location.href = '../../edit_item.html';
         }
     }
+
+    // Close Post Item Modal
+    document.getElementById('closePostItemModal').addEventListener('click', () => {
+        const modal = document.getElementById('postItemModal');
+        const iframe = document.getElementById('postItemIframe');
+        iframe.src = '';
+        modal.style.display = 'none';
+    });
 </script>
 </body>
 </html>

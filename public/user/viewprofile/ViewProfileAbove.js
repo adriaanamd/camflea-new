@@ -1,3 +1,64 @@
+// Helper function to determine program/department from course
+function getProgramFromCourse(course) {
+    if (course.includes('Nursing') || course.includes('Midwifery')) {
+        return 'CAHS';
+    } else if (course.includes('Accountancy') || course.includes('Business Administration') || course.includes('Customs Administration')) {
+        return 'CBA';
+    } else if (course.includes('Computer Science') || course.includes('Entertainment and Multimedia Computing') || course.includes('Information Technology')) {
+        return 'CCS';
+    } else if (course.includes('Communication') || course.includes('Education') || course.includes('Physical Education') || course.includes('Teacher Certificate Program')) {
+        return 'CEAS';
+    } else if (course.includes('Hospitality Management') || course.includes('Tourism Management')) {
+        return 'CHTM';
+    }
+    return '';
+}
+
+// Function to update program logo based on department
+function updateProgramLogo(program) {
+    const programLogo = document.getElementById('programLogo');
+    if (!programLogo || !program) return;
+    
+    const programName = program.toLowerCase().trim();
+    let programImagePath = '';
+    
+    switch(programName) {
+        case 'ccs':
+            programImagePath = '../../Program_images/ccs.png';
+            break;
+        case 'cba':
+            programImagePath = '../../Program_images/cba.png';
+            break;
+        case 'chtm':
+            programImagePath = '../../Program_images/chtm.png';
+            break;
+        case 'cahs':
+            programImagePath = '../../Program_images/cahs.png';
+            break;
+        case 'ceas':
+            programImagePath = '../../Program_images/ceas.png';
+            break;
+    }
+    
+    if (programImagePath) {
+        programLogo.src = programImagePath;
+        programLogo.style.display = 'block';
+    }
+}
+
+// Function to update program display when course changes
+function updateProgramOnChange() {
+    const courseEdit = document.getElementById('courseEdit');
+    const userProgramDisplay = document.getElementById('userProgram');
+    const program = getProgramFromCourse(courseEdit.value);
+    // Update the display element to show the calculated program
+    if (userProgramDisplay) {
+        userProgramDisplay.textContent = program;
+    }
+    // Also update the logo preview
+    updateProgramLogo(program);
+}
+
 function enableEditing() {
     const container = document.querySelector('.bio-container');
     const display = document.getElementById('bioDisplay');
@@ -6,9 +67,8 @@ function enableEditing() {
 
     container.classList.add('editing');
     editor.value = display.textContent;
-    editor.style.height = display.offsetHeight + 'px';
-    editor.style.zIndex = '10';
-    editor.style.opacity = '1';
+    editor.style.height = 'auto';
+    editor.style.minHeight = '80px';
     editor.focus();
     saveButton.classList.remove('hidden'); // Show the Save button
 
@@ -25,14 +85,148 @@ function saveBio() {
     const newBio = editor.value.substring(0, 500);
     console.log('Saving bio:', newBio); // Debugging: Log the bio being saved
     display.textContent = newBio;
-    editor.style.zIndex = '-1';
-    editor.style.opacity = '0';
     container.classList.remove('editing');
     saveButton.classList.add('hidden'); // Hide the Save button
 
     window.saveBioToDatabase(newBio); // Save the bio to Supabase
     updateCounter(); // Update the character counter
 }
+
+// Details Editing Functions
+function enableDetailsEditing() {
+    // Get display elements
+    const ageDisplay = document.getElementById('userAge');
+    const yearLevelDisplay = document.getElementById('userYearLevel');
+    const courseDisplay = document.getElementById('userCourse');
+    
+    // Get edit elements
+    const ageEdit = document.getElementById('ageEdit');
+    const yearLevelEdit = document.getElementById('yearLevelEdit');
+    const courseEdit = document.getElementById('courseEdit');
+    
+    // Get buttons
+    const editButton = document.getElementById('editDetailsButton');
+    const saveButton = document.getElementById('saveDetailsButton');
+    const cancelButton = document.getElementById('cancelDetailsButton');
+    
+    // Set current values to edit fields
+    ageEdit.value = ageDisplay.textContent.trim();
+    yearLevelEdit.value = yearLevelDisplay.textContent.trim();
+    courseEdit.value = courseDisplay.textContent.trim();
+    
+    // Hide display elements and show edit fields
+    ageDisplay.style.display = 'none';
+    yearLevelDisplay.style.display = 'none';
+    courseDisplay.style.display = 'none';
+    
+    ageEdit.style.display = 'block';
+    yearLevelEdit.style.display = 'block';
+    courseEdit.style.display = 'block';
+    
+    // Toggle buttons
+    editButton.classList.add('hidden');
+    saveButton.classList.remove('hidden');
+    cancelButton.classList.remove('hidden');
+    
+    // Add event listener for course change to update department
+    courseEdit.addEventListener('change', updateProgramOnChange);
+}
+
+function saveDetails() {
+    // Get edit elements
+    const ageEdit = document.getElementById('ageEdit');
+    const yearLevelEdit = document.getElementById('yearLevelEdit');
+    const courseEdit = document.getElementById('courseEdit');
+    
+    // Get display elements
+    const ageDisplay = document.getElementById('userAge');
+    const yearLevelDisplay = document.getElementById('userYearLevel');
+    const courseDisplay = document.getElementById('userCourse');
+    const programDisplay = document.getElementById('userProgram');
+    
+    // Get buttons
+    const editButton = document.getElementById('editDetailsButton');
+    const saveButton = document.getElementById('saveDetailsButton');
+    const cancelButton = document.getElementById('cancelDetailsButton');
+    
+    // Validate inputs
+    if (!ageEdit.value || !yearLevelEdit.value || !courseEdit.value) {
+        alert('Please fill in all fields.');
+        return;
+    }
+    
+    const age = parseInt(ageEdit.value);
+    if (age < 1 || age > 150) {
+        alert('Please enter a valid age.');
+        return;
+    }
+    
+    // Calculate program from course
+    const program = getProgramFromCourse(courseEdit.value);
+    
+    // Update display elements
+    ageDisplay.textContent = age;
+    yearLevelDisplay.textContent = yearLevelEdit.value;
+    courseDisplay.textContent = courseEdit.value;
+    if (programDisplay) {
+        programDisplay.textContent = program;
+    }
+    
+    // Update the logo based on the new program
+    updateProgramLogo(program);
+    
+    // Hide edit fields and show display elements
+    ageEdit.style.display = 'none';
+    yearLevelEdit.style.display = 'none';
+    courseEdit.style.display = 'none';
+    
+    ageDisplay.style.display = 'block';
+    yearLevelDisplay.style.display = 'block';
+    courseDisplay.style.display = 'block';
+    
+    // Toggle buttons
+    editButton.classList.remove('hidden');
+    saveButton.classList.add('hidden');
+    cancelButton.classList.add('hidden');
+    
+    // Remove the event listener since we're exiting edit mode
+    courseEdit.removeEventListener('change', updateProgramOnChange);
+    
+    // Save to database with the calculated program
+    window.saveDetailsToDatabase(age, yearLevelEdit.value, courseEdit.value, program);
+}
+
+function cancelDetailsEditing() {
+    // Get display elements
+    const ageDisplay = document.getElementById('userAge');
+    const yearLevelDisplay = document.getElementById('userYearLevel');
+    const courseDisplay = document.getElementById('userCourse');
+    
+    // Get edit elements
+    const ageEdit = document.getElementById('ageEdit');
+    const yearLevelEdit = document.getElementById('yearLevelEdit');
+    const courseEdit = document.getElementById('courseEdit');
+    
+    // Get buttons
+    const editButton = document.getElementById('editDetailsButton');
+    const saveButton = document.getElementById('saveDetailsButton');
+    const cancelButton = document.getElementById('cancelDetailsButton');
+    
+    // Hide edit fields and show display elements
+    ageEdit.style.display = 'none';
+    yearLevelEdit.style.display = 'none';
+    courseEdit.style.display = 'none';
+    
+    ageDisplay.style.display = 'block';
+    yearLevelDisplay.style.display = 'block';
+    courseDisplay.style.display = 'block';
+    
+    // Toggle buttons
+    editButton.classList.remove('hidden');
+    saveButton.classList.add('hidden');
+    cancelButton.classList.add('hidden');
+}
+
 
 function updateCounter() {
     const editor = document.getElementById('bioEdit');
@@ -73,6 +267,46 @@ window.addEventListener('load', async function () {
 
     displayProfile();
     updateCounter();
+
+    // Wait for Supabase to be ready - check periodically
+    const waitForSupabase = () => {
+        return new Promise((resolve, reject) => {
+            let attempts = 0;
+            const maxAttempts = 300; // 300 * 100ms = 30 seconds
+            
+            const checkSupabase = () => {
+                attempts++;
+                
+                if (window.supabase && typeof window.supabase.auth !== 'undefined') {
+                    console.log('[ViewProfileAbove] Supabase is ready after', attempts * 100, 'ms');
+                    resolve();
+                    return;
+                }
+                
+                if (attempts >= maxAttempts) {
+                    reject(new Error('Supabase initialization timeout after 30 seconds'));
+                    return;
+                }
+                
+                setTimeout(checkSupabase, 100);
+            };
+            
+            checkSupabase();
+        });
+    };
+
+    try {
+        await waitForSupabase();
+        console.log('[ViewProfileAbove] Supabase confirmed ready');
+    } catch (error) {
+        console.error('[ViewProfileAbove] Supabase initialization failed:', error);
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        if (loadingOverlay) {
+            loadingOverlay.style.display = 'none';
+        }
+        alert('Failed to load profile - Supabase client unavailable. Please refresh the page.');
+        return;
+    }
 
     // Wait for ViewProfileMiddleOne.js module to load and make functions available
     const waitForFunctions = () => {
@@ -351,8 +585,6 @@ window.addEventListener('load', async function () {
                 }
 
                 showBanner('Transaction cancelled successfully.', 'success');
-                // Clear the timestamp from localStorage for the cancelled transaction
-                localStorage.removeItem(`cancelTimer_seller_${itemId}`);
                 await debouncedFetchUserPostedItems(); // Refresh the items list using debounced function
             } catch (err) {
                 console.error('Unexpected error cancelling transaction:', err);
@@ -436,36 +668,100 @@ window.addEventListener('load', async function () {
 }
 
 // Function to start countdown for the cancel button
-function startCountdownForCancelButton(itemCard, itemId) {
-    const timestampKey = `cancelTimer_seller_${itemId}`;
-    const storedTimestamp = localStorage.getItem(timestampKey);
-    const addedTimestamp = storedTimestamp ? parseInt(storedTimestamp, 10) : Date.now(); // Use stored or current
-    console.log(`[ViewProfile.html] startCountdownForCancelButton for itemId ${itemId}: storedTimestamp=${storedTimestamp}, addedTimestamp=${addedTimestamp}`);
+function startCountdownForCancelButton(itemCard, itemId, startTime) {
+    const storageKey = `cancelTimer_seller_${itemId}`;
+    
+    // Prioritize: 1) database timestamp (startTime), 2) localStorage, 3) current time as fallback
+    let transactionCreatedAt;
+    const storedTimestamp = localStorage.getItem(storageKey);
+    
+    if (startTime) {
+        // Use database timestamp as source of truth
+        // Parse the timestamp properly - Supabase returns ISO 8601 format in UTC
+        // Add 'Z' suffix if not present to ensure it's treated as UTC
+        const timestampString = startTime.endsWith('Z') ? startTime : startTime + 'Z';
+        transactionCreatedAt = new Date(timestampString).getTime();
+        // Update localStorage to match database if different
+        if (storedTimestamp !== startTime) {
+            localStorage.setItem(storageKey, startTime);
+        }
+    } else if (storedTimestamp) {
+        // Fallback to localStorage if database timestamp not available
+        const timestampString = storedTimestamp.endsWith('Z') ? storedTimestamp : storedTimestamp + 'Z';
+        transactionCreatedAt = new Date(timestampString).getTime();
+    } else {
+        // Final fallback: use current time
+        transactionCreatedAt = Date.now();
+        localStorage.setItem(storageKey, new Date(transactionCreatedAt).toISOString());
+    }
+    
+    if (isNaN(transactionCreatedAt)) {
+        console.error('Invalid timestamp for item:', itemId);
+        transactionCreatedAt = Date.now();
+        localStorage.setItem(storageKey, new Date(transactionCreatedAt).toISOString());
+    }
+    
+    const currentTime = Date.now();
+    const elapsedTime = currentTime - transactionCreatedAt;
+    const remainingTime = 120000 - elapsedTime;
+    
+    console.log(`[ViewProfile.html SELLER] startCountdownForCancelButton for itemId ${itemId}:`, {
+        startTime,
+        transactionCreatedAt,
+        currentTime,
+        elapsedTime: `${Math.floor(elapsedTime / 1000)}s`,
+        remainingTime: `${Math.ceil(remainingTime / 1000)}s`,
+        isExpired: remainingTime <= 0
+    });
     
     const cancelButton = itemCard.querySelector(`button[data-item-id="${itemId}"]`);
     const countdownTimerSpan = itemCard.querySelector('.countdown-timer');
 
     if (!cancelButton || !countdownTimerSpan) {
         console.error('Cancel button or countdown span not found for item:', itemId);
+        console.log('itemCard HTML:', itemCard.innerHTML);
         return;
     }
 
-    const countdownDuration = 120 * 1000; // 15 seconds in milliseconds
+    const countdownDuration = 120 * 1000; // 120 seconds in milliseconds
+    const sellerActionKey = `cancelTimer_seller_${itemId}_marked_sent`; // Seller marks as sent
 
     const updateCountdown = () => {
         const currentTime = Date.now();
-        const elapsedTime = currentTime - addedTimestamp;
+        const elapsedTime = currentTime - transactionCreatedAt;
         const remainingTime = countdownDuration - elapsedTime;
+        
+        // Check if seller has already marked as sold
+        const sellerMarkedSent = localStorage.getItem(sellerActionKey) === 'true';
 
-        if (remainingTime <= 0) {
-            countdownTimerSpan.textContent = '0s';
+        if (sellerMarkedSent) {
+            // Seller has already marked as sold, stop countdown
+            countdownTimerSpan.textContent = 'Waiting for buyer confirmation';
+            countdownTimerSpan.style.color = '#666';
             cancelButton.disabled = true;
             cancelButton.style.backgroundColor = '#ccc';
             cancelButton.style.cursor = 'not-allowed';
+            cancelButton.textContent = 'Already Marked';
             clearInterval(itemCard.countdownInterval);
+        } else if (remainingTime <= 0) {
+            // Time expired
+            countdownTimerSpan.textContent = 'Cancel period expired';
+            countdownTimerSpan.style.color = '#999';
+            cancelButton.disabled = true;
+            cancelButton.style.backgroundColor = '#ccc';
+            cancelButton.style.cursor = 'not-allowed';
+            cancelButton.textContent = 'Cannot Cancel';
+            clearInterval(itemCard.countdownInterval);
+            // Mark as permanently expired in localStorage
+            localStorage.setItem(sellerActionKey, 'true');
+            // Remove the timestamp from localStorage
+            localStorage.removeItem(storageKey);
         } else {
+            // Countdown is still active
             const seconds = Math.ceil(remainingTime / 1000);
-            countdownTimerSpan.textContent = `${seconds}s`;
+            countdownTimerSpan.textContent = `Cancel available for: ${seconds}s`;
+            countdownTimerSpan.style.color = '#e74c3c';
+            countdownTimerSpan.style.fontWeight = 'bold';
         }
     };
 

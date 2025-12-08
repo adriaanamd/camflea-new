@@ -79,6 +79,57 @@ app.get('/api/config', (req, res) => {
     });
 });
 
+// Secure endpoint to create a student record using the service role key
+app.post('/api/create-student', async (req, res) => {
+    try {
+        const payload = req.body;
+
+        // Basic validation
+        if (!payload || !payload.userId || !payload.firstName || !payload.lastName || !payload.email) {
+            return res.status(400).json({ success: false, message: 'Missing required fields: userId, firstName, lastName, email' });
+        }
+
+        const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+        if (!serviceRoleKey) {
+            console.error('Service role key not found in environment');
+            return res.status(500).json({ success: false, message: 'Server misconfiguration' });
+        }
+
+        const serviceClient = createClient(supabaseUrl, serviceRoleKey);
+
+        // Prepare insert row. Prefer sending stud_birthday and let DB trigger calculate stud_age
+        const row = {
+            user_id: payload.userId,
+            stud_fname: payload.firstName,
+            stud_lname: payload.lastName,
+            stud_email: payload.email,
+            stud_phone: payload.phoneNumber || null,
+            stud_school: payload.school || null,
+            stud_birthday: payload.birthday || null,
+            stud_year: payload.yearLevel || null,
+            stud_course: payload.course || null,
+            stud_program: payload.program || null,
+            stud_password: payload.password || null, // Password from auth, or null if not provided
+            is_role: 0
+        };
+
+        const { data, error } = await serviceClient
+            .from('student')
+            .insert([row])
+            .select();
+
+        if (error) {
+            console.error('Service insert error:', error);
+            return res.status(400).json({ success: false, message: error.message || 'Insert failed', details: error });
+        }
+
+        return res.json({ success: true, data });
+    } catch (err) {
+        console.error('Unexpected server error in /api/create-student:', err);
+        return res.status(500).json({ success: false, message: err.message });
+    }
+});
+
 // API endpoint to verify if a user is an admin
 app.post('/api/verify-admin', async (req, res) => {
     try {
@@ -465,6 +516,43 @@ app.post('/notifications/:notif_id/read', authenticateToken, async (req, res) =>
         res.json({ success: true, notification: data });
     } catch (err) {
         console.error('Server error updating notification:', err);
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// Mark all notifications as read for the authenticated user
+app.post('/mark-notifications-read', authenticateToken, async (req, res) => {
+    try {
+        const userUuid = req.user.uid;
+        
+        console.log(`[mark-notifications-read] Marking all notifications as read for user: ${userUuid}`);
+
+        const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+        if (!serviceRoleKey) {
+            console.error('[mark-notifications-read] SUPABASE_SERVICE_ROLE_KEY not configured');
+            return res.status(500).json({ success: false, message: 'Server configuration error' });
+        }
+
+        const serviceSupabaseClient = createClient(supabaseUrl, serviceRoleKey);
+
+        // Update all unread notifications for this user to be read
+        const { data, error } = await serviceSupabaseClient
+            .from('notifications')
+            .update({ is_read: true })
+            .eq('receiver_uuid', userUuid)
+            .eq('is_read', false)
+            .select();
+
+        if (error) {
+            console.error('[mark-notifications-read] Error marking notifications as read:', error);
+            return res.status(400).json({ success: false, message: error.message });
+        }
+
+        const updatedCount = data ? data.length : 0;
+        console.log(`[mark-notifications-read] Successfully marked ${updatedCount} notifications as read`);
+        res.json({ success: true, updated: updatedCount });
+    } catch (err) {
+        console.error('[mark-notifications-read] Server error:', err);
         res.status(500).json({ success: false, message: err.message });
     }
 });
@@ -1036,6 +1124,89 @@ app.post('/update-password', async (req, res) => {
         res.json({ success: true, message: 'Password updated successfully' });
     } catch (err) {
         console.error('Server error updating password:', err);
+        res.status(500).json({ success: false, message: err.message });
+    }
+});
+
+// API endpoint to send a message (bypasses RLS)
+app.post('/message/send', async (req, res) => {
+    const { conversation_id, sender_id, receiver_id, mess_content } = req.body;
+
+    if (!conversation_id || !sender_id || !receiver_id || !mess_content) {
+        return res.status(400).json({ 
+            success: false, 
+            message: 'Missing required fields: conversation_id, sender_id, receiver_id, mess_content' 
+        });
+    }
+
+    try {
+        const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+        if (!serviceRoleKey) {
+            console.error('Service role key not found in environment');
+            return res.status(500).json({ success: false, message: 'Server misconfiguration' });
+        }
+
+        const serviceSupabaseClient = createClient(supabaseUrl, serviceRoleKey);
+
+        // Fetch UUIDs for sender and receiver
+        const { data: senderStudent, error: senderError } = await serviceSupabaseClient
+            .from('student')
+            .select('user_id')
+            .eq('stud_id', sender_id)
+            .single();
+
+        const { data: receiverStudent, error: receiverError } = await serviceSupabaseClient
+            .from('student')
+            .select('user_id')
+            .eq('stud_id', receiver_id)
+            .single();
+
+        if (senderError || !senderStudent || receiverError || !receiverStudent) {
+            console.error('Error fetching UUIDs:', senderError || receiverError);
+            return res.status(400).json({ success: false, message: 'Failed to fetch user UUIDs' });
+        }
+
+        const sender_uid = senderStudent.user_id;
+        const receiver_uid = receiverStudent.user_id;
+
+        // Insert message using service role to bypass RLS
+        const { data, error } = await serviceSupabaseClient
+            .from('message')
+            .insert({
+                conversation_id: conversation_id,
+                sender_id: sender_id,
+                receiver_id: receiver_id,
+                sender_uid: sender_uid,
+                receiver_uid: receiver_uid,
+                mess_content: mess_content,
+                mess_created: new Date().toISOString(),
+                is_read: false
+            })
+            .select()
+            .single();
+
+        if (error) {
+            console.error('Error inserting message:', error);
+            return res.status(400).json({ success: false, message: error.message });
+        }
+
+        // Update conversation table's last_message_id and updated_at
+        const { error: updateConvError } = await serviceSupabaseClient
+            .from('conversation')
+            .update({
+                last_message_id: data.mess_id,
+                updated_at: new Date().toISOString()
+            })
+            .eq('conversation_id', conversation_id);
+
+        if (updateConvError) {
+            console.error('Error updating conversation last_message_id:', updateConvError);
+            // Don't fail the request, message was still sent
+        }
+
+        res.json({ success: true, data: data, message: 'Message sent successfully' });
+    } catch (err) {
+        console.error('Server error in /message/send:', err);
         res.status(500).json({ success: false, message: err.message });
     }
 });

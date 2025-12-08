@@ -5,7 +5,6 @@
     <title>CamFlea</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
     <script src="modal-system.js"></script>
-    <script src="js/notification-listerner.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="loading-screen.css">
 
@@ -110,7 +109,7 @@
             top: 15px;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 24px;
             color: white;
         }
         .profile-icon {
@@ -125,7 +124,7 @@
             right: 100px;
             top: 15px;
             display: flex;
-            gap: 20px;
+            gap: 24px;
             color: white;
         }
         .nav-item {
@@ -140,12 +139,70 @@
         }
 
         .logout {
-            color: white;
+            color: #fef2f2;
             text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.25));
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            font-size: 1.05rem;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            white-space: nowrap;
         }
-        .link{
+        .logout:hover {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(220, 38, 38, 0.35));
+            color: white;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+            border-color: rgba(239, 68, 68, 0.6);
+        }
+        .logout:active {
+            transform: translateY(-1px) scale(1.01);
+            box-shadow: 0 3px 12px rgba(239, 68, 68, 0.15);
+        }
+        .link {
             color: white;
             text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 1.05rem;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            white-space: nowrap;
+        }
+        .link:hover {
+            background: rgba(255, 255, 255, 0.18);
+            color: white;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .link:active {
+            transform: translateY(-1px) scale(1.01);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+        }
+        .link i,
+        .logout i {
+            font-size: 1.2rem;
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+        .mr-2 {
+            margin-right: 0.5rem;
         }
 
         /* Sidebar Styles for Search Filter (as per user's reference) */
@@ -458,26 +515,34 @@
         }
 
         .item-card {
-            background: #fff;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
+            background: white;
+            padding: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            border-radius: 15px;
             width: 220px;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
             position: relative;
             font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .item-card:hover {
+            background: white;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            border-color: #049516;
         }
 
         .item-card img {
             width: 100%;
-            height: 150px;
+            height: 160px;
             object-fit: cover;
-            border-radius: 4px;
-            margin-bottom: 8px;
+            border-radius: 10px;
+            margin-bottom: 12px;
         }
 
         /* Responsive Media Queries */
@@ -529,14 +594,13 @@
         }
 
         .item-card h3 {
-            margin: 0;
-            font-size: 1rem;
+            margin: 0 0 8px 0;
+            font-size: 1.1rem;
+            font-weight: 600;
             color: #333;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            flex-shrink: 0;
-            margin-bottom: 5px;
         }
 
         /* Container for Price and Time */
@@ -544,35 +608,36 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 5px;
+            margin-bottom: 8px;
         }
 
         .item-card .price {
-            font-size: 1.1rem;
-            font-weight: bold;
-            color: #069210;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #049516;
             flex-shrink: 0;
         }
 
         .item-card .time-ago {
-            font-size: 0.7rem;
-            color: gray;
+            font-size: 0.8rem;
+            color: #666;
             flex-shrink: 0;
         }
 
         /* Styling for the Condition element to look like a button */
         .item-card .condition {
             display: inline-block;
-            background-color: #e0e0e0;
-            padding: 3px 6px;
-            border-radius: 4px;
+            background: rgba(4, 149, 22, 0.1);
+            color: #049516;
+            padding: 4px 10px;
+            border-radius: 20px;
             font-size: 0.8rem;
-            color: #333;
-            margin-bottom: 5px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            border: 1px solid rgba(4, 149, 22, 0.2);
             text-align: center;
             align-self: flex-start;
             flex-shrink: 0;
-            border: 1px solid #ccc; /* Added border */
         }
 
         /* Container for Rating and Status */
@@ -580,7 +645,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 5px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
         }
 
         .item-card .rating {
@@ -608,7 +674,7 @@
 
         .item-card .school-location i {
             margin-right: 4px;
-            color: #069210;
+            color: #049516;
         }
 
         /* Styles for the sliding conversation panel */
@@ -669,7 +735,7 @@
 
         #myConversationsBtn,
         #notificationsFloatBtn {
-            background-color: #4FC3F7 !important;
+            background-color: #d8f3d8 !important;
             color: #fff !important;
         }
 
@@ -683,7 +749,7 @@
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
-            background-color: #4FC3F7 !important;
+            background-color: #d8f3d8 !important;
             color: #fff !important;
             border: none !important;
             border-radius: 50% !important;
@@ -694,7 +760,7 @@
             padding: 0 !important;
         }
         .topbar-action-icons button i {
-            color: #fff !important;
+            color: #038011 !important;
             font-size: 22px !important;
             margin: 0 !important;
             line-height: 1 !important;
@@ -1252,7 +1318,7 @@
 
     #myConversationsBtn,
     #notificationsFloatBtn {
-        background-color: #4FC3F7 !important;
+        background-color: #d8f3d8 !important;
         color: #fff !important;
     }
 
@@ -1266,7 +1332,7 @@
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        background-color: #4FC3F7 !important;
+        background-color: #d8f3d8 !important;
         color: #fff !important;
         border: none !important;
         border-radius: 50% !important;
@@ -1277,7 +1343,7 @@
         padding: 0 !important;
     }
     .topbar-action-icons button i {
-        color: #fff !important;
+        color: #038011 !important;
         font-size: 22px !important;
         margin: 0 !important;
         line-height: 1 !important;
@@ -1569,17 +1635,17 @@
 
 /* ===== UI/UX Enhancement Layer – Clean Visual Upgrade ===== */
 
-/* Softer card styling (items, profile, etc.) */
+/* Softer card styling (items, profile, etc.) - matches ViewProfile.css */
 .item-card {
-    border-radius: 14px !important;
-    border: 1px solid rgba(0,0,0,0.08) !important;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.08) !important;
-    transition: all 0.3s ease-in-out !important;
+    border-radius: 15px !important;
+    border: 1px solid rgba(0, 0, 0, 0.15) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+    transition: all 0.3s ease !important;
 }
 .item-card:hover {
-    transform: translateY(-4px) !important;
-    box-shadow: 0 10px 24px rgba(0,0,0,0.15) !important;
-    border-color: #069210 !important;
+    transform: translateY(-5px) !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25) !important;
+    border-color: #049516 !important;
 }
 
 /* Modernized filter sidebar */
@@ -1619,11 +1685,11 @@ button:hover {
 
 /* Condition tag styling – modern pill look */
 .item-card .condition {
-    background: rgba(6,146,16,0.1) !important;
-    color: #069210 !important;
+    background: rgba(4, 149, 22, 0.1) !important;
+    color: #049516 !important;
     padding: 4px 10px !important;
     border-radius: 20px !important;
-    border: 1px solid rgba(6,146,16,0.2) !important;
+    border: 1px solid rgba(4, 149, 22, 0.2) !important;
 }
 
 /* Rating badge refinement */
@@ -1698,21 +1764,23 @@ button:hover {
     </div>
     <div class="navbar">
       <!-- Profile Section (Left Side) -->
-      <div class="profile-section" style="display: flex; align-items: center; gap: 8px;">
-        <img src="Homepage_images/circle-user.png" alt="Profile" class="profile-icon">
-        <span><a href="ViewProfile.html" class="link" style="background-color: #069210; padding: 6px 12px; border-radius: 4px; color: white; font-weight: 600; text-decoration: none; cursor: pointer;">Visit your profile</a></span>
-        <span><a href="post_item.html" id="postItemLink" class="link" style="background-color: #069210; padding: 6px 12px; border-radius: 4px; color: white; font-weight: 600; text-decoration: none; cursor: pointer;">Post Item</a></span>
+      <div class="profile-section">
+        <a href="ViewProfile.html" class="link">
+          <i class="fas fa-user"></i>
+          Visit your profile
+        </a>
+        <a href="post_item.html" id="postItemLink" class="link">
+          <i class="fas fa-plus-circle"></i>
+          Post Item
+        </a>
       </div>
   
-      <!-- Notifications Container (Right Side - includes Logout) -->
-      <div class="notifications-container" style="display: flex; gap: 20px; color: white;">
-        <div class="nav-item">
-          <img src="Homepage_images/bell.png" alt="Notifications" class="nav-icon" style="display:none;">
-          <span style="display:none;">Notifications</span>
-        </div>
-        <div class="nav-item">
-          <span><a href="#" class="logout" onclick="logoutUser()" style="background-color: #069210; padding: 6px 12px; border-radius: 4px; color: white; font-weight: 600; text-decoration: none; cursor: pointer;">Logout</a></span>
-        </div>
+      <!-- Logout Container (Right Side) -->
+      <div class="notifications-container">
+        <a href="#" class="logout" onclick="logoutUser()">
+          <i class="fas fa-sign-out-alt"></i>
+          Logout
+        </a>
       </div>
       <div class="main-content">
         <img src="Homepage_images/LOGO_WHITE.png" alt="CamFlea Logo" class="logo">
@@ -2967,7 +3035,11 @@ const ratingDisplay = `${starIcons} ${avgRatingDisplay} (${ratingObj.count})`;
 const supabaseUrl = 'https://wuhgqjeijmxsgvnykttj.supabase.co';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1aGdxamVpam14c2d2bnlrdHRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4MjkzMDQsImV4cCI6MjA1ODQwNTMwNH0._lZy7CE2A8HM1hatjGYrMR8QAUi8nk4L_EuV7Fojhwg';
 const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
-
+window.supabase = supabaseClient; // Expose to global scope for notification-listener.js
+</script>
+<!-- Load notification listener after Supabase client is initialized -->
+<script src="js/notification-listerner.js"></script>
+<script>
 // Add real-time subscription to item table changes to refresh item list
 supabaseClient
   .channel('public:item')
@@ -3219,6 +3291,10 @@ supabaseClient
         localStorage.removeItem("filter_price_max");
         localStorage.removeItem("filter_item_types");
 
+        // Clear notification-related flags on logout so next user sees their notifications
+        localStorage.removeItem("notificationCounter");
+        localStorage.removeItem("notificationsMarkedAsRead");
+
         sessionStorage.removeItem("stud_id");
 
         // Do NOT clear entire localStorage or sessionStorage to preserve recent searches
@@ -3380,12 +3456,18 @@ async function updateNotificationBadge() {
     // Check localStorage for persisted notification count first
     let count = parseInt(localStorage.getItem('notificationCounter') || '0');
     
-    // If no saved count, fetch from backend to handle notifications received while on other pages
-    if (count === 0) {
-        count = await fetchUnreadNotificationsCount();
-        if (count > 0) {
-            localStorage.setItem('notificationCounter', count);
-        }
+    // Always verify the count from backend to ensure accuracy
+    // This handles cases where new notifications arrived while on other pages
+    const backendCount = await fetchUnreadNotificationsCount();
+    
+    // Use whichever is higher - persisted or backend
+    count = Math.max(count, backendCount);
+    
+    // Update localStorage with accurate count
+    if (count > 0) {
+        localStorage.setItem('notificationCounter', count);
+        // Clear the "marked as read" flag if there are unread notifications
+        localStorage.removeItem('notificationsMarkedAsRead');
     }
     
     if (!notificationPanelIsOpen && count > 0) {
@@ -3400,6 +3482,23 @@ async function updateNotificationBadge() {
     }
 }
 
+// Function to play notification sound
+function playNotificationSound() {
+    try {
+        const audio = document.getElementById('notificationSound');
+        if (audio) {
+            // Reset audio to start from beginning
+            audio.currentTime = 0;
+            // Play the sound
+            audio.play().catch(err => {
+                console.warn('Could not play notification sound:', err);
+            });
+        }
+    } catch (err) {
+        console.error('Error playing notification sound:', err);
+    }
+}
+
 async function toggleNotificationPanel() {
     const iframe = document.querySelector('#notificationPanel iframe');
     if (notificationPanel.classList.contains("open")) {
@@ -3407,10 +3506,12 @@ async function toggleNotificationPanel() {
         notificationPanel.classList.remove("open");
         notificationPanel.setAttribute("aria-hidden", "true");
         notificationPanelIsOpen = false;
-        await updateNotificationBadge();
+        // Don't call updateNotificationBadge here - let the notification.html clear the counter
+        // and send notificationCounterCleared message to hide badge
         // Send message to iframe to mark notifications as read on panel close
         if (iframe && iframe.contentWindow) {
             iframe.contentWindow.postMessage({ type: 'markNotificationsRead' }, '*');
+            console.log('Sent markNotificationsRead message on panel close');
         }
         // Removed overlay hide
         // conversationOverlay.style.display = "none";
@@ -3429,9 +3530,17 @@ async function toggleNotificationPanel() {
         notificationPanel.classList.add("open");
         notificationPanel.setAttribute("aria-hidden", "false");
         notificationPanelIsOpen = true;  
-        // Reset count when panel is opened  
+        // Reset count only when panel is opened and user views notifications
+        // The counter will be cleared by notification.html when it marks notifications as read
         newItemNotificationCount = 0;
-        localStorage.removeItem('notificationCounter');  
+        // Send message to iframe to mark notifications as read when panel opens
+        const iframe = document.querySelector('#notificationPanel iframe');
+        if (iframe && iframe.contentWindow) {
+            iframe.contentWindow.postMessage({ type: 'markNotificationsRead' }, '*');
+            console.log('Sent markNotificationsRead message to notification iframe');
+        }
+        // Don't immediately clear counter - let notification.html handle it when it marks as read
+        // localStorage.removeItem('notificationCounter');  
 
         // Call backend to update last_checked_at for the user when notification panel is opened  
         try {  
@@ -3925,6 +4034,58 @@ window.openFeedbackPopup = function(itemId, sellerId) {
         }
         // Optionally, set iframe src to current detailed post if needed
         // If iframe src is empty, reload or keep as is
+      } else if (event.data.type === 'notificationCounterCleared') {
+        // Notification counter has been cleared by notification.html
+        console.log('Notification counter cleared from iframe, hiding badge');
+        const badge = document.getElementById('notificationBadge');
+        if (badge) {
+          badge.style.display = 'none';
+          badge.textContent = '';
+        }
+        newItemNotificationCount = 0;
+        // Set flag to indicate notifications have been marked as read
+        localStorage.setItem('notificationsMarkedAsRead', 'true');
+        // Clear the counter explicitly
+        localStorage.removeItem('notificationCounter');
+      } else if (event.data.type === 'newNotificationCreated') {
+        // A new notification was created (e.g., from message_page.html or notification.html)
+        console.log('New notification created, updating badge and playing sound');
+        // Clear the "marked as read" flag since a new notification has been created
+        localStorage.removeItem('notificationsMarkedAsRead');
+        // Increment notification counter and update badge
+        let count = parseInt(localStorage.getItem('notificationCounter') || '0');
+        count += 1;
+        localStorage.setItem('notificationCounter', count);
+        const badge = document.getElementById('notificationBadge');
+        if (badge && !notificationPanelIsOpen) {
+          badge.style.display = 'inline-block';
+          badge.textContent = count;
+          console.log('Badge updated with count:', count);
+        }
+        // Play notification sound
+        playNotificationSound();
+      } else if (event.data.type === 'openConversation') {
+        // Open conversation panel with the specified seller ID
+        console.log('Received openConversation message from notification, opening conversation with seller:', event.data.sellerId);
+        const sellerId = event.data.sellerId;
+        
+        // Close notification panel if open
+        if (notificationPanel.classList.contains("open")) {
+          notificationPanel.classList.remove("open");
+          notificationPanel.setAttribute("aria-hidden", "true");
+        }
+        
+        // Open conversation panel
+        if (!conversationPanel.classList.contains("open")) {
+          conversationPanel.classList.add("open");
+          conversationPanel.setAttribute("aria-hidden", "false");
+        }
+        
+        // Navigate to message page with the seller ID within the conversation panel
+        const conversationIframe = document.querySelector('#conversationPanel iframe');
+        if (conversationIframe) {
+          conversationIframe.src = `message_page.html?seller_id=${sellerId}&from=notification`;
+        }
       }
     });
   </script>
@@ -4033,27 +4194,42 @@ document.getElementById('clear-filters-btn').addEventListener('click', () => {
   if (loader) loader.style.display = 'none';
   
   // Restore notification badge on page load
+  // Check if notifications were marked as read in a previous session
   if (!notificationPanelIsOpen) {
-    let savedCount = parseInt(localStorage.getItem('notificationCounter') || '0');
+    const markedAsRead = localStorage.getItem('notificationsMarkedAsRead') === 'true';
     
-    // If no saved count, fetch from backend to handle case where user receives notification while on another page
-    if (savedCount === 0) {
-      console.log('No saved notification count, fetching from backend...');
-      savedCount = await fetchUnreadNotificationsCount();
-      if (savedCount > 0) {
-        localStorage.setItem('notificationCounter', savedCount);
-      }
-    }
-    
-    const badge = document.getElementById('notificationBadge');
-    if (badge) {
-      if (savedCount > 0) {
-        badge.style.display = 'inline-block';
-        badge.textContent = savedCount;
-        newItemNotificationCount = savedCount;
-        console.log('Restored notification badge with count:', savedCount);
-      } else {
+    if (markedAsRead) {
+      // User already marked as read, don't restore badge
+      console.log('Notifications were marked as read in previous session - not restoring badge');
+      const badge = document.getElementById('notificationBadge');
+      if (badge) {
         badge.style.display = 'none';
+        badge.textContent = '';
+      }
+    } else {
+      // Only check backend if not previously marked as read
+      console.log('Checking for unread notifications on page load...');
+      const unreadCount = await fetchUnreadNotificationsCount();
+      
+      const badge = document.getElementById('notificationBadge');
+      if (badge) {
+        if (unreadCount > 0) {
+          badge.style.display = 'inline-block';
+          badge.textContent = unreadCount;
+          newItemNotificationCount = unreadCount;
+          // Update localStorage with accurate count
+          localStorage.setItem('notificationCounter', unreadCount);
+          // Clear the "marked as read" flag since there are unread notifications
+          localStorage.removeItem('notificationsMarkedAsRead');
+          console.log('Restored notification badge with accurate count:', unreadCount);
+        } else {
+          badge.style.display = 'none';
+          badge.textContent = '';
+          // No unread notifications, set the marked as read flag
+          localStorage.setItem('notificationsMarkedAsRead', 'true');
+          localStorage.removeItem('notificationCounter');
+          console.log('No unread notifications, badge hidden');
+        }
       }
     }
   }

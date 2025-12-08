@@ -9,141 +9,101 @@
     }
     window.notificationListenerInitialized = true;
 
-    // Ensure Supabase is available
+    // Ensure Supabase is available - wait a bit if not ready yet
+    let retries = 0;
+    while (!window.supabase && retries < 10) {
+        console.warn('Supabase not available yet, waiting... (attempt', retries + 1, '/10)');
+        await new Promise(resolve => setTimeout(resolve, 100));
+        retries++;
+    }
+
     if (!window.supabase) {
-        console.warn('Supabase not available yet, waiting...');
-        setTimeout(arguments.callee, 1000);
+        console.error('Supabase client failed to initialize after retries, notification listener skipped');
         return;
     }
 
     try {
-        const supabaseUrl = process.env.SUPABASE_URL;
-        const supabaseKey = process.env.SUPABASE_KEY;
-        const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+        const supabaseClient = window.supabase;
+
+        // Ensure supabaseClient is valid and has auth method
+        if (!supabaseClient || !supabaseClient.auth) {
+            console.warn('Supabase client not properly initialized, notification listener skipped');
+            return;
+        }
 
         // Get logged in student ID
-        const { data: sessionData } = await supabaseClient.auth.getSession();
-        if (!sessionData || !sessionData.session) {
+        const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+        if (sessionError || !sessionData || !sessionData.session) {
             console.warn('No active session, notification listener skipped');
             return;
         }
 
         const userEmail = sessionData.session.user.email;
-        const { data: student } = await supabaseClient
-            .from('student')
-            .select('stud_id')
-            .eq('stud_email', userEmail)
-            .single();
+        const accessToken = sessionData.session.access_token;
+        console.log('Notification listener initialized for user:', userEmail);
 
-        if (!student) {
-            console.warn('Student not found, notification listener skipped');
-            return;
-        }
-
-        const loggedInStudId = student.stud_id;
-        console.log('Notification listener initialized for student:', loggedInStudId);
+        // We don't need to query the student table anymore - backend handles authentication via JWT
+        // All operations will use the access token for authentication
 
         // On login, fetch unread notification count from backend to restore badge for notifications received while logged out
         try {
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (session && session.access_token) {
-                const response = await fetch('/notifications', {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${session.access_token}`
-                    }
-                });
+            // FIRST: Check if user marked notifications as read in previous session
+            const markedAsRead = localStorage.getItem('notificationsMarkedAsRead') === 'true';
+            if (markedAsRead) {
+                console.log('Notifications were already marked as read in previous session - skipping restoration');
+                // Don't restore badge if user previously cleared it
+            } else {
+                // Only fetch from backend if not previously marked as read
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session && session.access_token) {
+                    const response = await fetch('/notifications', {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${session.access_token}`
+                        }
+                    });
 
-                if (response.ok) {
-                    const result = await response.json();
-                    if (result.success && result.notifications && Array.isArray(result.notifications)) {
-                        // Count unread notifications
-                        const unreadCount = result.notifications.filter(n => !n.is_read).length;
-                        if (unreadCount > 0) {
-                            // Store the unread count in localStorage so the badge displays
-                            localStorage.setItem('notificationCounter', unreadCount);
-                            console.log('Restored ' + unreadCount + ' unread notifications from database on login');
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.success && result.notifications && Array.isArray(result.notifications)) {
+                            // Count unread notifications
+                            const unreadCount = result.notifications.filter(n => !n.is_read).length;
+                            
+                            // Only restore counter if there are actually unread notifications
+                            if (unreadCount > 0) {
+                                // Clear the "marked as read" flag since we're restoring real unread notifications
+                                localStorage.removeItem('notificationsMarkedAsRead');
+                                // Set the actual count
+                                localStorage.setItem('notificationCounter', unreadCount);
+                                console.log('Restored notification counter from backend:', unreadCount);
 
-                            // Try to update badge immediately if it exists on this page
-                            const badge = document.getElementById('notificationBadge');
-                            if (badge) {
-                                badge.style.display = 'inline-block';
-                                badge.textContent = unreadCount;
-                                console.log('Notification badge initialized with count:', unreadCount);
+                                // Try to update badge immediately if it exists on this page
+                                const badge = document.getElementById('notificationBadge');
+                                if (badge) {
+                                    badge.style.display = 'inline-block';
+                                    badge.textContent = unreadCount;
+                                    console.log('Notification badge restored with count:', unreadCount);
+                                }
+                            } else {
+                                // No unread notifications, clear the flags
+                                localStorage.removeItem('notificationCounter');
+                                console.log('No unread notifications to restore');
                             }
                         }
+                    } else {
+                        console.warn('Failed to fetch notifications on login:', response.status);
                     }
-                } else {
-                    console.warn('Failed to fetch notifications on login:', response.status);
                 }
             }
         } catch (err) {
             console.error('Error fetching notifications on login:', err);
         }
 
-        // Subscribe to notifications
-        supabaseClient
-            .channel(`public:notifications:${loggedInStudId}`)
-            .on(
-                'postgres_changes',
-                {
-                    event: 'INSERT',
-                    schema: 'public',
-                    table: 'notifications',
-                    filter: `receiver_id=eq.${loggedInStudId}`
-                },
-                (payload) => {
-                    console.log('New notification received on this page:', payload);
-
-                    // Play notification sound if element exists
-                    try {
-                        let audioEl = document.getElementById('notificationSound');
-                        // If audio element doesn't exist on this page, create one
-                        if (!audioEl) {
-                            audioEl = document.createElement('audio');
-                            audioEl.id = 'notificationSound';
-                            audioEl.src = 'sound_effects/notif-soundeffect.mp3';
-                            audioEl.preload = 'auto';
-                            document.body.appendChild(audioEl);
-                        }
-                        audioEl.currentTime = 0;
-                        const playPromise = audioEl.play();
-                        if (playPromise && typeof playPromise.catch === 'function') {
-                            playPromise.catch(err => {
-                                console.warn('Notification audio play blocked:', err);
-                            });
-                        }
-                    } catch (err) {
-                        console.warn('Error playing notification sound:', err);
-                    }
-
-                    // Update badge counter in localStorage (only if notification panel is closed)
-                    try {
-                        // Check if we can access notificationPanelIsOpen from main.html
-                        const isNotificationPanelOpen = window.notificationPanelIsOpen || false;
-                        
-                        if (!isNotificationPanelOpen) {
-                            let currentCount = parseInt(localStorage.getItem('notificationCounter') || '0');
-                            currentCount = (currentCount || 0) + 1;
-                            localStorage.setItem('notificationCounter', currentCount);
-                            console.log('Notification counter incremented to:', currentCount);
-
-                            // Try to update badge if page has one
-                            const badge = document.getElementById('notificationBadge');
-                            if (badge && currentCount > 0) {
-                                badge.style.display = 'inline-block';
-                                badge.textContent = currentCount;
-                                console.log('Badge updated with count:', currentCount);
-                            }
-                        }
-                    } catch (err) {
-                        console.warn('Error updating notification counter:', err);
-                    }
-                }
-            )
-            .subscribe();
-
-        console.log('Subscribed to notifications for student:', loggedInStudId);
+        // Instead of real-time subscriptions (which require stud_id from RLS-protected table),
+        // we rely on main.html's real-time subscriptions which properly handle this.
+        // The notification.html iframe will load notifications via backend endpoint.
+        console.log('Notification listener ready - using backend endpoints for data');
+        console.log('Real-time updates are handled by main.html subscriptions');
     } catch (err) {
         console.error('Error initializing notification listener:', err);
     }

@@ -145,6 +145,22 @@
 
         const supabase = createClient(supabaseUrl, supabaseKey);
 
+        // Helper function to show banner messages
+        function showBanner(message, type = 'success') {
+            const banner = document.getElementById('error-message');
+            banner.textContent = message;
+            banner.style.backgroundColor = type === 'success' ? '#2ecc71' : '#e74c3c';
+            banner.style.display = 'block';
+            setTimeout(() => {
+                banner.style.display = 'none';
+            }, 3000);
+        }
+
+        // Helper function to format price
+        function formatPrice(price) {
+            return parseFloat(price).toFixed(2);
+        }
+
         function subscribeToTransactions() {
             supabase
                 .channel('transactions_changes')
@@ -373,11 +389,14 @@ async function renderCurrentlyBuying() {
         return;
     }
 
-    // Deduplicate items by item_id to avoid duplicates in UI
+    // Deduplicate items by item_id, prioritizing 'requested' status
     const uniqueItemsMap = new Map();
     currentlyBuyingItems.forEach(item => {
-        if (item.item && item.item.item_id && !uniqueItemsMap.has(item.item.item_id)) {
-            uniqueItemsMap.set(item.item.item_id, item);
+        if (item.item && item.item.item_id) {
+            const existing = uniqueItemsMap.get(item.item.item_id);
+            if (!existing || (item.status === 'requested' && existing.status !== 'requested')) {
+                uniqueItemsMap.set(item.item.item_id, item);
+            }
         }
     });
     const uniqueItems = Array.from(uniqueItemsMap.values());
@@ -387,14 +406,6 @@ async function renderCurrentlyBuying() {
         li.style.cursor = 'pointer';
         li.dataset.itemId = item.item.item_id;
         li.dataset.transacId = item.transac_id; // Add transaction ID to li
-        // Store the timestamp in localStorage when the item is added to the DOM
-        const timestampKey = `cancelTimer_${item.transac_id}`;
-        let addedTimestamp = localStorage.getItem(timestampKey);
-        if (!addedTimestamp) {
-            addedTimestamp = Date.now().toString();
-            localStorage.setItem(timestampKey, addedTimestamp);
-        }
-        li.dataset.addedTimestamp = addedTimestamp;
 
         // Show first photo if available, with null checks
         const photoUrl = (item.item && item.item.photos && item.item.photos.length > 0) ? item.item.photos[0] : 'Homepage_images/circle-user.png';
@@ -480,17 +491,37 @@ async function renderCurrentlyBuying() {
         cancelBtn.className = 'remove-btn';
         cancelBtn.textContent = 'Cancel';
         cancelBtn.dataset.transacId = item.transac_id; // Add transac_id to the cancel button
-        cancelBtn.onclick = async (e) => {
-            e.stopPropagation();
-            await cancelCurrentlyBuying(item.transac_id, item.item.item_id);
-        };
-
-        const countdownSpan = document.createElement('span');
-        countdownSpan.className = 'countdown-timer';
-        countdownSpan.style.fontSize = '10px';
-        countdownSpan.style.color = '#888';
-        countdownSpan.style.marginLeft = '5px';
-        countdownSpan.style.display = 'block'; // Ensure it takes its own line or block space
+        
+        // Check if countdown has expired based on created_at timestamp OR if BUYER has already marked as delivered
+        const countdownDuration = 120 * 1000; // 120 seconds in milliseconds
+        const buyerActionKey = `cancelTimer_${item.transac_id}_buyer_delivered`; // Buyer marks as delivered
+        let isCountdownExpired = localStorage.getItem(buyerActionKey) === 'true';
+        
+        if (!isCountdownExpired && item.created_at) {
+            const timestampString = item.created_at.endsWith('Z') ? item.created_at : item.created_at + 'Z';
+            const createdTimestamp = new Date(timestampString).getTime();
+            const currentTime = Date.now();
+            const elapsedTime = currentTime - createdTimestamp;
+            isCountdownExpired = elapsedTime >= countdownDuration;
+            
+            // If expired by time calculation, mark it in localStorage
+            if (isCountdownExpired) {
+                localStorage.setItem(buyerActionKey, 'true');
+            }
+        }
+        
+        // Disable cancel button if countdown expired, regardless of status
+        if (isCountdownExpired) {
+            cancelBtn.disabled = true;
+            cancelBtn.style.backgroundColor = '#ccc';
+            cancelBtn.style.cursor = 'not-allowed';
+            cancelBtn.textContent = 'Cannot Cancel';
+        } else {
+            cancelBtn.onclick = async (e) => {
+                e.stopPropagation();
+                await cancelCurrentlyBuying(item.transac_id, item.item.item_id);
+            };
+        }
 
         // Create a container for the buttons and countdown
         const buttonContainer = document.createElement('div');
@@ -498,10 +529,30 @@ async function renderCurrentlyBuying() {
         buttonContainer.style.flexDirection = 'column';
         buttonContainer.style.gap = '5px'; // Add some space between buttons
 
-        // Add buttons and countdown to container
+        // Add buttons to container
         buttonContainer.appendChild(markReceivedBtn);
         buttonContainer.appendChild(cancelBtn);
-        buttonContainer.appendChild(countdownSpan); // Append countdown span here
+
+        // Add countdown display for all active statuses (requested, sent, received)
+        // but only show countdown if within the 120 second window
+        if (item.status === 'requested' || item.status === 'sent' || item.status === 'received') {
+            const countdownSpan = document.createElement('span');
+            countdownSpan.className = 'countdown-timer';
+            countdownSpan.style.fontSize = '11px';
+            countdownSpan.style.color = isCountdownExpired ? '#999' : '#e74c3c';
+            countdownSpan.style.marginLeft = '5px';
+            countdownSpan.style.display = 'block';
+            countdownSpan.style.fontWeight = 'bold';
+            countdownSpan.style.textAlign = 'center';
+            countdownSpan.style.marginTop = '5px';
+            
+            // Set initial text for expired items
+            if (isCountdownExpired) {
+                countdownSpan.textContent = 'Cancel period expired';
+            }
+            
+            buttonContainer.appendChild(countdownSpan);
+        }
 
         li.appendChild(img);
         li.appendChild(nameContainer);
@@ -509,8 +560,21 @@ async function renderCurrentlyBuying() {
         li.appendChild(buttonContainer);
         currentlyBuyingList.appendChild(li);
 
-        // Start countdown for this item's cancel button
-        startCountdownForCancelButton(li, item.transac_id);
+        // Start countdown for this item's cancel button if status is 'requested', 'sent', or 'received'
+        // and countdown hasn't expired yet, and buyer hasn't marked as delivered
+        if ((item.status === 'requested' || item.status === 'sent' || item.status === 'received') && !isCountdownExpired) {
+            // Use transaction created_at as the source of truth for countdown
+            const storageKey = `cancelTimer_${item.transac_id}`;
+            const storedTimestamp = localStorage.getItem(storageKey);
+            
+            // If timestamp not in localStorage, use the transaction's created_at from database
+            if (!storedTimestamp && item.created_at) {
+                localStorage.setItem(storageKey, item.created_at);
+            }
+            
+            console.log(`[transaction.html BUYER] Starting countdown for transaction ${item.transac_id}, created_at: ${item.created_at}`);
+            startCountdownForCancelButton(li, item.transac_id, item.created_at);
+        }
 
         // Add click event to open detailed post modal
         li.addEventListener('click', () => {
@@ -520,12 +584,71 @@ async function renderCurrentlyBuying() {
 }
 
 // Function to start countdown for the cancel button
-function startCountdownForCancelButton(listItem, transacId) {
-    const timestampKey = `cancelTimer_${transacId}`;
-    const storedTimestamp = localStorage.getItem(timestampKey);
-    const addedTimestamp = storedTimestamp ? parseInt(storedTimestamp, 10) : Date.now(); // Use stored or current
-    console.log(`[transaction.html] startCountdownForCancelButton for transacId ${transacId}: storedTimestamp=${storedTimestamp}, addedTimestamp=${addedTimestamp}`);
+function startCountdownForCancelButton(listItem, transacId, dbCreatedAt) {
+    const itemId = listItem.dataset.itemId;
+    const storageKey = `cancelTimer_${transacId}`;
     
+    console.log(`[transaction.html] startCountdownForCancelButton called with:`, {
+        transacId,
+        dbCreatedAt,
+        dbCreatedAtType: typeof dbCreatedAt
+    });
+    
+    // Prioritize: 1) database timestamp, 2) localStorage, 3) current time as fallback
+    let startTimestamp;
+    const storedTimestamp = localStorage.getItem(storageKey);
+    
+    if (dbCreatedAt) {
+        // Use database timestamp as source of truth
+        // Parse the timestamp properly - Supabase returns ISO 8601 format in UTC
+        // Add 'Z' suffix if not present to ensure it's treated as UTC
+        const timestampString = dbCreatedAt.endsWith('Z') ? dbCreatedAt : dbCreatedAt + 'Z';
+        const parsedDate = new Date(timestampString);
+        startTimestamp = parsedDate.getTime();
+        
+        console.log(`[transaction.html] Parsed timestamp:`, {
+            originalDbCreatedAt: dbCreatedAt,
+            timestampString,
+            parsedDate: parsedDate.toISOString(),
+            startTimestamp,
+            isValid: !isNaN(startTimestamp)
+        });
+        
+        // Update localStorage to match database if different
+        if (storedTimestamp !== dbCreatedAt) {
+            localStorage.setItem(storageKey, dbCreatedAt);
+        }
+    } else if (storedTimestamp) {
+        // Fallback to localStorage if database timestamp not available
+        const timestampString = storedTimestamp.endsWith('Z') ? storedTimestamp : storedTimestamp + 'Z';
+        startTimestamp = new Date(timestampString).getTime();
+    } else {
+        // Final fallback: use current time
+        startTimestamp = Date.now();
+        localStorage.setItem(storageKey, new Date(startTimestamp).toISOString());
+    }
+    
+    if (isNaN(startTimestamp)) {
+        console.error('Invalid timestamp for transaction:', transacId);
+        startTimestamp = Date.now();
+        localStorage.setItem(storageKey, new Date(startTimestamp).toISOString());
+    }
+    
+    const currentTime = Date.now();
+    const elapsedTime = currentTime - startTimestamp;
+    const remainingTime = 120000 - elapsedTime;
+    
+    console.log(`[transaction.html] Countdown calculation:`, {
+        transacId,
+        startTimestamp,
+        currentTime,
+        elapsedTimeSeconds: Math.floor(elapsedTime / 1000),
+        remainingTimeSeconds: Math.ceil(remainingTime / 1000),
+        isExpired: remainingTime <= 0,
+        startDate: new Date(startTimestamp).toISOString(),
+        currentDate: new Date(currentTime).toISOString()
+    });
+
     const cancelButton = listItem.querySelector(`button.remove-btn[data-transac-id="${transacId}"]`);
     const countdownTimerSpan = listItem.querySelector('.countdown-timer');
 
@@ -534,22 +657,45 @@ function startCountdownForCancelButton(listItem, transacId) {
         return;
     }
 
-    const countdownDuration = 120 * 1000; // 15 seconds in milliseconds
+    const countdownDuration = 120 * 1000; // 120 seconds in milliseconds
+    const buyerActionKey = `${storageKey}_buyer_delivered`; // Buyer marks as delivered
 
     const updateCountdown = () => {
         const currentTime = Date.now();
-        const elapsedTime = currentTime - addedTimestamp;
+        const elapsedTime = currentTime - startTimestamp;
         const remainingTime = countdownDuration - elapsedTime;
+        
+        // Check if buyer has already marked as delivered
+        const buyerDelivered = localStorage.getItem(buyerActionKey) === 'true';
 
-        if (remainingTime <= 0) {
-            countdownTimerSpan.textContent = '0s';
+        if (buyerDelivered) {
+            // Buyer has already marked as delivered, stop countdown
+            countdownTimerSpan.textContent = 'Waiting for seller confirmation';
+            countdownTimerSpan.style.color = '#666';
             cancelButton.disabled = true;
             cancelButton.style.backgroundColor = '#ccc';
             cancelButton.style.cursor = 'not-allowed';
+            cancelButton.textContent = 'Already Marked';
             clearInterval(listItem.countdownInterval);
+        } else if (remainingTime <= 0) {
+            // Time expired
+            countdownTimerSpan.textContent = 'Cancel period expired';
+            countdownTimerSpan.style.color = '#999';
+            cancelButton.disabled = true;
+            cancelButton.style.backgroundColor = '#ccc';
+            cancelButton.style.cursor = 'not-allowed';
+            cancelButton.textContent = 'Cannot Cancel';
+            clearInterval(listItem.countdownInterval);
+            // Mark as permanently expired in localStorage
+            localStorage.setItem(buyerActionKey, 'true');
+            // Remove the timestamp from localStorage
+            localStorage.removeItem(storageKey);
         } else {
+            // Countdown is still active
             const seconds = Math.ceil(remainingTime / 1000);
-            countdownTimerSpan.textContent = `${seconds}s`;
+            countdownTimerSpan.textContent = `Cancel available for: ${seconds}s`;
+            countdownTimerSpan.style.color = '#e74c3c';
+            countdownTimerSpan.style.fontWeight = 'bold';
         }
     };
 
@@ -569,127 +715,369 @@ function startCountdownForCancelButton(listItem, transacId) {
         async function cancelCurrentlyBuying(transac_id, item_id) {
             console.log('cancelCurrentlyBuying called with:', { transac_id, item_id });
 
-            // Get current authenticated user UUID and stud_id
-            const { data: { user }, error: userError } = await supabase.auth.getUser();
-            if (userError || !user) {
-                console.error('User not authenticated', userError);
-                return;
-            }
-            const userUuid = user.id;
-            const studId = localStorage.getItem('stud_id');
-            if (!studId) {
-                console.error('stud_id not found in localStorage');
-                return;
-            }
+            // Create cancellation reason modal
+            const cancelReasonModal = document.createElement('div');
+            cancelReasonModal.id = 'cancelReasonModal';
+            cancelReasonModal.style.position = 'fixed';
+            cancelReasonModal.style.inset = '0';
+            cancelReasonModal.style.backgroundColor = 'rgba(0,0,0,0.5)';
+            cancelReasonModal.style.backdropFilter = 'blur(4px)';
+            cancelReasonModal.style.display = 'flex';
+            cancelReasonModal.style.justifyContent = 'center';
+            cancelReasonModal.style.alignItems = 'center';
+            cancelReasonModal.style.zIndex = '2000';
+            cancelReasonModal.style.overflow = 'auto';
+            cancelReasonModal.style.height = '100%';
+            cancelReasonModal.style.width = '100%';
 
-            // Update transaction status to 'cancelled'
-            const { error: transError } = await supabase
-                .from('transactions')
-                .update({ status: 'cancelled' })
-                .eq('transac_id', transac_id);
+            // Create modal content
+            const modalBox = document.createElement('div');
+            modalBox.style.position = 'relative';
+            modalBox.style.marginX = 'auto';
+            modalBox.style.padding = '0';
+            modalBox.style.border = '0';
+            modalBox.style.width = '384px';
+            modalBox.style.maxWidth = '24rem';
 
-            if (transError) {
-                console.error('Error cancelling currently buying item:', transError);
-                return;
-            }
+            // Create modal inner
+            const modalInner = document.createElement('div');
+            modalInner.style.position = 'relative';
+            modalInner.style.backgroundColor = 'rgba(255, 255, 255, 0.95)';
+            modalInner.style.backdropFilter = 'blur(20px)';
+            modalInner.style.border = '1px solid rgba(255, 255, 255, 0.3)';
+            modalInner.style.borderRadius = '1.5rem';
+            modalInner.style.boxShadow = '0 20px 25px -5px rgba(0,0,0,0.1)';
 
-            // Fetch item name for notification content
-            const { data: itemData, error: itemFetchError } = await supabase
-                .from('item')
-                .select('item_name')
-                .eq('item_id', item_id)
-                .single();
+            // Modal content
+            const contentDiv = document.createElement('div');
+            contentDiv.style.padding = '2rem';
 
-            if (itemFetchError) {
-                console.error('Error fetching item name:', itemFetchError);
-            }
+            // Icon container
+            const iconContainer = document.createElement('div');
+            iconContainer.style.textAlign = 'center';
+            iconContainer.style.marginBottom = '1.5rem';
 
-            const itemName = itemData ? itemData.item_name : 'the item';
+            const iconBg = document.createElement('div');
+            iconBg.style.marginX = 'auto';
+            iconBg.style.width = '4rem';
+            iconBg.style.height = '4rem';
+            iconBg.style.backgroundColor = '#FEF3C7';
+            iconBg.style.borderRadius = '9999px';
+            iconBg.style.display = 'flex';
+            iconBg.style.alignItems = 'center';
+            iconBg.style.justifyContent = 'center';
+            iconBg.style.marginBottom = '1rem';
 
-            // Fetch seller id for the item
-            const { data: sellerData, error: sellerError } = await supabase
-                .from('item')
-                .select('stud_id')
-                .eq('item_id', item_id)
-                .single();
+            const icon = document.createElement('i');
+            icon.className = 'fas fa-exclamation-circle';
+            icon.style.color = '#D97706';
+            icon.style.fontSize = '1.5rem';
+            iconBg.appendChild(icon);
 
-            if (sellerError || !sellerData) {
-                console.error('Error fetching seller info:', sellerError);
-                return;
-            }
-            const sellerId = sellerData.stud_id;
+            const title = document.createElement('h3');
+            title.textContent = 'Reason for Cancellation';
+            title.style.fontSize = '1.25rem';
+            title.style.fontWeight = 'bold';
+            title.style.color = '#111827';
 
-            // Insert notification to seller that buyer cancelled
-            const notificationContent = `I am no longer interested on buying ${itemName}`;
+            iconContainer.appendChild(iconBg);
+            iconContainer.appendChild(title);
 
-            // Map sellerId (stud_id) to seller UUID by querying student table for user_id
-        const { data: sellerStudent, error: sellerStudentError } = await supabase
-            .from('student')
-            .select('user_id, stud_fname, stud_lname')
-            .eq('stud_id', sellerId)
-            .single();
+            // Textarea
+            const textarea = document.createElement('textarea');
+            textarea.id = 'cancellationReason';
+            textarea.placeholder = 'Please provide a reason for cancellation...';
+            textarea.rows = 4;
+            textarea.style.width = '100%';
+            textarea.style.padding = '1rem';
+            textarea.style.border = '1px solid #E5E7EB';
+            textarea.style.borderRadius = '0.75rem';
+            textarea.style.resize = 'none';
+            textarea.style.fontFamily = 'inherit';
+            textarea.style.marginBottom = '1.5rem';
+            textarea.style.boxSizing = 'border-box';
 
-        let sellerUuid = null;
-        if (sellerStudentError || !sellerStudent) {
-            console.error('Error mapping seller stud_id to user_id:', sellerStudentError);
-            return; // Stop if UUID not found
-        } else {
-            sellerUuid = sellerStudent.user_id;
-        }
+            // Button container
+            const buttonContainer = document.createElement('div');
+            buttonContainer.style.display = 'flex';
+            buttonContainer.style.gap = '0.75rem';
 
-            const { error: notifError } = await supabase
-                .from('notifications')
-                .insert({
-                    sender_uuid: userUuid,
-                    receiver_uuid: sellerUuid,
-                    sender_id: studId,
-                    receiver_id: sellerId,
-                    type: 'cancel_trans',
-                    content: notificationContent,
-                    created_at: new Date().toISOString()
-                });
+            // Confirm button
+            const confirmBtn = document.createElement('button');
+            confirmBtn.textContent = 'Confirm';
+            confirmBtn.style.flex = '1';
+            confirmBtn.style.padding = '0.75rem';
+            confirmBtn.style.backgroundColor = '#d9534f';
+            confirmBtn.style.color = 'white';
+            confirmBtn.style.fontWeight = '600';
+            confirmBtn.style.borderRadius = '0.75rem';
+            confirmBtn.style.border = 'none';
+            confirmBtn.style.cursor = 'pointer';
+            confirmBtn.style.transition = 'all 0.2s';
 
-            if (notifError) {
-                console.error('Error inserting notification:', notifError);
-            }
+            // Cancel button
+            const cancelBtn = document.createElement('button');
+            cancelBtn.textContent = 'Cancel';
+            cancelBtn.style.flex = '1';
+            cancelBtn.style.padding = '0.75rem';
+            cancelBtn.style.backgroundColor = '#F3F4F6';
+            cancelBtn.style.color = '#374151';
+            cancelBtn.style.fontWeight = '600';
+            cancelBtn.style.borderRadius = '0.75rem';
+            cancelBtn.style.border = 'none';
+            cancelBtn.style.cursor = 'pointer';
+            cancelBtn.style.transition = 'all 0.2s';
 
-            // Check if there are other 'requested' transactions for the same item
-            const { data: otherRequests, error: otherRequestsError } = await supabase
-                .from('transactions')
-                .select('transac_id')
-                .eq('item_uuid', item_id)
-                .eq('status', 'requested');
+            buttonContainer.appendChild(confirmBtn);
+            buttonContainer.appendChild(cancelBtn);
 
-            if (otherRequestsError) {
-                console.error('Error checking other requested transactions:', otherRequestsError);
-                return;
-            }
-            console.log('Other requested transactions for item:', otherRequests);
+            contentDiv.appendChild(iconContainer);
+            contentDiv.appendChild(textarea);
+            contentDiv.appendChild(buttonContainer);
 
-            // If no other requested transactions, call backend to update item status to 'available'
-            if (!otherRequests || otherRequests.length === 0) {
+            modalInner.appendChild(contentDiv);
+            modalBox.appendChild(modalInner);
+            cancelReasonModal.appendChild(modalBox);
+            document.body.appendChild(cancelReasonModal);
+
+            // Cancel button handler
+            cancelBtn.addEventListener('click', () => {
+                document.body.removeChild(cancelReasonModal);
+            });
+
+            // Confirm button handler
+            confirmBtn.addEventListener('click', async () => {
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = 'Processing...';
+
+                const cancellationReason = textarea.value.trim();
+
                 try {
-                    const response = await fetch(`/item/${item_id}/set-available`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' }
-                    });
-                    const result = await response.json();
-                    if (!result.success) {
-                        console.error('Error updating item status to available:', result.message);
-                    } else {
-                        console.log('Item status updated to available:', result.data);
+                    // Get current authenticated user UUID and stud_id
+                    const { data: { user }, error: userError } = await supabase.auth.getUser();
+                    if (userError || !user) {
+                        console.error('User not authenticated', userError);
+                        alert('User not authenticated');
+                        document.body.removeChild(cancelReasonModal);
+                        return;
                     }
+                    const userUuid = user.id;
+                    const studId = localStorage.getItem('stud_id');
+                    if (!studId) {
+                        console.error('stud_id not found in localStorage');
+                        alert('stud_id not found');
+                        document.body.removeChild(cancelReasonModal);
+                        return;
+                    }
+
+                    // Update transaction status to 'cancelled'
+                    const { error: transError } = await supabase
+                        .from('transactions')
+                        .update({ status: 'cancelled' })
+                        .eq('transac_id', transac_id);
+
+                    if (transError) {
+                        console.error('Error cancelling currently buying item:', transError);
+                        alert('Error cancelling item');
+                        document.body.removeChild(cancelReasonModal);
+                        return;
+                    }
+
+                    // Fetch item name for notification content
+                    const { data: itemData, error: itemFetchError } = await supabase
+                        .from('item')
+                        .select('item_name')
+                        .eq('item_id', item_id)
+                        .single();
+
+                    if (itemFetchError) {
+                        console.error('Error fetching item name:', itemFetchError);
+                    }
+
+                    const itemName = itemData ? itemData.item_name : 'the item';
+
+                    // Fetch seller id for the item
+                    const { data: sellerData, error: sellerError } = await supabase
+                        .from('item')
+                        .select('stud_id')
+                        .eq('item_id', item_id)
+                        .single();
+
+                    if (sellerError || !sellerData) {
+                        console.error('Error fetching seller info:', sellerError);
+                        alert('Error fetching seller information');
+                        document.body.removeChild(cancelReasonModal);
+                        return;
+                    }
+                    const sellerId = sellerData.stud_id;
+
+                    // Insert notification to seller that buyer cancelled
+                    const notificationContent = cancellationReason 
+                        ? `I am no longer interested on buying ${itemName}. Reason: ${cancellationReason}`
+                        : `I am no longer interested on buying ${itemName}`;
+
+                    // Map sellerId (stud_id) to seller UUID by querying student table for user_id
+                    const { data: sellerStudent, error: sellerStudentError } = await supabase
+                        .from('student')
+                        .select('user_id, stud_fname, stud_lname')
+                        .eq('stud_id', sellerId)
+                        .single();
+
+                    let sellerUuid = null;
+                    if (sellerStudentError || !sellerStudent) {
+                        console.error('Error mapping seller stud_id to user_id:', sellerStudentError);
+                        alert('Error fetching seller UUID');
+                        document.body.removeChild(cancelReasonModal);
+                        return;
+                    } else {
+                        sellerUuid = sellerStudent.user_id;
+                    }
+
+                    // Insert notification to seller about cancellation
+                    const { error: notifError } = await supabase
+                        .from('notifications')
+                        .insert({
+                            sender_uuid: userUuid,
+                            receiver_uuid: sellerUuid,
+                            sender_id: studId,
+                            receiver_id: sellerId,
+                            type: 'cancel_trans',
+                            content: notificationContent,
+                            item_id: item_id,
+                            created_at: new Date().toISOString()
+                        });
+
+                    if (notifError) {
+                        console.error('Error inserting notification:', notifError);
+                    }
+
+                    // First, ensure conversation exists between buyer and seller
+                    let user1_id = parseInt(studId, 10);
+                    let user2_id = parseInt(sellerId, 10);
+
+                    // Ensure user1_id < user2_id to satisfy check constraint
+                    if (user1_id > user2_id) {
+                        [user1_id, user2_id] = [user2_id, user1_id];
+                    }
+
+                    // Fetch or create conversation
+                    let conversation = await supabase
+                        .from('conversation')
+                        .select('conversation_id')
+                        .eq('user1_id', user1_id)
+                        .eq('user2_id', user2_id)
+                        .single();
+
+                    let conversationId;
+                    if (conversation.error) {
+                        // Conversation doesn't exist, create it
+                        // Determine UUIDs: if studId is user1_id, then user1_uuid is userUuid and user2_uuid is seller's
+                        const user1_uuid = (parseInt(studId, 10) === user1_id) ? userUuid : sellerStudent.user_id;
+                        const user2_uuid = (parseInt(studId, 10) === user2_id) ? userUuid : sellerStudent.user_id;
+
+                        const { data: newConv, error: createError } = await supabase
+                            .from('conversation')
+                            .insert({
+                                user1_id: user1_id,
+                                user2_id: user2_id,
+                                user1_uuid: user1_uuid,
+                                user2_uuid: user2_uuid
+                            })
+                            .select('conversation_id')
+                            .single();
+
+                        if (createError) {
+                            console.error('Error creating conversation:', createError);
+                        } else {
+                            conversationId = newConv.conversation_id;
+                        }
+                    } else {
+                        conversationId = conversation.data.conversation_id;
+                    }
+
+                    // Insert cancellation reason as a message via backend endpoint
+                    const messageContent = cancellationReason 
+                        ? `I am no longer interested on buying ${itemName}. Reason: ${cancellationReason}`
+                        : `I am no longer interested on buying ${itemName}`;
+
+                    console.log('Sending cancellation message:', {
+                        conversationId,
+                        senderId: studId,
+                        receiverId: sellerId,
+                        messageContent,
+                        itemName,
+                        cancellationReason
+                    });
+
+                    try {
+                        const messageResponse = await fetch('/message/send', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                conversation_id: conversationId,
+                                sender_id: parseInt(studId, 10),
+                                receiver_id: parseInt(sellerId, 10),
+                                mess_content: messageContent
+                            })
+                        });
+                        const messageResult = await messageResponse.json();
+                        if (!messageResult.success) {
+                            console.error('Error inserting cancellation message:', messageResult.message);
+                        } else {
+                            console.log('Cancellation message sent successfully:', messageResult);
+                        }
+                    } catch (err) {
+                        console.error('Error calling backend to send message:', err);
+                    }
+
+                    // Check if there are other 'requested' transactions for the same item
+                    const { data: otherRequests, error: otherRequestsError } = await supabase
+                        .from('transactions')
+                        .select('transac_id')
+                        .eq('item_uuid', item_id)
+                        .eq('status', 'requested');
+
+                    if (otherRequestsError) {
+                        console.error('Error checking other requested transactions:', otherRequestsError);
+                    }
+                    console.log('Other requested transactions for item:', otherRequests);
+
+                    // If no other requested transactions, call backend to update item status to 'available'
+                    if (!otherRequests || otherRequests.length === 0) {
+                        try {
+                            const response = await fetch(`/item/${item_id}/set-available`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' }
+                            });
+                            const result = await response.json();
+                            if (!result.success) {
+                                console.error('Error updating item status to available:', result.message);
+                            } else {
+                                console.log('Item status updated to available:', result.data);
+                            }
+                        } catch (err) {
+                            console.error('Error calling backend to update item status:', err);
+                        }
+                    }
+
+                    // Clear the timestamp from localStorage for the cancelled transaction
+                    localStorage.removeItem(`cancelTimer_${transac_id}`);
+
+                    // Show success message
+                    showBanner('✅ Purchase cancelled successfully.', 'success');
+
+                    // Refresh currently buying list and cart list after cancellation
+                    renderCurrentlyBuying();
+                    renderCart();
+
+                    // Remove modal
+                    document.body.removeChild(cancelReasonModal);
                 } catch (err) {
-                    console.error('Error calling backend to update item status:', err);
+                    console.error('Unexpected error in cancelCurrentlyBuying:', err);
+                    alert('Failed to cancel purchase: ' + err.message);
+                    document.body.removeChild(cancelReasonModal);
                 }
-            }
-
-            // Clear the timestamp from localStorage for the cancelled transaction
-            localStorage.removeItem(`cancelTimer_${transac_id}`);
-
-            // Refresh currently buying list and cart list after cancellation
-            renderCurrentlyBuying();
-            renderCart();
+            });
         }
 
 window.markAsReceived = async function markAsReceived(transac_id) {
@@ -923,6 +1311,9 @@ window.markAsReceived = async function markAsReceived(transac_id) {
                 console.log(`Transaction ${transac_id} status updated to ${newStatus}`);
             }
 
+            // Mark that buyer has delivered in localStorage
+            localStorage.setItem(`cancelTimer_${transac_id}_buyer_delivered`, 'true');
+            
             // If transaction completed, update item status to sold via backend endpoint to bypass RLS
             if (newStatus === 'completed') {
                 console.log('Calling backend endpoint to update item status to sold for item:', itemId);

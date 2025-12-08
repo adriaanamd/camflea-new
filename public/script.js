@@ -28,4 +28,7 @@ console.log("✅ Firebase initialized:", app);
 const supabase = createClient(supabaseUrl, supabaseKey);
 console.log("✅ Supabase initialized:", supabase);
 
+// Make supabase globally available for non-module scripts
+window.supabase = supabase;
+
 export { supabase, auth };
