@@ -1217,8 +1217,7 @@ app.post('/message/send', async (req, res) => {
 // Load PDF content
 let pdfContent = "";
 const pdfPaths = [
-    path.join(__dirname, 'public', 'pdfs', 'AI-Chatbot.pdf'),
-    path.join(__dirname, 'public', 'pdfs', 'viiolations.pdf')
+    path.join(__dirname, 'public', 'pdfs', 'FAQsviolations.pdf'),
 ];
 
 async function loadPdfContent() {
