@@ -1,30 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="utf-8"/>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>CamFlea - Profile</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="../../modal-system.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Supabase library - try both CDN methods for maximum compatibility -->
     <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
-    <link rel="stylesheet" href="ViewProfile.css"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="ViewProfile.css" />
     <style>
         /* moved to viewprofile.css */
     </style>
-<script defer src="ViewProfileAbove.js"></script>
-<script>
-// moved to viewprofileabove.js
-</script>
-</head> 
+    <script defer src="ViewProfileAbove.js"></script>
+    <script>
+        // moved to viewprofileabove.js
+    </script>
+</head>
 <header class="navbar-header">
     <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
         ☰
     </button>
     <div class="header-content">
-        <img alt="CamFlea Logo" class="logo h-16 w-35" src="../../Homepage_images/LOGO_WHITE.png"/>
+        <img alt="CamFlea Logo" class="logo h-16 w-35" src="../../Homepage_images/LOGO_WHITE.png" />
     </div>
 </header>
 
@@ -41,9 +42,12 @@
             <a class="nav-link logout-link" href="../../index.html">
                 <i class="fas fa-sign-out-alt mr-2"></i>Logout
             </a>
+            <a id="navSettings" class="nav-link settings-link" href="#" onclick="openSettingsModal(); return false;">
+                <i class="fas fa-cog mr-2"></i>Settings
+            </a>
         </nav>
     </aside>
-    
+
     <main class="main-content">
         <!-- Desktop navbar for screens >= 1024px -->
         <nav class="desktop-navbar">
@@ -55,380 +59,427 @@
                     <i class="fas fa-plus-circle mr-2"></i>Post Item
                 </a>
             </div>
-            <img alt="CamFlea Logo" class="logo h-16 w-35" src="../../Homepage_images/LOGO_WHITE.png"/>
-            <div class="desktop-logout">
+            <img alt="CamFlea Logo" class="logo h-16 w-35" src="../../Homepage_images/LOGO_WHITE.png" />
+            <div class="desktop-logout flex items-center gap-3">
+                <button id="navSettingsDesktop" class="nav-link settings-btn" onclick="openSettingsModal()"
+                    aria-label="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
                 <a class="nav-link logout-link" href="../../index.html">
                     <i class="fas fa-sign-out-alt mr-2"></i>Logout
                 </a>
             </div>
         </nav>
-<!-- Profile Section -->
-<div class="content-wrapper max-w-6xl mx-auto p-6">
-    <div class="profile-layout flex flex-col lg:flex-row gap-8 mb-8">
-        <!-- Profile Card -->
-        <div class="profile-card flex flex-col w-full lg:w-2/5 relative">
-            <!-- Profile Header -->
-            <div class="profile-header flex items-center justify-between mb-6">
-                <div class="flex items-center space-x-4">
-                    <!-- Profile Picture -->
-                    <div class="profile-picture-container">
-                        <label for="profilePictureInput" class="cursor-pointer block">
-                            <img
-                                id="profilePicture"
-                                alt="Profile Picture"
-                                class="profile-picture h-20 w-20 rounded-full object-cover"
-                                src="../../Homepage_images/circle-user.png"
-                            />
-                            <div class="profile-picture-overlay">
-                                <i class="fas fa-camera"></i>
+        <!-- Profile Section -->
+        <div class="content-wrapper max-w-6xl mx-auto p-6">
+            <div class="profile-layout flex flex-col lg:flex-row gap-8 mb-8">
+                <!-- Profile Card -->
+                <div class="profile-card flex flex-col w-full lg:w-2/5 relative">
+                    <!-- Profile Header -->
+                    <div class="profile-header flex items-center justify-between mb-6">
+                        <div class="flex items-center space-x-4">
+                            <!-- Profile Picture -->
+                            <div class="profile-picture-container">
+                                <label for="profilePictureInput" class="cursor-pointer block">
+                                    <img id="profilePicture" alt="Profile Picture"
+                                        class="profile-picture h-20 w-20 rounded-full object-cover"
+                                        src="../../Homepage_images/circle-user.png" />
+                                    <div class="profile-picture-overlay">
+                                        <i class="fas fa-camera"></i>
+                                    </div>
+                                </label>
+                                <input id="profilePictureInput" type="file" accept="image/*" class="hidden"
+                                    onchange="uploadProfilePicture(event)" />
                             </div>
-                        </label>
-                        <input
-                            id="profilePictureInput"
-                            type="file"
-                            accept="image/*"
-                            class="hidden"
-                            onchange="uploadProfilePicture(event)"
-                        />
+
+                            <!-- Name and Rating -->
+                            <div class="profile-info">
+                                <h1 id="userName" class="profile-name">User Name</h1>
+                                <div class="rating-container">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <span class="rating-text">0.0 (0)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Program Logo -->
+                        <div class="program-logo-container">
+                            <img id="programLogo" alt="Program Logo" class="program-logo"
+                                src="../../Program_images/ccs.png" style="display: none;" />
+                        </div>
                     </div>
-                    
-                    <!-- Name and Rating -->
-                    <div class="profile-info">
-                        <h1 id="userName" class="profile-name">User Name</h1>
-                        <div class="rating-container">
-                            <i class="fas fa-star text-yellow-400"></i>
-                            <span class="rating-text">0.0 (0)</span>
+
+                    <!-- Student Details Grid -->
+                    <div class="student-details-grid">
+                        <div class="detail-item">
+                            <i class="fas fa-birthday-cake detail-icon"></i>
+                            <span class="detail-label">Age:</span>
+                            <span id="userAge" class="detail-value"></span>
+                            <input type="number" id="ageEdit" class="detail-edit" min="1" max="150"
+                                style="display: none;">
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-graduation-cap detail-icon"></i>
+                            <span class="detail-label">Year Level:</span>
+                            <span id="userYearLevel" class="detail-value"></span>
+                            <select id="yearLevelEdit" class="detail-edit" style="display: none;">
+                                <option value="">Select Year Level</option>
+                                <option value="1st">1st</option>
+                                <option value="2nd">2nd</option>
+                                <option value="3rd">3rd</option>
+                                <option value="4th">4th</option>
+                            </select>
+                        </div>
+                        <div class="detail-item detail-item-fullwidth">
+                            <i class="fas fa-book detail-icon"></i>
+                            <span class="detail-label">Program:</span>
+                            <span id="userCourse" class="detail-value"></span>
+                            <select id="courseEdit" class="detail-edit" style="display: none;">
+                                <option value="">Select Program</option>
+                                <option value="Bachelor of Science in Nursing">Bachelor of Science in Nursing</option>
+                                <option value="Bachelor of Science in Midwifery">Bachelor of Science in Midwifery
+                                </option>
+                                <option value="Bachelor of Science in Accountancy">Bachelor of Science in Accountancy
+                                </option>
+                                <option
+                                    value="Bachelor of Science in Business Administration Major in Financial Management">
+                                    Bachelor of Science in Business Administration Major in Financial Management
+                                </option>
+                                <option
+                                    value="Bachelor of Science in Business Administration Major in Marketing Management">
+                                    Bachelor of Science in Business Administration Major in Marketing Management
+                                </option>
+                                <option value="Bachelor of Science in Customs Administration">Bachelor of Science in
+                                    Customs Administration</option>
+                                <option value="Bachelor of Science in Computer Science">Bachelor of Science in Computer
+                                    Science</option>
+                                <option value="Bachelor of Science in Information Technology">Bachelor of Science in
+                                    Information Technology</option>
+                                <option value="Bachelor of Science in Entertainment and Multimedia Computing">Bachelor
+                                    of Science in Entertainment and Multimedia Computing</option>
+                                <option value="Bachelor of Arts in Communication">Bachelor of Arts in Communication
+                                </option>
+                                <option value="Bachelor of Elementary Education">Bachelor of Elementary Education
+                                </option>
+                                <option value="Bachelor of Secondary Education Major in English">Bachelor of Secondary
+                                    Education Major in English</option>
+                                <option value="Bachelor of Secondary Education Major in Mathematics">Bachelor of
+                                    Secondary Education Major in Mathematics</option>
+                                <option value="Bachelor of Technology and Livelihood Education">Bachelor of Technology
+                                    and Livelihood Education</option>
+                            </select>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-university detail-icon"></i>
+                            <span class="detail-label">Department:</span>
+                            <span id="userProgram" class="detail-value"></span>
+                        </div>
+                    </div>
+
+                    <!-- Edit Details Actions -->
+                    <div class="details-actions">
+                        <button id="editDetailsButton" class="edit-details-btn" onclick="enableDetailsEditing()">
+                            <i class="fas fa-edit"></i>
+                            <span>Edit Details</span>
+                        </button>
+                        <button id="saveDetailsButton" class="save-details-btn hidden" onclick="saveDetails()">
+                            <i class="fas fa-save"></i>
+                            <span>Save Details</span>
+                        </button>
+                        <button id="cancelDetailsButton" class="cancel-details-btn hidden"
+                            onclick="cancelDetailsEditing()">
+                            <i class="fas fa-times"></i>
+                            <span>Cancel</span>
+                        </button>
+                    </div>
+
+                    <p id="userSchool" class="hidden">School Name</p>
+
+                    <!-- Reset Password Button -->
+                    <div class="password-button-container">
+                        <button onclick="window.location.href='../../Reset_password.html'" class="change-password-btn">
+                            <i class="fas fa-key"></i>
+                            <span>Change Password</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bio Section -->
+                <div class="flex-1">
+                    <div class="bio-container">
+                        <div id="bioDisplay"></div>
+                        <textarea id="bioEdit"
+                            placeholder="Tell us about yourself... (up to 500 characters)"></textarea>
+                    </div>
+                    <div class="bio-actions">
+                        <span id="charCounter" class="char-counter">0/500</span>
+                        <div class="flex">
+                            <button class="bio-btn" onclick="enableEditing()">
+                                <i class="fas fa-edit mr-2"></i>Edit Bio
+                            </button>
+                            <button id="saveBioButton" class="bio-btn hidden" onclick="saveBio()">
+                                <i class="fas fa-save mr-2"></i>Save
+                            </button>
                         </div>
                     </div>
                 </div>
-                
-                <!-- Program Logo -->
-                <div class="program-logo-container">
-                    <img
-                        id="programLogo"
-                        alt="Program Logo"
-                        class="program-logo"
-                        src="../../Program_images/ccs.png"
-                        style="display: none;"
-                    />
-                </div>
             </div>
-            
-            <!-- Student Details Grid -->
-            <div class="student-details-grid">
-                <div class="detail-item">
-                    <i class="fas fa-birthday-cake detail-icon"></i>
-                    <span class="detail-label">Age:</span>
-                    <span id="userAge" class="detail-value"></span>
-                    <input type="number" id="ageEdit" class="detail-edit" min="1" max="150" style="display: none;">
-                </div>
-                <div class="detail-item">
-                    <i class="fas fa-graduation-cap detail-icon"></i>
-                    <span class="detail-label">Year Level:</span>
-                    <span id="userYearLevel" class="detail-value"></span>
-                    <select id="yearLevelEdit" class="detail-edit" style="display: none;">
-                        <option value="">Select Year Level</option>
-                        <option value="1st">1st</option>
-                        <option value="2nd">2nd</option>
-                        <option value="3rd">3rd</option>
-                        <option value="4th">4th</option>
-                    </select>
-                </div>
-                <div class="detail-item detail-item-fullwidth">
-                    <i class="fas fa-book detail-icon"></i>
-                    <span class="detail-label">Program:</span>
-                    <span id="userCourse" class="detail-value"></span>
-                    <select id="courseEdit" class="detail-edit" style="display: none;">
-                        <option value="">Select Program</option>
-                        <option value="Bachelor of Science in Nursing">Bachelor of Science in Nursing</option>
-                        <option value="Bachelor of Science in Midwifery">Bachelor of Science in Midwifery</option>
-                        <option value="Bachelor of Science in Accountancy">Bachelor of Science in Accountancy</option>
-                        <option value="Bachelor of Science in Business Administration Major in Financial Management">Bachelor of Science in Business Administration Major in Financial Management</option>
-                        <option value="Bachelor of Science in Business Administration Major in Marketing Management">Bachelor of Science in Business Administration Major in Marketing Management</option>
-                        <option value="Bachelor of Science in Customs Administration">Bachelor of Science in Customs Administration</option>
-                        <option value="Bachelor of Science in Computer Science">Bachelor of Science in Computer Science</option>
-                        <option value="Bachelor of Science in Information Technology">Bachelor of Science in Information Technology</option>
-                        <option value="Bachelor of Science in Entertainment and Multimedia Computing">Bachelor of Science in Entertainment and Multimedia Computing</option>
-                        <option value="Bachelor of Arts in Communication">Bachelor of Arts in Communication</option>
-                        <option value="Bachelor of Elementary Education">Bachelor of Elementary Education</option>
-                        <option value="Bachelor of Secondary Education Major in English">Bachelor of Secondary Education Major in English</option>
-                        <option value="Bachelor of Secondary Education Major in Mathematics">Bachelor of Secondary Education Major in Mathematics</option>
-                        <option value="Bachelor of Technology and Livelihood Education">Bachelor of Technology and Livelihood Education</option>
-                    </select>
-                </div>
-                <div class="detail-item">
-                    <i class="fas fa-university detail-icon"></i>
-                    <span class="detail-label">Department:</span>
-                    <span id="userProgram" class="detail-value"></span>
-                </div>
-            </div>
-            
-            <!-- Edit Details Actions -->
-            <div class="details-actions">
-                <button id="editDetailsButton" class="edit-details-btn" onclick="enableDetailsEditing()">
-                    <i class="fas fa-edit"></i>
-                    <span>Edit Details</span>
-                </button>
-                <button id="saveDetailsButton" class="save-details-btn hidden" onclick="saveDetails()">
-                    <i class="fas fa-save"></i>
-                    <span>Save Details</span>
-                </button>
-                <button id="cancelDetailsButton" class="cancel-details-btn hidden" onclick="cancelDetailsEditing()">
-                    <i class="fas fa-times"></i>
-                    <span>Cancel</span>
-                </button>
-            </div>
-            
-            <p id="userSchool" class="hidden">School Name</p>
-            
-            <!-- Reset Password Button -->
-            <div class="password-button-container">
-                <button onclick="window.location.href='../../Reset_password.html'" class="change-password-btn">
-                    <i class="fas fa-key"></i>
-                    <span>Change Password</span>
-                </button>
-            </div>
-        </div>
-        
-        <!-- Bio Section -->
-        <div class="flex-1">
-            <div class="bio-container">
-                <div id="bioDisplay"></div>
-                <textarea id="bioEdit" placeholder="Tell us about yourself... (up to 500 characters)"></textarea>
-            </div>
-            <div class="bio-actions">
-                <span id="charCounter" class="char-counter">0/500</span>
-                <div class="flex">
-                    <button class="bio-btn" onclick="enableEditing()">
-                        <i class="fas fa-edit mr-2"></i>Edit Bio
-                    </button>
-                    <button id="saveBioButton" class="bio-btn hidden" onclick="saveBio()">
-                        <i class="fas fa-save mr-2"></i>Save
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Items Sections -->
-    <div class="space-y-8">
-        <!-- Currently Selling Items -->
-        <div class="items-section">
-            <div class="section-header">
-                <i class="fas fa-store mr-3"></i>Currently Selling Items
-            </div>
-            <div class="section-content">
-                <div id="currentlySellingItemsContainer">
-                    <p id="noCurrentlySellingItemsMessage" class="empty-message">
-                        <i class="fas fa-box-open text-4xl mb-4 block"></i>
-                        You have no currently selling items...
-                    </p>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Items Posted -->
-        <div class="items-section">
-            <div class="section-header">
-                <i class="fas fa-list mr-3"></i>Items Posted
-            </div>
-            <div class="section-content">
-                <div id="userItemsContainer">
-                    <p id="noItemsMessage" class="empty-message">
-                        <i class="fas fa-plus-circle text-4xl mb-4 block"></i>
-                        You haven't posted any items yet...
-                    </p>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Sold Items -->
-        <div class="items-section">
-            <div class="section-header">
-                <i class="fas fa-check-circle mr-3"></i>Sold Items
-            </div>
-            <div class="section-content">
-                <div id="soldItemsContainer">
-                    <p id="noSoldItemsMessage" class="empty-message">
-                        <i class="fas fa-handshake text-4xl mb-4 block"></i>
-                        You have no sold items yet...
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <br>
-    <br>
-    <!-- Feedback Section -->
-    <div class="feedback-section">
-        <div class="section-header">
-            <i class="fas fa-comments mr-3"></i>Buyer's Feedback
-        </div>
-        <div class="section-content">
-            <ul id="feedbackList" class="feedback-list">
-                <li class="empty-message">
-                    <i class="fas fa-comment-alt text-4xl mb-4 block"></i>
-                    No feedback received yet.
-                </li>
-            </ul>
-        </div>
-    </div>
-</div>
-
-<script src="ViewProfileMiddleOne.js" type="module"></script>
-<script type="module">
-// moved to ViewProfileMiddleOne.js
-</script>
-  <!-- Modal for Edit Item -->
-  <div id="editItemModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center z-2100" style="display:none;">
-    <div class="relative w-11/12 max-w-3xl h-5/6 flex flex-col">
-      <iframe id="editItemIframe" src="" class="flex-grow border-none rounded-b-lg"></iframe>
-    </div>
-  </div>
-
-<script src="ViewProfileMiddleTwo.js"></script>
-<script>
-// moved to ViewProfileMiddleTwo.js
-</script>
-<!-- Delete Confirmation Modal -->
-<div id="deleteConfirmModal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex justify-center items-center z-50" style="display:none;">
-    <div class="bg-white bg-opacity-95 backdrop-blur-lg border border-white border-opacity-30 p-8 rounded-2xl shadow-2xl w-11/12 max-w-md text-center">
-        <div class="mb-6">
-            <div class="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
-                <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
-            </div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">Delete Item</h3>
-            <p class="text-gray-600">Are you sure you want to delete this post? This action cannot be undone.</p>
-        </div>
-        <div class="flex gap-3 justify-center">
-            <button id="confirmDeleteBtn" class="action-btn danger px-6 py-3 text-white font-semibold rounded-xl transition-all">
-                <i class="fas fa-trash mr-2"></i>Delete
-            </button>
-            <button id="cancelDeleteBtn" class="bg-gray-100 text-gray-700 px-6 py-3 font-semibold rounded-xl transition-all hover:bg-gray-200">
-                <i class="fas fa-times mr-2"></i>Cancel
-            </button>
-        </div>
-    </div>
-</div>
-
-<script src="ViewProfileMiddleThree.js"></script>
-
-
-<!-- Custom Alert Modal -->
-<div id="customAlertModal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-50" style="display: none;">
-    <div class="relative top-20 mx-auto p-0 border-0 w-96 max-w-sm">
-        <div class="relative bg-white bg-opacity-95 backdrop-blur-lg border border-white border-opacity-30 rounded-2xl shadow-2xl">
-            <div class="p-8 text-center">
-                <div id="customAlertMessage" class="mx-auto flex items-center justify-center h-16 w-16 bg-blue-100 rounded-full mb-4">
-                    <i class="fas fa-info-circle text-blue-600 text-2xl"></i>
-                </div>
-                <h3 class="text-xl font-bold text-gray-900 mb-3" id="modalTitle">Notification</h3>
-                <div class="mb-6">
-                    <p class="text-gray-600" id="customAlertBody">Message goes here.</p>
-                </div>
-                <button id="customAlertCloseBtn" class="action-btn primary w-full py-3 font-semibold rounded-xl transition-all">
-                    <i class="fas fa-check mr-2"></i>OK
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Cancellation Reason Modal -->
-<div id="cancelReasonModal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-50" style="display: none; justify-content: center; align-items: center;">
-    <div class="relative mx-auto p-0 border-0 w-96 max-w-sm">
-        <div class="relative bg-white bg-opacity-95 backdrop-blur-lg border border-white border-opacity-30 rounded-2xl shadow-2xl">
-            <div class="p-8">
-                <div class="text-center mb-6">
-                    <div class="mx-auto w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
-                        <i class="fas fa-exclamation-circle text-yellow-600 text-2xl"></i>
+            <!-- Items Sections -->
+            <div class="space-y-8">
+                <!-- Currently Selling Items -->
+                <div class="items-section">
+                    <div class="section-header">
+                        <i class="fas fa-store mr-3"></i>Currently Selling Items
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900">Reason for Cancellation</h3>
+                    <div class="section-content">
+                        <div id="currentlySellingItemsContainer">
+                            <p id="noCurrentlySellingItemsMessage" class="empty-message">
+                                <i class="fas fa-box-open text-4xl mb-4 block"></i>
+                                You have no currently selling items...
+                            </p>
+                        </div>
+                    </div>
                 </div>
+
+                <!-- Items Posted -->
+                <div class="items-section">
+                    <div class="section-header">
+                        <i class="fas fa-list mr-3"></i>Items Posted
+                    </div>
+                    <div class="section-content">
+                        <div id="userItemsContainer">
+                            <p id="noItemsMessage" class="empty-message">
+                                <i class="fas fa-plus-circle text-4xl mb-4 block"></i>
+                                You haven't posted any items yet...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sold Items -->
+                <div class="items-section">
+                    <div class="section-header">
+                        <i class="fas fa-check-circle mr-3"></i>Sold Items
+                    </div>
+                    <div class="section-content">
+                        <div id="soldItemsContainer">
+                            <p id="noSoldItemsMessage" class="empty-message">
+                                <i class="fas fa-handshake text-4xl mb-4 block"></i>
+                                You have no sold items yet...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br>
+            <br>
+            <!-- Feedback Section -->
+            <div class="feedback-section">
+                <div class="section-header">
+                    <i class="fas fa-comments mr-3"></i>Buyer's Feedback
+                </div>
+                <div class="section-content">
+                    <ul id="feedbackList" class="feedback-list">
+                        <li class="empty-message">
+                            <i class="fas fa-comment-alt text-4xl mb-4 block"></i>
+                            No feedback received yet.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <script src="ViewProfileMiddleOne.js" type="module"></script>
+        <script type="module">
+            // moved to ViewProfileMiddleOne.js
+        </script>
+        <!-- Modal for Edit Item -->
+        <div id="editItemModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center z-2100"
+            style="display:none;">
+            <div class="relative w-11/12 max-w-3xl h-5/6 flex flex-col">
+                <iframe id="editItemIframe" src="" class="flex-grow border-none rounded-b-lg"></iframe>
+            </div>
+        </div>
+
+        <script src="ViewProfileMiddleTwo.js"></script>
+        <script>
+            // moved to ViewProfileMiddleTwo.js
+        </script>
+        <!-- Delete Confirmation Modal -->
+        <div id="deleteConfirmModal"
+            class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex justify-center items-center z-50"
+            style="display:none;">
+            <div
+                class="bg-white bg-opacity-95 backdrop-blur-lg border border-white border-opacity-30 p-8 rounded-2xl shadow-2xl w-11/12 max-w-md text-center">
                 <div class="mb-6">
-                    <textarea id="cancellationReason" class="w-full p-4 border border-gray-200 rounded-xl resize-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all" rows="4" placeholder="Please provide a reason for cancellation..."></textarea>
+                    <div class="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Delete Item</h3>
+                    <p class="text-gray-600">Are you sure you want to delete this post? This action cannot be undone.
+                    </p>
                 </div>
-                <div class="flex gap-3">
-                    <button id="confirmCancelReasonBtn" class="action-btn danger flex-1 py-3 font-semibold rounded-xl transition-all">
-                        <i class="fas fa-ban mr-2"></i>Confirm
+                <div class="flex gap-3 justify-center">
+                    <button id="confirmDeleteBtn"
+                        class="action-btn danger px-6 py-3 text-white font-semibold rounded-xl transition-all">
+                        <i class="fas fa-trash mr-2"></i>Delete
                     </button>
-                    <button id="closeCancelReasonModalBtn" class="bg-gray-100 text-gray-700 flex-1 py-3 font-semibold rounded-xl transition-all hover:bg-gray-200">
+                    <button id="cancelDeleteBtn"
+                        class="bg-gray-100 text-gray-700 px-6 py-3 font-semibold rounded-xl transition-all hover:bg-gray-200">
                         <i class="fas fa-times mr-2"></i>Cancel
                     </button>
                 </div>
             </div>
         </div>
-    </div>
-</div>
 
-    <div id="error-message" style="
-        position: fixed;
-        top: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 2000;
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(20px);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        color: white;
-        padding: 16px 24px;
-        border-radius: 15px;
-        font-weight: 600;
-        display: none;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        max-width: 90%;
-        text-align: center;
-        font-size: 0.95rem;
-    "></div>
+        <script src="ViewProfileMiddleThree.js"></script>
 
-<script src="ViewProfileMiddleFour.js"></script>
-<script>
 
-</script>
-<!-- Loading Overlay -->
-<div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex justify-center items-center z-50" style="display: flex;">
-    <div class="bg-white bg-opacity-95 backdrop-blur-lg border border-white border-opacity-30 rounded-2xl p-8 text-center shadow-2xl">
-        <div class="loading-spinner mb-4">
-            <div class="ring-spinner"></div>
+        <!-- Custom Alert Modal -->
+        <div id="customAlertModal"
+            class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-50"
+            style="display: none;">
+            <div class="relative top-20 mx-auto p-0 border-0 w-96 max-w-sm">
+                <div
+                    class="relative bg-white bg-opacity-95 backdrop-blur-lg border border-white border-opacity-30 rounded-2xl shadow-2xl">
+                    <div class="p-8 text-center">
+                        <div id="customAlertMessage"
+                            class="mx-auto flex items-center justify-center h-16 w-16 bg-blue-100 rounded-full mb-4">
+                            <i class="fas fa-info-circle text-blue-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3" id="modalTitle">Notification</h3>
+                        <div class="mb-6">
+                            <p class="text-gray-600" id="customAlertBody">Message goes here.</p>
+                        </div>
+                        <button id="customAlertCloseBtn"
+                            class="action-btn primary w-full py-3 font-semibold rounded-xl transition-all">
+                            <i class="fas fa-check mr-2"></i>OK
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
-        <h3 class="text-lg font-semibold text-gray-900 mb-2">Loading Profile</h3>
-        <p class="text-gray-600 text-sm">Please wait while we load your data...</p>
-    </div>
+
+        <!-- Cancellation Reason Modal -->
+        <div id="cancelReasonModal"
+            class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto h-full w-full z-50"
+            style="display: none; justify-content: center; align-items: center;">
+            <div class="relative mx-auto p-0 border-0 w-96 max-w-sm">
+                <div
+                    class="relative bg-white bg-opacity-95 backdrop-blur-lg border border-white border-opacity-30 rounded-2xl shadow-2xl">
+                    <div class="p-8">
+                        <div class="text-center mb-6">
+                            <div
+                                class="mx-auto w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
+                                <i class="fas fa-exclamation-circle text-yellow-600 text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900">Reason for Cancellation</h3>
+                        </div>
+                        <div class="mb-6">
+                            <textarea id="cancellationReason"
+                                class="w-full p-4 border border-gray-200 rounded-xl resize-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all"
+                                rows="4" placeholder="Please provide a reason for cancellation..."></textarea>
+                        </div>
+                        <div class="flex gap-3">
+                            <button id="confirmCancelReasonBtn"
+                                class="action-btn danger flex-1 py-3 font-semibold rounded-xl transition-all">
+                                <i class="fas fa-ban mr-2"></i>Confirm
+                            </button>
+                            <button id="closeCancelReasonModalBtn"
+                                class="bg-gray-100 text-gray-700 flex-1 py-3 font-semibold rounded-xl transition-all hover:bg-gray-200">
+                                <i class="fas fa-times mr-2"></i>Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settingsModal"
+            class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex justify-center items-center z-[2000]"
+            style="display: none;">
+            <div
+                class="bg-white bg-opacity-95 backdrop-blur-lg border border-white border-opacity-30 p-8 rounded-2xl shadow-2xl w-11/12 max-w-md">
+                <div class="flex justify-between items-center mb-6 border-b border-gray-200 pb-4">
+                    <h3 class="text-xl font-bold text-gray-900">Settings</h3>
+                    <button onclick="closeSettingsModal()" class="text-gray-500 hover:text-gray-700 transition-colors">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Dark Mode Toggle -->
+                    <div class="flex items-center justify-between p-3 rounded-lg hover:bg-black/5 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600">
+                                <i class="fas fa-moon"></i>
+                            </div>
+                            <div>
+                                <span class="block font-semibold text-gray-800">Dark Mode</span>
+                                <span class="text-xs text-gray-500">Switch to dark theme</span>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="darkModeToggle" class="sr-only peer" onchange="toggleDarkMode()">
+                            <div
+                                class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600">
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Rules Link -->
+                    <a href="../../rules.html"
+                        class="flex items-center justify-between p-3 rounded-lg hover:bg-black/5 transition-colors no-underline">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div>
+                                <span class="block font-semibold text-gray-800">Rules & Regulations</span>
+                                <span class="text-xs text-gray-500">View community guidelines</span>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div id="error-message" style="
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 15px;
+            font-weight: 600;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 90%;
+            text-align: center;
+            font-size: 0.95rem;
+        "></div>
 </div>
 
-<style>
-    .ring-spinner {
-        display: inline-block;
-        width: 60px;
-        height: 60px;
-        border: 4px solid rgba(6, 146, 16, 0.2);
-        border-top-color: #069210;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-        box-sizing: border-box;
-    }
-    
-    .loading-spinner {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-    
-    @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-    }
-</style>
-    </main>
-</div>
-
-  <!-- Modal for Post Item -->
-  <div id="postItemModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background-color: rgba(0,0,0,0.7); z-index: 10000; justify-content: center; align-items: center;">
-    <div style="position: relative; width: 90%; max-width: 900px; height: 90%; background: white; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: flex; flex-direction: column;">
-      <button id="closePostItemModal" style="position: absolute; top: 10px; right: 10px; background: #069210; color: white; border: none; border-radius: 5px; padding: 8px 12px; font-size: 16px; cursor: pointer; z-index: 2200;">Close</button>
-      <iframe id="postItemIframe" src="" style="flex-grow: 1; border: none; border-radius: 0 0 10px 10px;"></iframe>
+<!-- Modal for Post Item -->
+<div id="postItemModal"
+    style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background-color: rgba(0,0,0,0.7); z-index: 10000; justify-content: center; align-items: center;">
+    <div
+        style="position: relative; width: 90%; max-width: 900px; height: 90%; background: white; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: flex; flex-direction: column;">
+        <button id="closePostItemModal"
+            style="position: absolute; top: 10px; right: 10px; background: #069210; color: white; border: none; border-radius: 5px; padding: 8px 12px; font-size: 16px; cursor: pointer; z-index: 2200;">Close</button>
+        <iframe id="postItemIframe" src="" style="flex-grow: 1; border: none; border-radius: 0 0 10px 10px;"></iframe>
     </div>
-  </div>
+</div>
 
 <script src="ViewProfileBelow.js"></script>
 <script>
@@ -457,4 +508,5 @@
     });
 </script>
 </body>
+
 </html>

@@ -18,11 +18,11 @@ function getProgramFromCourse(course) {
 function updateProgramLogo(program) {
     const programLogo = document.getElementById('programLogo');
     if (!programLogo || !program) return;
-    
+
     const programName = program.toLowerCase().trim();
     let programImagePath = '';
-    
-    switch(programName) {
+
+    switch (programName) {
         case 'ccs':
             programImagePath = '../../Program_images/ccs.png';
             break;
@@ -39,7 +39,7 @@ function updateProgramLogo(program) {
             programImagePath = '../../Program_images/ceas.png';
             break;
     }
-    
+
     if (programImagePath) {
         programLogo.src = programImagePath;
         programLogo.style.display = 'block';
@@ -130,39 +130,39 @@ function enableDetailsEditing() {
     const ageDisplay = document.getElementById('userAge');
     const yearLevelDisplay = document.getElementById('userYearLevel');
     const courseDisplay = document.getElementById('userCourse');
-    
+
     // Get edit elements
     const ageEdit = document.getElementById('ageEdit');
     const yearLevelEdit = document.getElementById('yearLevelEdit');
     const courseEdit = document.getElementById('courseEdit');
-    
+
     // Get buttons
     const editButton = document.getElementById('editDetailsButton');
     const saveButton = document.getElementById('saveDetailsButton');
     const cancelButton = document.getElementById('cancelDetailsButton');
-    
+
     // Set current values to edit fields
     ageEdit.value = ageDisplay.textContent.trim();
     yearLevelEdit.value = yearLevelDisplay.textContent.trim();
     courseEdit.value = courseDisplay.textContent.trim();
-    
+
     // Ensure edit dropdown shows plain numbers while selected
     setYearLevelPlainDisplay();
-    
+
     // Hide display elements and show edit fields
     ageDisplay.style.display = 'none';
     yearLevelDisplay.style.display = 'none';
     courseDisplay.style.display = 'none';
-    
+
     ageEdit.style.display = 'block';
     yearLevelEdit.style.display = 'block';
     courseEdit.style.display = 'block';
-    
+
     // Toggle buttons
     editButton.classList.add('hidden');
     saveButton.classList.remove('hidden');
     cancelButton.classList.remove('hidden');
-    
+
     // Add event listeners
     courseEdit.addEventListener('change', updateProgramOnChange);
     yearLevelEdit.addEventListener('change', handleYearLevelChangePlain);
@@ -173,33 +173,33 @@ function saveDetails() {
     const ageEdit = document.getElementById('ageEdit');
     const yearLevelEdit = document.getElementById('yearLevelEdit');
     const courseEdit = document.getElementById('courseEdit');
-    
+
     // Get display elements
     const ageDisplay = document.getElementById('userAge');
     const yearLevelDisplay = document.getElementById('userYearLevel');
     const courseDisplay = document.getElementById('userCourse');
     const programDisplay = document.getElementById('userProgram');
-    
+
     // Get buttons
     const editButton = document.getElementById('editDetailsButton');
     const saveButton = document.getElementById('saveDetailsButton');
     const cancelButton = document.getElementById('cancelDetailsButton');
-    
+
     // Validate inputs
     if (!ageEdit.value || !yearLevelEdit.value || !courseEdit.value) {
         alert('Please fill in all fields.');
         return;
     }
-    
+
     const age = parseInt(ageEdit.value);
     if (age < 1 || age > 150) {
         alert('Please enter a valid age.');
         return;
     }
-    
+
     // Calculate program from course
     const program = getProgramFromCourse(courseEdit.value);
-    
+
     // Update display elements
     ageDisplay.textContent = age;
     yearLevelDisplay.textContent = yearLevelEdit.value;
@@ -207,29 +207,29 @@ function saveDetails() {
     if (programDisplay) {
         programDisplay.textContent = program;
     }
-    
+
     // Update the logo based on the new program
     updateProgramLogo(program);
-    
+
     // Hide edit fields and show display elements
     ageEdit.style.display = 'none';
     yearLevelEdit.style.display = 'none';
     courseEdit.style.display = 'none';
-    
+
     ageDisplay.style.display = 'block';
     yearLevelDisplay.style.display = 'block';
     courseDisplay.style.display = 'block';
-    
+
     // Toggle buttons
     editButton.classList.remove('hidden');
     saveButton.classList.add('hidden');
     cancelButton.classList.add('hidden');
-    
+
     // Remove event listeners and restore dropdown text
     courseEdit.removeEventListener('change', updateProgramOnChange);
     yearLevelEdit.removeEventListener('change', handleYearLevelChangePlain);
     restoreYearLevelDisplayText();
-    
+
     // Save to database with the calculated program
     window.saveDetailsToDatabase(age, yearLevelEdit.value, courseEdit.value, program);
 }
@@ -239,26 +239,26 @@ function cancelDetailsEditing() {
     const ageDisplay = document.getElementById('userAge');
     const yearLevelDisplay = document.getElementById('userYearLevel');
     const courseDisplay = document.getElementById('userCourse');
-    
+
     // Get edit elements
     const ageEdit = document.getElementById('ageEdit');
     const yearLevelEdit = document.getElementById('yearLevelEdit');
     const courseEdit = document.getElementById('courseEdit');
-    
+
     // Get buttons
     const editButton = document.getElementById('editDetailsButton');
     const saveButton = document.getElementById('saveDetailsButton');
     const cancelButton = document.getElementById('cancelDetailsButton');
-    
+
     // Hide edit fields and show display elements
     ageEdit.style.display = 'none';
     yearLevelEdit.style.display = 'none';
     courseEdit.style.display = 'none';
-    
+
     ageDisplay.style.display = 'block';
     yearLevelDisplay.style.display = 'block';
     courseDisplay.style.display = 'block';
-    
+
     // Toggle buttons
     editButton.classList.remove('hidden');
     saveButton.classList.add('hidden');
@@ -316,24 +316,24 @@ window.addEventListener('load', async function () {
         return new Promise((resolve, reject) => {
             let attempts = 0;
             const maxAttempts = 300; // 300 * 100ms = 30 seconds
-            
+
             const checkSupabase = () => {
                 attempts++;
-                
+
                 if (window.supabase && typeof window.supabase.auth !== 'undefined') {
                     console.log('[ViewProfileAbove] Supabase is ready after', attempts * 100, 'ms');
                     resolve();
                     return;
                 }
-                
+
                 if (attempts >= maxAttempts) {
                     reject(new Error('Supabase initialization timeout after 30 seconds'));
                     return;
                 }
-                
+
                 setTimeout(checkSupabase, 100);
             };
-            
+
             checkSupabase();
         });
     };
@@ -677,7 +677,7 @@ window.addEventListener('load', async function () {
     window.alert = showCustomAlert;
 });
 
-    function timeAgo(createdAt) {
+function timeAgo(createdAt) {
     const now = new Date();
     const createdDate = new Date(createdAt);
     const diffInSeconds = Math.floor((now - createdDate) / 1000);
@@ -713,11 +713,11 @@ window.addEventListener('load', async function () {
 // Function to start countdown for the cancel button
 function startCountdownForCancelButton(itemCard, itemId, startTime) {
     const storageKey = `cancelTimer_seller_${itemId}`;
-    
+
     // Prioritize: 1) database timestamp (startTime), 2) localStorage, 3) current time as fallback
     let transactionCreatedAt;
     const storedTimestamp = localStorage.getItem(storageKey);
-    
+
     if (startTime) {
         // Use database timestamp as source of truth
         // Parse the timestamp properly - Supabase returns ISO 8601 format in UTC
@@ -737,17 +737,17 @@ function startCountdownForCancelButton(itemCard, itemId, startTime) {
         transactionCreatedAt = Date.now();
         localStorage.setItem(storageKey, new Date(transactionCreatedAt).toISOString());
     }
-    
+
     if (isNaN(transactionCreatedAt)) {
         console.error('Invalid timestamp for item:', itemId);
         transactionCreatedAt = Date.now();
         localStorage.setItem(storageKey, new Date(transactionCreatedAt).toISOString());
     }
-    
+
     const currentTime = Date.now();
     const elapsedTime = currentTime - transactionCreatedAt;
     const remainingTime = 120000 - elapsedTime;
-    
+
     console.log(`[ViewProfile.html SELLER] startCountdownForCancelButton for itemId ${itemId}:`, {
         startTime,
         transactionCreatedAt,
@@ -756,7 +756,7 @@ function startCountdownForCancelButton(itemCard, itemId, startTime) {
         remainingTime: `${Math.ceil(remainingTime / 1000)}s`,
         isExpired: remainingTime <= 0
     });
-    
+
     const cancelButton = itemCard.querySelector(`button[data-item-id="${itemId}"]`);
     const countdownTimerSpan = itemCard.querySelector('.countdown-timer');
 
@@ -773,7 +773,7 @@ function startCountdownForCancelButton(itemCard, itemId, startTime) {
         const currentTime = Date.now();
         const elapsedTime = currentTime - transactionCreatedAt;
         const remainingTime = countdownDuration - elapsedTime;
-        
+
         // Check if seller has already marked as sold
         const sellerMarkedSent = localStorage.getItem(sellerActionKey) === 'true';
 
@@ -819,3 +819,52 @@ function startCountdownForCancelButton(itemCard, itemId, startTime) {
     // Update countdown every second
     itemCard.countdownInterval = setInterval(updateCountdown, 1000);
 }
+
+// --- Settings and Dark Mode Logic ---
+
+window.openSettingsModal = function () {
+    console.log('Opening Settings Modal');
+    const modal = document.getElementById('settingsModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        // Initialize toggle state
+        const isDarkMode = localStorage.getItem('darkMode') === 'true';
+        const toggle = document.getElementById('darkModeToggle');
+        if (toggle) toggle.checked = isDarkMode;
+    } else {
+        console.error('Settings modal not found');
+    }
+}
+
+window.closeSettingsModal = function () {
+    const modal = document.getElementById('settingsModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+window.toggleDarkMode = function () {
+    const body = document.body;
+    body.classList.toggle('dark-mode');
+    const isDarkMode = body.classList.contains('dark-mode');
+    localStorage.setItem('darkMode', isDarkMode);
+}
+
+// Initialize Dark Mode and Event Listeners
+document.addEventListener('DOMContentLoaded', () => {
+    // Apply dark mode immediately if saved
+    const isDarkMode = localStorage.getItem('darkMode') === 'true';
+    if (isDarkMode) {
+        document.body.classList.add('dark-mode');
+    }
+
+    // Settings Modal Click Outside
+    const settingsModal = document.getElementById('settingsModal');
+    if (settingsModal) {
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) {
+                closeSettingsModal();
+            }
+        });
+    }
+});

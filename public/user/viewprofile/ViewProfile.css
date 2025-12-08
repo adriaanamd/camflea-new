@@ -982,3 +982,137 @@ select.detail-edit option {
     scrollbar-width: thin;
     scrollbar-color: #888 #f1f1f1;
 }
+
+/* Settings Button Styles */
+.settings-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    border: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.settings-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: rotate(45deg);
+}
+
+/* Dark Mode Styles */
+body.dark-mode {
+    background: #121212;
+    color: #e0e0e0;
+}
+
+body.dark-mode .navbar-header,
+body.dark-mode .desktop-navbar,
+body.dark-mode .sidenav,
+body.dark-mode .sidenav-header {
+    background-color: #0f3d14; /* Darker green */
+}
+
+body.dark-mode .profile-card {
+    background: #0f3d14;
+    border-color: #1a5c22;
+}
+
+body.dark-mode .items-section {
+    background: #1e1e1e;
+    border-color: #333;
+}
+
+body.dark-mode .section-header {
+    background: #0f3d14;
+    border-bottom-color: #333;
+}
+
+body.dark-mode .item-card {
+    background: #252525;
+    border-color: #333;
+    color: #e0e0e0;
+}
+
+body.dark-mode .item-card h3 {
+    color: #fff;
+}
+
+body.dark-mode .item-card:hover {
+    background: #2d2d2d;
+    border-color: #069210;
+}
+
+body.dark-mode .item-card .time-ago {
+    color: #aaa;
+}
+
+body.dark-mode .bio-container {
+    background: #1e1e1e;
+    border-color: #333;
+}
+
+body.dark-mode #bioDisplay, 
+body.dark-mode #bioEdit {
+    color: #e0e0e0;
+}
+
+body.dark-mode .detail-item {
+    background: rgba(0, 0, 0, 0.2);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Dark Mode for Modals and Tailwind Overrides */
+/* Note: We use !important to override Tailwind's utility classes when dark mode is active */
+
+body.dark-mode #settingsModal .bg-white,
+body.dark-mode .bg-white.bg-opacity-95 {
+    background-color: #1e1e1e !important;
+    border-color: #333 !important;
+    color: #e0e0e0;
+}
+
+body.dark-mode .text-gray-900 {
+    color: #f3f3f3 !important;
+}
+
+body.dark-mode .text-gray-800 {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .text-gray-600,
+body.dark-mode .text-gray-500,
+body.dark-mode .text-gray-400 {
+    color: #aaa !important;
+}
+
+body.dark-mode .border-gray-200 {
+    border-color: #333 !important;
+}
+
+body.dark-mode .bg-gray-100,
+body.dark-mode .bg-blue-100 {
+    background-color: #333 !important;
+}
+
+body.dark-mode .bg-gray-200 {
+    background-color: #444 !important;
+}
+
+body.dark-mode .hover\:bg-black\/5:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Dark Mode Toggle Switch specific styles */
+body.dark-mode #settingsModal input:checked ~ div {
+    background-color: #069210;
+}
+
+body.dark-mode #settingsModal input:checked ~ div:after {
+    background-color: #fff;
+    border-color: #fff;
+}
