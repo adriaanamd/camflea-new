@@ -1216,20 +1216,37 @@ app.post('/message/send', async (req, res) => {
 
 // Load PDF content
 let pdfContent = "";
-const pdfPath = path.join(__dirname, 'public', 'pdfs', 'AI-Chatbot.pdf');
+const pdfPaths = [
+    path.join(__dirname, 'public', 'pdfs', 'AI-Chatbot.pdf'),
+    path.join(__dirname, 'public', 'pdfs', 'viiolations.pdf')
+];
+
 async function loadPdfContent() {
     try {
-        if (fs.existsSync(pdfPath)) {
-            const dataBuffer = fs.readFileSync(pdfPath);
-            const data = await pdf(dataBuffer);
-            pdfContent = data.text;
-            console.log("✅ PDF content loaded successfully for Chatbot.");
+        let combinedContent = "";
+        let loadedCount = 0;
+
+        for (const pdfPath of pdfPaths) {
+            if (fs.existsSync(pdfPath)) {
+                const dataBuffer = fs.readFileSync(pdfPath);
+                const data = await pdf(dataBuffer);
+                combinedContent += data.text + "\n\n";
+                loadedCount++;
+                console.log(`✅ PDF loaded: ${path.basename(pdfPath)}`);
+            } else {
+                console.warn(`⚠️ PDF not found: ${pdfPath}`);
+            }
+        }
+
+        if (loadedCount > 0) {
+            pdfContent = combinedContent;
+            console.log(`✅ Successfully loaded ${loadedCount} PDF(s) for Chatbot.`);
         } else {
-            console.warn("⚠️ Chatbot PDF not found at:", pdfPath);
             pdfContent = "No PDF context available.";
+            console.warn("⚠️ No PDFs found.");
         }
     } catch (error) {
-        console.error("❌ Error loading Chatbot PDF:", error);
+        console.error("❌ Error loading Chatbot PDFs:", error);
         pdfContent = "Error loading context.";
     }
 }
