@@ -15,7 +15,7 @@
     <style>
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(to right, #e0eafc, #cfdef3);
+            background: #d8f3d8;
             min-height: 100vh;
             margin: 0;
             padding: 0;
@@ -480,14 +480,11 @@
         </form>
     </main>
 
-    <script type="module">
-        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-        import imageCompression from 'https://cdn.jsdelivr.net/npm/browser-image-compression/+esm';
-
-        const supabase = createClient(
-            'https://wuhgqjeijmxsgvnykttj.supabase.co',
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1aGdxamVpam14c2d2bnlrdHRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4MjkzMDQsImV4cCI6MjA1ODQwNTMwNH0._lZy7CE2A8HM1hatjGYrMR8QAUi8nk4L_EuV7Fojhwg'
-        );
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+    <script>
+        const supabaseUrl = 'https://wuhgqjeijmxsgvnykttj.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1aGdxamVpam14c2d2bnlrdHRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4MjkzMDQsImV4cCI6MjA1ODQwNTMwNH0._lZy7CE2A8HM1hatjGYrMR8QAUi8nk4L_EuV7Fojhwg';
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 
         // Toggle price input fields based on price type selection
         function togglePriceInputs() {
@@ -569,8 +566,7 @@
                     img.className = 'w-24 h-24 object-cover rounded border border-gray-300';
 
                     const deleteButton = document.createElement('button');
-                    deleteButton.className =
-                        'absolute top-0 right-0 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center';
+                    deleteButton.className = 'absolute top-0 right-0 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center';
                     deleteButton.innerHTML = '&times;';
 
                     // Delete functionality for newly uploaded photo
@@ -596,22 +592,21 @@
         });
 
         function showBanner(message, type = "error") {
-    const errorMessage = document.getElementById("error-message");
+            const errorMessage = document.getElementById("error-message");
+            errorMessage.style.display = "block";
+            errorMessage.textContent = (type === "success" ? "✅ " : "❌ ") + message;
 
-    errorMessage.style.display = "block";
-    errorMessage.textContent = (type === "success" ? "✅ " : "❌ ") + message;
+            if (type === "success") {
+                errorMessage.style.backgroundColor = "#2ecc71"; // green
+            } else {
+                errorMessage.style.backgroundColor = "#e74c3c"; // red
+            }
 
-    if (type === "success") {
-        errorMessage.style.backgroundColor = "#2ecc71"; // green
-    } else {
-        errorMessage.style.backgroundColor = "#e74c3c"; // red
-    }
-
-    // Auto-hide after 3 seconds
-    setTimeout(() => {
-        errorMessage.style.display = "none";
-    }, 3000);
-}
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                errorMessage.style.display = "none";
+            }, 3000);
+        }
 
         // Function to delete a file from Supabase storage
         async function deleteFileFromSupabase(filePath) {
@@ -629,8 +624,7 @@
         document.querySelector('form').addEventListener('submit', async function (event) {
             event.preventDefault();
 
-            const files = document.getElementById('file-upload').files;
-            if (files.length === 0) {
+            if (uploadedPhotos.length === 0) {
                 alert('Please upload at least one image or video before posting.');
                 return;
             }
@@ -645,39 +639,10 @@
             submitButton.disabled = true;
             submitButton.innerText = 'Posting...';
 
-            let photos = [];
-
-            for (let file of files) {
-                try {
-                    // ✅ Compress the image
-                    const options = {
-                        maxSizeMB: 1,
-                        maxWidthOrHeight: 1920,
-                        useWebWorker: true,
-                    };
-                    const compressedFile = await imageCompression(file, options);
-
-                    const filePath = `${Date.now()}_${file.name}`;
-                    const { data, error } = await supabase.storage
-                        .from('item-photos')
-                        .upload(filePath, compressedFile);
-
-                    if (error) {
-                        alert('Image upload failed: ' + error.message);
-                        submitButton.disabled = false;
-                        submitButton.innerText = 'Post';
-                        return;
-                    }
-
-                    const publicURL = `https://wuhgqjeijmxsgvnykttj.supabase.co/storage/v1/object/public/item-photos/${filePath}`;
-                    photos.push(publicURL);
-                } catch (err) {
-                    alert('Compression or upload error: ' + err.message);
-                    submitButton.disabled = false;
-                    submitButton.innerText = 'Post';
-                    return;
-                }
-            }
+            // Use already uploaded photos
+            let photos = uploadedPhotos.map(file => 
+                `https://wuhgqjeijmxsgvnykttj.supabase.co/storage/v1/object/public/item-photos/${file.uploadedPath}`
+            );
 
             const priceType = document.querySelector('input[name="price_type"]:checked').value;
 
@@ -688,7 +653,7 @@
             if (priceType === 'single') {
                 itemPrice = document.getElementById('price').value.trim();
                 if (itemPrice === '' || isNaN(itemPrice)) {
-                    alert('Please enter a valid price.');
+                    showBanner('Please enter a valid price.', 'error');
                     submitButton.disabled = false;
                     submitButton.innerText = 'Post';
                     return;
@@ -696,92 +661,82 @@
             } else if (priceType === 'range') {
                 itemPriceMin = document.getElementById('price_min').value.trim();
                 itemPriceMax = document.getElementById('price_max').value.trim();
-                if (
-                    itemPriceMin === '' ||
-                    isNaN(itemPriceMin) ||
-                    itemPriceMax === '' ||
-                    isNaN(itemPriceMax)
-                ) {
-                    alert('Please enter valid minimum and maximum prices.');
+                if (itemPriceMin === '' || isNaN(itemPriceMin) || itemPriceMax === '' || isNaN(itemPriceMax)) {
+                    showBanner('Please enter valid minimum and maximum prices.', 'error');
                     submitButton.disabled = false;
                     submitButton.innerText = 'Post';
                     return;
                 }
                 if (parseFloat(itemPriceMin) > parseFloat(itemPriceMax)) {
-                    alert('Minimum price cannot be greater than maximum price.');
+                    showBanner('Minimum price cannot be greater than maximum price.', 'error');
                     submitButton.disabled = false;
                     submitButton.innerText = 'Post';
                     return;
                 }
-            } else if (priceType === 'hidden') {
-                // No price needed
             }
 
-        // Get authenticated user's UUID from Supabase auth session
-        const {
-            data: { session },
-            error: sessionError,
-        } = await supabase.auth.getSession();
+            // Get authenticated user's UUID from Supabase auth session
+            const { data: { session }, error: sessionError } = await supabase.auth.getSession();
 
-        if (sessionError || !session) {
-            alert('You must be logged in to post an item.');
-            submitButton.disabled = false;
-            submitButton.innerText = 'Post';
-            return;
-        }
+            if (sessionError || !session) {
+                alert('You must be logged in to post an item.');
+                submitButton.disabled = false;
+                submitButton.innerText = 'Post';
+                return;
+            }
 
-        const userId = session.user.id;
+            const userId = session.user.id;
 
-        // Log auth.role, user_id, and auth.uid for debugging
-        console.log('auth.role():', session.user.role);
-        console.log('user_id sent in payload:', userId);
-        console.log('auth.uid():', userId);
-
-        // Removed alert popup for cleaner UX
-        // alert(`auth.role(): ${session.user.role}\nuser_id sent in payload: ${userId}\nauth.uid(): ${userId}`);
-
-        const payload = {
-            user_id: userId,  // Add user_id for RLS ownership
-            stud_id: studId,
-            item_name: document.getElementById('title').value,
-            meeting_place: document.getElementById('meeting_place').value,
-            item_description: document.getElementById('description').value,
-            item_price_type: priceType,
-            item_price: itemPrice,
-            item_price_min: itemPriceMin,
-            item_price_max: itemPriceMax,
-            item_condition: document.getElementById('condition').value,
-            item_type: document.getElementById('item_type').value,
-            photos: photos,
-            item_status: 'available'
-        };
+            const payload = {
+                user_id: userId,
+                stud_id: studId,
+                item_name: document.getElementById('title').value,
+                meeting_place: document.getElementById('meeting_place').value,
+                item_description: document.getElementById('description').value,
+                item_price_type: priceType,
+                item_price: itemPrice,
+                item_price_min: itemPriceMin,
+                item_price_max: itemPriceMax,
+                item_condition: document.getElementById('condition').value,
+                item_type: document.getElementById('item_type').value,
+                photos: photos,
+                item_status: 'available'
+            };
 
             try {
-    const response = await fetch('/post-item', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${session.access_token}`
-        },
-        body: JSON.stringify(payload),
-    });
+                const response = await fetch('/post-item', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session.access_token}`
+                    },
+                    body: JSON.stringify(payload),
+                });
 
-    const result = await response.json();
+                const result = await response.json();
 
-    if (result.success) {
-        showBanner('Item posted successfully!', 'success');
-        event.target.reset();
-        document.getElementById('image-preview').innerHTML = '';
-        photos = [];
-    } else {
-        showBanner('Failed to post item: ' + result.message, 'error');
-    }
-} catch (err) {
-    showBanner('Error: ' + err.message, 'error');
-}
+                if (result.success) {
+                    showBanner('Item posted successfully!', 'success');
+                    event.target.reset();
+                    document.getElementById('image-preview').innerHTML = '';
+                    uploadedPhotos = [];
+                    
+                    // Refresh parent or close popup
+                    if (window.opener) {
+                        window.opener.location.reload();
+                        window.close();
+                    } else if (window.self !== window.top) {
+                        parent.postMessage({ type: 'itemPosted' }, '*');
+                    }
+                } else {
+                    showBanner('Failed to post item: ' + result.message, 'error');
+                }
+            } catch (err) {
+                showBanner('Error: ' + err.message, 'error');
+            }
 
-submitButton.disabled = false;
-submitButton.innerText = 'Post';
+            submitButton.disabled = false;
+            submitButton.innerText = 'Post';
         });
     </script>
 <script>

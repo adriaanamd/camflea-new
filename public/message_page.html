@@ -196,7 +196,21 @@
 
         <!-- Message Input Section -->
         <form id="messageForm" class="flex flex-col space-y-4">
-            <textarea id="messageContent" class="w-full p-2 border border-gray-300 rounded-lg" rows="3" placeholder="Type your message..."></textarea>
+            <div class="relative">
+                <textarea id="messageContent" class="w-full p-2 border border-gray-300 rounded-lg" rows="3" placeholder="Type your message..."></textarea>
+                <!-- Emoji Picker Button -->
+                <button type="button" id="emojiPickerBtn" title="Select Emoji" style="position: absolute; top: 8px; right: 8px; background: transparent; border: none; font-size: 24px; cursor: pointer; padding: 4px;">
+                    😊
+                </button>
+            </div>
+
+            <!-- Emoji Picker Modal -->
+            <div id="emojiPickerModal" style="display: none; position: absolute; background: white; border: 2px solid #ccc; border-radius: 8px; padding: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; width: 260px; max-height: 350px; overflow-y: auto; overflow-x: hidden;">
+                <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;">
+                    <!-- Emojis will be populated by JavaScript -->
+                </div>
+            </div>
+
             <input id="messagePhotos" type="file" class="" multiple accept="image/*,video/mp4,video/quicktime,video/x-msvideo,video/x-ms-wmv">
             <div id="fileCountDisplay" class="text-gray-600 mt-1"></div>
             <div id="photoPreviewContainer" class="flex flex-wrap gap-2 mt-2"></div>
@@ -219,6 +233,85 @@
         const supabaseUrl = 'https://wuhgqjeijmxsgvnykttj.supabase.co';
         const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1aGdxamVpam14c2d2bnlrdHRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4MjkzMDQsImV4cCI6MjA1ODQwNTMwNH0._lZy7CE2A8HM1hatjGYrMR8QAUi8nk4L_EuV7Fojhwg';
         const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+        // Emoji collection for emoji picker
+        const emojis = [
+            '😊', '😂', '❤️', '😍', '🤔', '😘', '😎', '🎉',
+            '🌟', '✨', '🔥', '👍', '👏', '🙌', '🤝', '💪',
+            '😢', '😡', '😴', '🤤', '😷', '🤮', '😷', '🥺',
+            '😱', '😨', '😰', '😟', '😔', '😕', '🤓', '😌',
+            '😏', '😒', '😬', '🙄', '😐', '😑', '🤐', '😯',
+            '😧', '😮', '😲', '🥱', '😴', '😪', '🤐', '😑',
+            '🎊', '🎈', '🎁', '🎀', '🎂', '⚡', '💥', '🌈',
+            '☀️', '🌙', '⭐', '💫', '❄️', '🌸', '🌺', '🌻'
+        ];
+
+        // Initialize emoji picker
+        function initEmojiPicker() {
+            const emojiPickerBtn = document.getElementById('emojiPickerBtn');
+            const emojiPickerModal = document.getElementById('emojiPickerModal');
+            const messageContent = document.getElementById('messageContent');
+            const emojiGrid = emojiPickerModal.querySelector('div');
+
+            // Populate emoji grid
+            emojis.forEach(emoji => {
+                const emojiBtn = document.createElement('button');
+                emojiBtn.type = 'button';
+                emojiBtn.textContent = emoji;
+                emojiBtn.style.fontSize = '24px';
+                emojiBtn.style.cursor = 'pointer';
+                emojiBtn.style.border = 'none';
+                emojiBtn.style.background = 'transparent';
+                emojiBtn.style.padding = '4px';
+                emojiBtn.style.borderRadius = '4px';
+                emojiBtn.style.transition = 'background-color 0.2s';
+                
+                emojiBtn.addEventListener('mouseover', () => {
+                    emojiBtn.style.backgroundColor = '#f0f0f0';
+                });
+                emojiBtn.addEventListener('mouseout', () => {
+                    emojiBtn.style.backgroundColor = 'transparent';
+                });
+
+                emojiBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    messageContent.value += emoji;
+                    messageContent.focus();
+                    emojiPickerModal.style.display = 'none';
+                });
+
+                emojiGrid.appendChild(emojiBtn);
+            });
+
+            // Toggle emoji picker on button click
+            emojiPickerBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const isVisible = emojiPickerModal.style.display === 'flex';
+                emojiPickerModal.style.display = isVisible ? 'none' : 'flex';
+                
+                // Position modal
+                if (!isVisible) {
+                    const btnRect = emojiPickerBtn.getBoundingClientRect();
+                    const formRect = document.getElementById('messageForm').getBoundingClientRect();
+                    emojiPickerModal.style.position = 'fixed';
+                    emojiPickerModal.style.top = (btnRect.bottom + 10) + 'px';
+                    emojiPickerModal.style.left = (btnRect.left - 300) + 'px';
+                }
+            });
+
+            // Close emoji picker when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!emojiPickerBtn.contains(e.target) && !emojiPickerModal.contains(e.target)) {
+                    emojiPickerModal.style.display = 'none';
+                }
+            });
+        }
+
+        // Call initEmojiPicker after page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            initEmojiPicker();
+        });
+
 
         // Zoom modal globals (used by zoom handlers below)
         const _zoomModal = document.getElementById('imageZoomModal');
