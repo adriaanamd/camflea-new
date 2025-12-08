@@ -1,0 +1,185 @@
+/* Dark Mode Styles for transaction.html */
+
+body.dark-mode {
+  background-color: #121212 !important;
+  color: #e0e0e0 !important;
+}
+
+/* Headings */
+body.dark-mode h1 {
+  color: #069210 !important;
+}
+
+body.dark-mode h2 {
+  color: #069210 !important;
+  border-bottom-color: #333 !important;
+}
+
+/* Sections */
+body.dark-mode section {
+  background: #1e1e1e !important;
+  border-color: #333 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* List Items */
+body.dark-mode li {
+  border-bottom-color: #333 !important;
+}
+
+body.dark-mode .item-name {
+  color: #e0e0e0 !important;
+}
+
+body.dark-mode .item-price {
+  color: #aaa !important;
+}
+
+body.dark-mode .empty-message {
+  color: #666 !important;
+}
+
+/* Transaction Item Details */
+body.dark-mode .transaction-item {
+  background: #252525 !important;
+  border-color: #333 !important;
+}
+
+body.dark-mode .seller-info,
+body.dark-mode .buyer-info {
+  color: #aaa !important;
+}
+
+body.dark-mode .seller-name,
+body.dark-mode .buyer-name {
+  color: #069210 !important;
+}
+
+/* Item Image */
+body.dark-mode .item-image {
+  border-color: #444 !important;
+  opacity: 0.95 !important;
+}
+
+/* Buttons */
+body.dark-mode button.remove-btn {
+  background-color: #dc2626 !important;
+}
+
+body.dark-mode button.remove-btn:hover {
+  background-color: #b91c1c !important;
+}
+
+body.dark-mode button:not(.remove-btn) {
+  background-color: #069210 !important;
+  color: #fff !important;
+}
+
+body.dark-mode button:not(.remove-btn):hover {
+  background-color: #037a12 !important;
+}
+
+/* Modal */
+body.dark-mode #detailedPostModal {
+  background-color: rgba(0, 0, 0, 0.85) !important;
+}
+
+body.dark-mode #detailedPostModal > div {
+  background: #1e1e1e !important;
+  border-color: #333 !important;
+}
+
+body.dark-mode #closeDetailedPostModal {
+  background: #069210 !important;
+}
+
+body.dark-mode #closeDetailedPostModal:hover {
+  background: #037a12 !important;
+}
+
+/* Status Badges */
+body.dark-mode .status-badge {
+  background: #2d2d2d !important;
+  color: #e0e0e0 !important;
+  border-color: #444 !important;
+}
+
+body.dark-mode .status-reserved {
+  background: rgba(234, 179, 8, 0.2) !important;
+  color: #fbbf24 !important;
+}
+
+body.dark-mode .status-sold {
+  background: rgba(6, 146, 16, 0.2) !important;
+  color: #069210 !important;
+}
+
+body.dark-mode .status-cancelled {
+  background: rgba(220, 38, 38, 0.2) !important;
+  color: #f87171 !important;
+}
+
+/* Action Buttons Container */
+body.dark-mode .action-buttons {
+  border-top-color: #333 !important;
+}
+
+/* Feedback Button */
+body.dark-mode .feedback-btn {
+  background-color: #069210 !important;
+}
+
+body.dark-mode .feedback-btn:hover {
+  background-color: #037a12 !important;
+}
+
+/* Mark as Delivered/Received Buttons */
+body.dark-mode .mark-delivered-btn,
+body.dark-mode .mark-received-btn {
+  background-color: #2563eb !important;
+}
+
+body.dark-mode .mark-delivered-btn:hover,
+body.dark-mode .mark-received-btn:hover {
+  background-color: #1d4ed8 !important;
+}
+
+/* Cannot Cancel Button */
+body.dark-mode .cannot-cancel-btn {
+  background-color: #2d2d2d !important;
+  color: #666 !important;
+}
+
+/* Cancel Period Expired Text */
+body.dark-mode .cancel-expired-text {
+  color: #666 !important;
+}
+
+/* Transaction Metadata */
+body.dark-mode .transaction-date,
+body.dark-mode .transaction-time {
+  color: #aaa !important;
+}
+
+/* Price Display */
+body.dark-mode .price-display {
+  color: #069210 !important;
+}
+
+/* Scrollbar */
+body.dark-mode section::-webkit-scrollbar {
+  background-color: #1e1e1e !important;
+}
+
+body.dark-mode section::-webkit-scrollbar-track {
+  background: #1e1e1e !important;
+}
+
+body.dark-mode section::-webkit-scrollbar-thumb {
+  background: #444 !important;
+  border-radius: 4px !important;
+}
+
+body.dark-mode section::-webkit-scrollbar-thumb:hover {
+  background: #555 !important;
+}
