@@ -521,7 +521,7 @@
         // Initialize price inputs visibility on page load
         togglePriceInputs();
 
-        // ✅ Image Preview
+        // ✅ Image & Video Preview
         let uploadedPhotos = [];
         document.getElementById('file-upload').addEventListener('change', async function (event) {
             const files = event.target.files;
@@ -557,33 +557,50 @@
 
                     const publicURL = `https://wuhgqjeijmxsgvnykttj.supabase.co/storage/v1/object/public/item-photos/${file.uploadedPath}`;
 
-                    // Add the uploaded photo to the preview
-                    const imgContainer = document.createElement('div');
-                    imgContainer.className = 'relative inline-block';
+                    // Check if file is a video
+                    const isVideo = /\.(mp4|webm|mov|avi)$/i.test(file.name);
 
-                    const img = document.createElement('img');
-                    img.src = publicURL;
-                    img.className = 'w-24 h-24 object-cover rounded border border-gray-300';
+                    // Add the uploaded photo/video to the preview
+                    const mediaContainer = document.createElement('div');
+                    mediaContainer.className = 'relative inline-block';
+                    mediaContainer.style.position = 'relative';
+
+                    let mediaElement;
+                    if (isVideo) {
+                        mediaElement = document.createElement('video');
+                        mediaElement.src = publicURL;
+                        mediaElement.controls = false;
+                        // Video badge
+                        const videoBadge = document.createElement('div');
+                        videoBadge.className = 'absolute top-1 left-1 bg-blue-500 text-white text-xs px-2 py-1 rounded';
+                        videoBadge.textContent = '▶ VIDEO';
+                        mediaContainer.appendChild(videoBadge);
+                    } else {
+                        mediaElement = document.createElement('img');
+                        mediaElement.src = publicURL;
+                    }
+                    
+                    mediaElement.className = 'w-24 h-24 object-cover rounded border border-gray-300';
 
                     const deleteButton = document.createElement('button');
                     deleteButton.className = 'absolute top-0 right-0 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center';
                     deleteButton.innerHTML = '&times;';
 
-                    // Delete functionality for newly uploaded photo
+                    // Delete functionality for newly uploaded photo/video
                     deleteButton.onclick = async (event) => {
                         event.preventDefault();
                         event.stopPropagation();
                         // Remove file from uploadedPhotos array
                         uploadedPhotos = uploadedPhotos.filter(f => f !== file);
                         await deleteFileFromSupabase(file.uploadedPath); // Delete from Supabase
-                        imgContainer.remove(); // Remove from DOM preview
+                        mediaContainer.remove(); // Remove from DOM preview
                         // Prevent form submission on delete button click
                         return false;
                     };
 
-                    imgContainer.appendChild(img);
-                    imgContainer.appendChild(deleteButton);
-                    previewContainer.appendChild(imgContainer);
+                    mediaContainer.appendChild(mediaElement);
+                    mediaContainer.appendChild(deleteButton);
+                    previewContainer.appendChild(mediaContainer);
                 }
             } finally {
                 // Hide loading overlay
@@ -669,6 +686,12 @@
                 }
                 if (parseFloat(itemPriceMin) > parseFloat(itemPriceMax)) {
                     showBanner('Minimum price cannot be greater than maximum price.', 'error');
+                    submitButton.disabled = false;
+                    submitButton.innerText = 'Post';
+                    return;
+                }
+                if (parseFloat(itemPriceMin) === parseFloat(itemPriceMax)) {
+                    showBanner('Minimum and maximum prices cannot be equal. Use "Single Price" option instead.', 'error');
                     submitButton.disabled = false;
                     submitButton.innerText = 'Post';
                     return;

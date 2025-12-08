@@ -137,13 +137,12 @@
 
 
         <script src="modal-system.js"></script>
-    <script type="module">
-        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+    <script>
         const supabaseUrl = 'https://wuhgqjeijmxsgvnykttj.supabase.co';
         const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1aGdxamVpam14c2d2bnlrdHRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4MjkzMDQsImV4cCI6MjA1ODQwNTMwNH0._lZy7CE2A8HM1hatjGYrMR8QAUi8nk4L_EuV7Fojhwg';
 
-        const supabase = createClient(supabaseUrl, supabaseKey);
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 
         // Helper function to show banner messages
         function showBanner(message, type = 'success') {
@@ -1569,17 +1568,21 @@ window.markAsReceived = async function markAsReceived(transac_id) {
                     feedbackBtn.style.marginLeft = '10px';
                     feedbackBtn.onclick = (e) => {
                         e.stopPropagation();
-                        // Pass seller_id as well for feedback page only if valid
+                        // Pass seller_id as well for feedback popup
                         const sellerId = item.seller && item.seller.stud_id ? item.seller.stud_id : null;
                         if (!sellerId) {
                             alert('Seller information is missing. Cannot provide feedback.');
                             return;
                         }
-                        // Send message to parent to close side panel
-                        window.top.postMessage({ type: 'closeSidePanel' }, '*');
-                        // Redirect to index.html with query parameters to open feedback popup in the main window
-                        let url = `index.html?item_id=${item.item.item_id}&seller_id=${sellerId}`;
-                        window.top.location.href = url;
+                        // Ask parent (main page) to open the feedback popup instead of redirecting
+                        if (window.parent) {
+                            window.parent.postMessage({ type: 'openFeedbackPopup', itemId: item.item.item_id, sellerId }, '*');
+                            // Optionally close transaction side panel to reveal popup
+                            window.parent.postMessage({ type: 'closeTransactionPanel' }, '*');
+                        } else {
+                            // Fallback: open feedback popup on same page if embedded context is missing
+                            window.location.href = `index.html?item_id=${item.item.item_id}&seller_id=${sellerId}`;
+                        }
                     };
                 }
 
@@ -1609,7 +1612,6 @@ window.markAsReceived = async function markAsReceived(transac_id) {
 
         // Subscribe to real-time transaction changes
         subscribeToTransactions();
-
     </script>
 </body>
 </html>

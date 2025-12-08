@@ -99,11 +99,66 @@
             console.error('Error fetching notifications on login:', err);
         }
 
-        // Instead of real-time subscriptions (which require stud_id from RLS-protected table),
-        // we rely on main.html's real-time subscriptions which properly handle this.
-        // The notification.html iframe will load notifications via backend endpoint.
-        console.log('Notification listener ready - using backend endpoints for data');
-        console.log('Real-time updates are handled by main.html subscriptions');
+        // If main page is active it already handles realtime + sounds; avoid duplicates there
+        if (window.notificationHubActive) {
+            console.log('Notification hub already active in parent page; skipping extra realtime listener');
+            return;
+        }
+
+        // Fallback realtime listener for pages without the main hub (keeps badge/sound working anywhere)
+        const loggedInStudId = localStorage.getItem('stud_id');
+        if (!loggedInStudId) {
+            console.warn('stud_id not found in localStorage; skipping realtime notification listener');
+            return;
+        }
+
+        const notificationChannel = supabaseClient
+            .channel('public:notifications')
+            .on(
+                'postgres_changes',
+                {
+                    event: 'INSERT',
+                    schema: 'public',
+                    table: 'notifications',
+                    filter: `receiver_id=eq.${loggedInStudId}`
+                },
+                async (payload) => {
+                    const newNotification = payload.new;
+                    if (!newNotification) return;
+
+                    // Skip self-sent message notifications
+                    if (newNotification.type === 'message' && newNotification.sender_id && String(newNotification.sender_id) === String(loggedInStudId)) {
+                        return;
+                    }
+
+                    // Increment counter in localStorage
+                    let count = parseInt(localStorage.getItem('notificationCounter') || '0', 10);
+                    count += 1;
+                    localStorage.setItem('notificationCounter', count);
+
+                    // Update badge if present
+                    const badge = document.getElementById('notificationBadge');
+                    if (badge) {
+                        badge.style.display = 'inline-block';
+                        badge.textContent = count;
+                    }
+
+                    // Play notification sound (lightweight singleton)
+                    try {
+                        if (!window._sharedNotifAudio) {
+                            window._sharedNotifAudio = new Audio('sound_effects/notif-soundeffect.mp3');
+                        }
+                        const audio = window._sharedNotifAudio;
+                        audio.currentTime = 0;
+                        audio.play().catch(err => console.warn('Could not play notification sound (fallback listener):', err));
+                    } catch (err) {
+                        console.warn('Error playing notification sound (fallback listener):', err);
+                    }
+                }
+            )
+            .subscribe();
+
+        console.log('Fallback realtime notification listener active for stud_id:', loggedInStudId);
     } catch (err) {
         console.error('Error initializing notification listener:', err);
     }

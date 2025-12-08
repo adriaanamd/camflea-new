@@ -12,7 +12,7 @@
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             margin: 0;
             padding: 0;
-            background: linear-gradient(to right, #e0eafc, #cfdef3);
+            background: #d7f3d7;
             min-height: 100vh;
             color: #333;
             line-height: 1.6;
@@ -20,15 +20,15 @@
 
         .details-layout {
             display: flex;
-            gap: 32px;
-            max-width: 1100px;
+            gap: 48px;
+            max-width: 1200px;
             margin: 24px auto;
             background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
             padding: 32px;
             align-items: flex-start;
-            border: 1px solid rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
         }
         
         /* Responsive adjustments for tablets and smaller screens */
@@ -43,13 +43,12 @@
             
             .details-left {
                 width: 100%;
-                min-width: auto;
+                flex: 0 0 auto;
             }
             
             .details-right {
                 width: 100%;
-                min-width: auto;
-                padding-right: 0;
+                flex: 0 0 auto;
             }
         }
         
@@ -75,36 +74,40 @@
             }
         }
         .details-left {
-            flex: 1;
+            flex: 0 0 50%;
             display: flex;
             flex-direction: column;
             align-items: center;
             min-width: 0;
+            gap: 16px;
         }
         .image-gallery {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 16px;
+            gap: 12px;
             width: 100%;
         }
         .image-gallery img {
-            max-width: 100%;
+            width: 100%;
+            max-width: 500px;
             height: auto;
-            border-radius: 12px;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 8px;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid #f0f0f0;
         }
         .image-gallery img:hover {
-            transform: scale(1.02);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            border-color: #069210;
+            box-shadow: 0 4px 12px rgba(6, 146, 16, 0.15);
         }
         .details-right {
-            flex: 1;
+            flex: 0 0 50%;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 24px;
             min-width: 0;
         }
         
@@ -115,11 +118,11 @@
             }
         }
         .item-title {
-            font-size: 2rem;
-            font-weight: 700;
-            color: #069210;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #222;
             margin: 0;
-            line-height: 1.2;
+            line-height: 1.3;
             word-wrap: break-word;
         }
         
@@ -137,29 +140,54 @@
         }
         .user-row {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 12px;
-            cursor: pointer;
+            padding: 16px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #f0f0f0;
             transition: all 0.3s ease;
         }
         
         .user-row img {
-            width: 48px;
-            height: 48px;
+            width: 56px;
+            height: 56px;
             border-radius: 50%;
             object-fit: cover;
-            border: 2px solid #069210;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            flex-shrink: 0;
         }
         
         .user-row .poster-name {
-            font-size: 1.1rem;
+            font-size: 1rem;
             font-weight: 600;
-            color: #069210;
+            color: #222;
+            cursor: pointer;
             transition: color 0.3s ease;
         }
         
-        .user-row:hover .poster-name {
-            color: #037a12;
+        .user-row .poster-name:hover {
+            color: #069210;
+        }
+        
+        .user-info {
+            flex: 1;
+        }
+        
+        .program-course {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .seller-rating {
+            font-size: 0.9rem;
+            margin-top: 8px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 4px;
         }
         
         /* Responsive adjustments for user-row */
@@ -178,36 +206,26 @@
             }
         }
         .price-box {
-            background: linear-gradient(135deg, #069210, #037a12);
-            color: white;
-            padding: 24px;
-            border-radius: 20px;
-            text-align: center;
-            margin: 20px 0;
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+            margin: 0;
             transition: all 0.3s ease;
-            box-shadow: 0 8px 24px rgba(6, 146, 16, 0.2);
-            border: 2px solid rgba(255, 255, 255, 0.1);
-        }
-        
-        .price-box:hover {
-            background: linear-gradient(135deg, #037a12, #025a0e);
-            transform: translateY(-3px);
-            box-shadow: 0 12px 32px rgba(6, 146, 16, 0.3);
-            border-color: rgba(255, 255, 255, 0.2);
         }
         
         .price-display {
-            font-size: 2.5rem;
-            font-weight: 800;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #048111;
             margin-bottom: 8px;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            letter-spacing: -0.5px;
         }
         
         .price-box .posted-time {
-            font-size: 1rem;
-            opacity: 0.95;
-            font-weight: 500;
+            font-size: 0.85rem;
+            color: #999;
+            font-weight: 400;
             margin-top: 8px;
         }
         
@@ -238,22 +256,25 @@
         }
         .meta-table {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            background: #f8f8f8;
+            grid-template-columns: 120px 1fr;
+            gap: 16px 12px;
+            background: #f9f9f9;
             padding: 20px;
-            border-radius: 15px;
-            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            border: 1px solid #f0f0f0;
         }
         
-        .meta-table span:first-child {
-            font-weight: 600;
-            color: #555;
+        .meta-table span:nth-child(odd) {
+            font-weight: 500;
+            color: #666;
+            font-size: 0.95rem;
         }
         
         .meta-table span:nth-child(even) {
-            color: #333;
-            text-align: right;
+            color: #222;
+            font-weight: 400;
+            text-align: left;
+            word-break: break-word;
         }
         
         /* Responsive adjustments for meta-table */
@@ -287,33 +308,32 @@
             display: flex;
             gap: 12px;
             flex-wrap: wrap;
-            justify-content: center;
+            justify-content: flex-start;
             margin-top: 20px;
         }
         
         .action-buttons button {
             padding: 12px 24px;
             border: none;
-            border-radius: 12px;
+            border-radius: 6px;
             font-size: 0.95rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
             background: #069210;
             color: white;
-            min-width: 120px;
+            flex: 1;
         }
         
         .action-buttons button:hover:not(:disabled) {
             background: #037a12;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 16px rgba(6, 146, 16, 0.3);
+            box-shadow: 0 4px 12px rgba(6, 146, 16, 0.3);
         }
         
         .action-buttons button:disabled {
-            background: #ccc;
+            background: #e0e0e0;
+            color: #999;
             cursor: not-allowed;
-            transform: none;
         }
         
         /* Responsive adjustments for action-buttons */
@@ -339,20 +359,22 @@
             position: fixed;
             top: 20px;
             left: 20px;
-            background: #069210;
-            color: white;
-            padding: 12px 20px;
-            border-radius: 12px;
+            background: white;
+            color: #069210;
+            padding: 10px 16px;
+            border-radius: 6px;
             text-decoration: none;
             font-weight: 600;
             transition: all 0.3s ease;
             z-index: 100;
-            box-shadow: 0 4px 12px rgba(6, 146, 16, 0.3);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+            border: 1px solid #e0e0e0;
+            font-size: 0.95rem;
         }
         .back-button:hover {
-            background: #037a12;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 16px rgba(6, 146, 16, 0.4);
+            background: #f5f5f5;
+            border-color: #069210;
+            box-shadow: 0 4px 12px rgba(6, 146, 16, 0.15);
         }
         .back-button.disabled-during-zoom {
             opacity: 0.45;
@@ -363,43 +385,48 @@
         .carousel-container {
             position: relative;
             width: 100%;
-            max-width: 500px;
+            max-width: 100%;
             margin: 0 auto;
         }
         .carousel-image {
             width: 100%;
             height: auto;
-            border-radius: 12px;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 8px;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid #f0f0f0;
+        }
+        .carousel-image:hover {
+            border-color: #069210;
         }
         .carousel-arrow {
             position: absolute;
             top: 50%;
             transform: translateY(-50%);
-            background: rgba(6, 146, 16, 0.8);
+            background: rgba(0, 0, 0, 0.4);
             color: white;
             border: none;
-            width: 40px;
-            height: 40px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             cursor: pointer;
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             display: flex;
             align-items: center;
             justify-content: center;
             transition: all 0.3s ease;
+            z-index: 10;
         }
         .carousel-arrow:hover {
-            background: rgba(6, 146, 16, 1);
-            transform: translateY(-50%) scale(1.1);
+            background: rgba(0, 0, 0, 0.6);
         }
         .carousel-arrow.left {
-            left: 10px;
+            left: 8px;
         }
         .carousel-arrow.right {
-            right: 10px;
+            right: 8px;
         }
         .modal-arrow {
             position: absolute;
@@ -510,19 +537,20 @@
         .carousel-thumbs {
             display: flex;
             gap: 8px;
-            justify-content: center;
+            justify-content: flex-start;
             margin-top: 12px;
             flex-wrap: wrap;
+            width: 100%;
         }
         .carousel-thumbs img {
-            width: 60px;
-            height: 60px;
+            width: 70px;
+            height: 70px;
             object-fit: cover;
-            border-radius: 8px;
+            border-radius: 6px;
             cursor: pointer;
-            opacity: 0.6;
+            opacity: 0.7;
             transition: all 0.3s ease;
-            border: 2px solid transparent;
+            border: 2px solid #e0e0e0;
         }
         .carousel-thumbs img.selected {
             opacity: 1;
@@ -530,6 +558,32 @@
         }
         .carousel-thumbs img:hover {
             opacity: 1;
+            border-color: #069210;
+        }
+        .video-thumbnail-wrapper {
+            position: relative;
+            width: 70px;
+            height: 70px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .video-thumbnail-wrapper.selected {
+            opacity: 1;
+            border-color: #069210;
+        }
+        .video-thumbnail-wrapper:hover {
+            opacity: 1;
+            border-color: #069210;
+        }
+        .video-thumbnail-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         /* Success/Error Messages */
@@ -632,6 +686,8 @@
                 stud_lname,
                 stud_school,
                 stud_picture,
+                stud_program,
+                stud_course,
                 user_id
             )
         `)
@@ -709,9 +765,20 @@
     console.log('item.buyer_id:', item.buyer_id);
 
     const photosHtml = item.photos
-        .map(photo => `
-            <img src="${photo}" alt="${item.item_name}" onclick="zoomImage(this)">
-        `)
+        .map(photo => {
+            // Detect if URL is a video based on file extension
+            const isVideo = /\.(mp4|webm|mov|avi)$/i.test(photo);
+            
+            if (isVideo) {
+                return `
+                    <video src="${photo}" controls preload="metadata" style="max-width: 100%; max-height: 500px; width: auto; height: auto; border-radius: 8px; object-fit: contain; background-color: #000; cursor: pointer;" onclick="zoomImage(this)"></video>
+                `;
+            } else {
+                return `
+                    <img src="${photo}" alt="${item.item_name}" onclick="zoomImage(this)">
+                `;
+            }
+        })
         .join('');
 
     // Determine price display based on price type
@@ -729,19 +796,81 @@
     // Check if the logged-in user is the owner of the item
     const isOwner = loggedInStudId && item.student && (String(loggedInStudId) === String(item.student.stud_id));
 
+    // Fetch seller ratings
+    const sellerRatings = await fetchSellerRatings();
+    const sellerId = item.student.stud_id;
+    const ratingObj = sellerRatings[sellerId] || { avg: 0, count: 0 };
+    const avgRating = ratingObj.avg || 0;
+    const ratingCount = ratingObj.count || 0;
+    const starIcons = generateStarIcons(avgRating);
+    const avgRatingDisplay = avgRating ? avgRating.toFixed(1) : '0.0';
+    const ratingDisplay = ratingCount > 0 ? `${starIcons} ${avgRatingDisplay} (${ratingCount})` : 'No ratings yet';
+
+    // Compute program-course label
+    const program = (item.student && item.student.stud_program) ? (item.student.stud_program || '') : '';
+    const courseFull = (item.student && item.student.stud_course) ? (item.student.stud_course || '') : '';
+    let courseCode = '';
+    if (courseFull && courseAbbrevMap[courseFull]) {
+      courseCode = courseAbbrevMap[courseFull];
+    } else if (courseFull) {
+      // fallback: take capitalized initials of main words
+      const stopwords = new Set(['of','in','major','and','the','for','with','program','certificate']);
+      const words = courseFull.split(/[^A-Za-z0-9]+/).filter(w => w && !stopwords.has(w.toLowerCase()));
+      courseCode = words.map(w => w[0].toUpperCase()).join('');
+    }
+    const progNorm = program ? String(program).trim().toUpperCase() : '';
+    const programCourseLabel = progNorm ? (courseCode ? `${progNorm}-${courseCode}` : progNorm) : (courseCode || '');
+
+    // Format item status for display
+    const itemStatusMap = {
+      'available': 'Available',
+      'reserved': 'Reserved',
+      'completed': 'Completed',
+      'cancelled': 'Cancelled',
+      'sold': 'Sold',
+      'in transaction': 'In Transaction'
+    };
+    const displayStatus = itemStatusMap[item.item_status] || item.item_status || 'Unknown';
+
     container.innerHTML = `
         <div class="details-left">
             <div class="carousel-container">
                 <button class="carousel-arrow left" style="display: ${item.photos && item.photos.length > 1 ? 'flex' : 'none'}">&#8592;</button>
-                <img class="carousel-image" src="${item.photos && item.photos[0] ? item.photos[0] : 'Homepage_images/circle-user.png'}" alt="${item.item_name}">
+                <div class="carousel-media-wrapper" style="flex: 1; display: flex; align-items: center; justify-content: center;">
+                    ${
+                        item.photos && item.photos[0] 
+                            ? (() => {
+                                const isVideo = /\.(mp4|webm|mov|avi)$/i.test(item.photos[0]);
+                                if (isVideo) {
+                                    return `<video class="carousel-image" src="${item.photos[0]}" controls style="max-width: 100%; max-height: 500px; width: auto; height: auto; border-radius: 8px; object-fit: contain; background-color: #000;"></video>`;
+                                } else {
+                                    return `<img class="carousel-image" src="${item.photos[0]}" alt="${item.item_name}" style="max-width: 100%; max-height: 500px; width: auto; height: auto; border-radius: 8px; object-fit: contain; cursor: pointer;" onclick="zoomImage(this)">`;
+                                }
+                            })()
+                            : `<img class="carousel-image" src="Homepage_images/circle-user.png" alt="${item.item_name}">`
+                    }
+                </div>
                 <button class="carousel-arrow right" style="display: ${item.photos && item.photos.length > 1 ? 'flex' : 'none'}">&#8594;</button>
             </div>
             <div class="carousel-thumbs">
                 ${
                   item.photos && item.photos.length > 1
-                    ? item.photos.map((photo, index) => `
-                        <img src="${photo}" alt="${item.item_name} thumbnail ${index + 1}" class="${index === 0 ? 'selected' : ''}" data-index="${index}">
-                      `).join('')
+                    ? item.photos.map((photo, index) => {
+                        const isVideo = /\.(mp4|webm|mov|avi)$/i.test(photo);
+                        if (isVideo) {
+                          // For videos, use a video element as thumbnail with data attribute
+                          return `
+                            <div class="video-thumbnail-wrapper" data-index="${index}" data-video-url="${photo}" style="position: relative; width: 70px; height: 70px; cursor: pointer; opacity: 0.7; transition: all 0.3s ease; border: 2px solid #e0e0e0; border-radius: 6px; overflow: hidden; ${index === 0 ? 'opacity: 1; border-color: #069210;' : ''}">
+                              <video style="width: 100%; height: 100%; object-fit: cover; display: block;"></video>
+                              <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 1.5rem; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">▶</div>
+                            </div>
+                          `;
+                        } else {
+                          return `
+                            <img src="${photo}" alt="${item.item_name} thumbnail ${index + 1}" class="${index === 0 ? 'selected' : ''}" data-index="${index}">
+                          `;
+                        }
+                      }).join('')
                     : ''
                 }
             </div>
@@ -773,16 +902,20 @@
                     alt="Profile Picture" 
                     class="poster-profile" 
                     style="cursor: pointer;">
-                <span class="poster-name" style="cursor: pointer;">
-                    ${item.student.stud_fname} ${item.student.stud_lname}
-                </span>
-                <!-- Add rating here if needed -->
+                <div class="user-info">
+                    <span class="poster-name" style="cursor: pointer;">
+                        ${item.student.stud_fname} ${item.student.stud_lname}
+                    </span>
+                    ${programCourseLabel ? `<div class="program-course">${programCourseLabel}</div>` : ''}
+                    <div class="seller-rating">${ratingDisplay}</div>
+                </div>
             </div>
             <div class="price-box">
                 <div class="price-display">${priceDisplay}</div>
                 <div class="posted-time">Posted ${timePosted}</div>
             </div>
             <div class="meta-table">
+                <span>Status</span><span>${displayStatus}</span>
                 <span>Meeting Place</span><span>${item.meeting_place || 'N/A'}</span>
                 <span>Item Type</span><span>${item.item_type || 'N/A'}</span>
                 <span>Condition</span><span>${item.item_condition || 'N/A'}</span>
@@ -824,8 +957,8 @@ document.querySelector('.poster-name').onclick = () => {
     }
 };
 
-// Carousel functionality for multiple photos
-const carouselImage = document.querySelector('.carousel-image');
+// Carousel functionality for multiple photos and videos
+const carouselMediaWrapper = document.querySelector('.carousel-media-wrapper');
 const leftArrow = document.querySelector('.carousel-arrow.left');
 const rightArrow = document.querySelector('.carousel-arrow.right');
 const thumbnails = document.querySelectorAll('.carousel-thumbs img');
@@ -835,9 +968,19 @@ let currentPhotoIndex = 0;
 function updateCarousel(index) {
     if (!item.photos || item.photos.length === 0) return;
     currentPhotoIndex = index;
-    carouselImage.src = item.photos[currentPhotoIndex];
-    carouselImage.alt = `${item.item_name} image ${currentPhotoIndex + 1}`;
-    thumbnails.forEach((thumb, i) => {
+    const mediaUrl = item.photos[currentPhotoIndex];
+    const isVideo = /\.(mp4|webm|mov|avi)$/i.test(mediaUrl);
+    
+    // Replace the media element based on type
+    if (isVideo) {
+        carouselMediaWrapper.innerHTML = `<video class="carousel-image" src="${mediaUrl}" controls style="max-width: 100%; max-height: 500px; width: auto; height: auto; border-radius: 8px; object-fit: contain; background-color: #000;"></video>`;
+    } else {
+        carouselMediaWrapper.innerHTML = `<img class="carousel-image" src="${mediaUrl}" alt="${item.item_name}" style="max-width: 100%; max-height: 500px; width: auto; height: auto; border-radius: 8px; object-fit: contain; cursor: pointer;" onclick="zoomImage(this)">`;
+    }
+    
+    // Update thumbnail selection state (handle both img and video-thumbnail-wrapper)
+    const allThumbnails = document.querySelectorAll('.carousel-thumbs img, .carousel-thumbs .video-thumbnail-wrapper');
+    allThumbnails.forEach((thumb, i) => {
         if (i === currentPhotoIndex) {
             thumb.classList.add('selected');
         } else {
@@ -846,26 +989,61 @@ function updateCarousel(index) {
     });
 }
 
-if (leftArrow && rightArrow && thumbnails.length > 0) {
-    leftArrow.addEventListener('click', () => {
-        currentPhotoIndex = (currentPhotoIndex - 1 + item.photos.length) % item.photos.length;
-        updateCarousel(currentPhotoIndex);
-    });
+if (leftArrow && rightArrow) {
+    const allThumbnails = document.querySelectorAll('.carousel-thumbs img, .carousel-thumbs .video-thumbnail-wrapper');
+    if (allThumbnails.length > 0) {
+        leftArrow.addEventListener('click', () => {
+            currentPhotoIndex = (currentPhotoIndex - 1 + item.photos.length) % item.photos.length;
+            updateCarousel(currentPhotoIndex);
+        });
 
-    rightArrow.addEventListener('click', () => {
-        currentPhotoIndex = (currentPhotoIndex + 1) % item.photos.length;
-        updateCarousel(currentPhotoIndex);
-    });
+        rightArrow.addEventListener('click', () => {
+            currentPhotoIndex = (currentPhotoIndex + 1) % item.photos.length;
+            updateCarousel(currentPhotoIndex);
+        });
 
-    thumbnails.forEach((thumb, index) => {
-        thumb.addEventListener('click', () => {
-            updateCarousel(index);
+        allThumbnails.forEach((thumb, index) => {
+            thumb.addEventListener('click', () => {
+                updateCarousel(index);
+            });
+        });
+    }
+}
+
+// Load first frame of video thumbnails
+function loadVideoThumbnails() {
+    const videoThumbnails = document.querySelectorAll('.video-thumbnail-wrapper');
+    videoThumbnails.forEach((wrapper) => {
+        const videoUrl = wrapper.getAttribute('data-video-url');
+        const videoElement = wrapper.querySelector('video');
+        
+        // Set video source and preload metadata to get first frame
+        videoElement.src = videoUrl;
+        videoElement.preload = 'metadata';
+        
+        // Wait for metadata to load, then capture first frame
+        const onLoadedMetadata = () => {
+            videoElement.currentTime = 0; // Seek to first frame
+            // The video element will display the first frame automatically
+            videoElement.removeEventListener('loadedmetadata', onLoadedMetadata);
+        };
+        
+        videoElement.addEventListener('loadedmetadata', onLoadedMetadata);
+        
+        // Handle errors gracefully
+        videoElement.addEventListener('error', () => {
+            console.error('Error loading video thumbnail:', videoUrl);
         });
     });
 }
 
+// Call this after thumbnails are created
+loadVideoThumbnails();
+
 // Add zoom on main carousel image click with drag detection
-if (carouselImage) {
+// Note: only works for images, not videos
+const carouselImage = document.querySelector('.carousel-image');
+if (carouselImage && carouselImage.tagName === 'IMG') {
     let mouseDownX = 0;
     let mouseDownY = 0;
     let mouseUpX = 0;
@@ -1418,6 +1596,80 @@ function showBanner(message, type = "error") {
 
 }
 
+// Utility functions for seller rating and program display
+const courseAbbrevMap = {
+  'Bachelor of Science in Nursing': 'BSN',
+  'Bachelor of Science in Midwifery': 'BSM',
+  'Bachelor of Science in Accountancy': 'BSAc',
+  'Bachelor of Science in Business Administration Major in Financial Management': 'BSBA-FM',
+  'Bachelor of Science in Business Administration Major in Human Resource Management': 'BSBA-HRM',
+  'Bachelor of Science in Business Administration Major in Marketing Management': 'BSBA-MM',
+  'Bachelor of Science in Customs Administration': 'BSCA',
+  'Bachelor of Science in Computer Science': 'BSCS',
+  'Bachelor of Science in Entertainment and Multimedia Computing': 'BSEMC',
+  'Bachelor of Science in Information Technology': 'BSIT',
+  'Bachelor of Arts in Communication': 'BAC',
+  'Bachelor of Early Childhood Education': 'BECE',
+  'Bachelor of Culture and Arts Education': 'BCAE',
+  'Bachelor of Physical Education': 'BPE',
+  'Bachelor of Elementary Education (General Education)': 'BEED',
+  'Bachelor of Secondary Education major in English': 'BSE-ENG',
+  'Bachelor of Secondary Education major in Filipino': 'BSE-FIL',
+  'Bachelor of Secondary Education major in Mathematics': 'BSE-MATH',
+  'Bachelor of Secondary Education major in Social Studies': 'BSE-SS',
+  'Bachelor of Secondary Education major in Sciences': 'BSE-SCI',
+  'Teacher Certificate Program (TCP)': 'TCP',
+  'Bachelor of Science in Hospitality Management': 'BSHM',
+  'Bachelor of Science in Tourism Management': 'BSTM'
+};
+
+function generateStarIcons(rating) {
+  let starsToShow = 1;
+  if (rating >= 5) {
+    starsToShow = 5;
+  } else if (rating >= 4) {
+    starsToShow = 4;
+  } else if (rating >= 3) {
+    starsToShow = 3;
+  } else if (rating >= 2) {
+    starsToShow = 2;
+  } else if (rating >= 0) {
+    starsToShow = 1;
+  }
+  let starHtml = '';
+  for (let i = 0; i < starsToShow; i++) {
+    starHtml += '<span style="color: #FFD700; font-size: 1.1em; margin-right: 2px;">★</span>';
+  }
+  return starHtml;
+}
+
+async function fetchSellerRatings() {
+  // Get average stars and count for each seller
+  const { data, error } = await supabaseClient
+    .from('feedback')
+    .select('seller_id, stars');
+  if (error) {
+    console.error('Error fetching feedback:', error);
+    return {};
+  }
+  // Aggregate by seller_id
+  const ratings = {};
+  data.forEach(fb => {
+    if (!ratings[fb.seller_id]) {
+      ratings[fb.seller_id] = { total: 0, count: 0 };
+    }
+    ratings[fb.seller_id].total += fb.stars;
+    ratings[fb.seller_id].count += 1;
+  });
+  // Compute average
+  Object.keys(ratings).forEach(sellerId => {
+    ratings[sellerId].avg = ratings[sellerId].count > 0
+      ? ratings[sellerId].total / ratings[sellerId].count
+      : 0;
+  });
+  return ratings;
+}
+
 function redirectToProfile(studId) {
     if (!studId) {
         console.error('stud_id is undefined');
@@ -1697,13 +1949,74 @@ function zoomImage(imgElement) {
                     console.log('Real-time item update received:', payload);
                     fetchItemDetails();
 
-                    // New logic: if item status changed to "sold", notify users who clicked "Notify Me"
+                    // Notify users who clicked "Notify Me" when item is sold or cancelled
                     const newStatus = payload.new.item_status;
                     const oldStatus = payload.old.item_status;
-                    if ((oldStatus === 'reserved' || oldStatus === 'requested') && newStatus === 'sold') {
-                        // Removed notification insertion logic here to avoid duplicate or failed insertions
-                        // The backend API handles notification insertion on item status update
-                        console.log('Item status changed to sold, notifications handled by backend.');
+                    const itemName = payload.new.item_name;
+
+                    if ((newStatus === 'sold' || newStatus === 'cancelled') && (oldStatus !== newStatus)) {
+                        try {
+                            // Fetch all users who have 'cart' transactions for this item (they clicked "Notify Me")
+                            const { data: notifyUsers, error: notifyError } = await supabaseClient
+                                .from('transactions')
+                                .select('buyer_id, buyer_uuid')
+                                .eq('item_uuid', itemId)
+                                .eq('status', 'cart');
+
+                            if (notifyError) {
+                                console.error('Error fetching notify users:', notifyError);
+                                return;
+                            }
+
+                            if (!notifyUsers || notifyUsers.length === 0) {
+                                console.log('No users to notify for item:', itemId);
+                                return;
+                            }
+
+                            // Fetch seller information
+                            const { data: seller, error: sellerError } = await supabaseClient
+                                .from('student')
+                                .select('stud_id, stud_picture')
+                                .eq('stud_id', payload.new.stud_id)
+                                .single();
+
+                            if (sellerError || !seller) {
+                                console.error('Error fetching seller info:', sellerError);
+                                return;
+                            }
+
+                            // Create notifications for each user
+                            const notificationContent = newStatus === 'sold' 
+                                ? `the ${itemName} is already sold` 
+                                : `the ${itemName} has been cancelled`;
+
+                            const notificationType = newStatus === 'sold' ? 'item_sold' : 'cancel_trans';
+                            const profileImage = seller.stud_picture || 'Homepage_images/circle-user.png';
+
+                            const notificationsToInsert = notifyUsers.map(user => ({
+                                receiver_id: user.buyer_id,
+                                receiver_uuid: user.buyer_uuid,
+                                sender_id: payload.new.stud_id,
+                                sender_uuid: payload.new.student?.user_id || null,
+                                type: notificationType,
+                                content: notificationContent,
+                                item_uuid: itemId,
+                                is_read: false,
+                                profile_image: profileImage
+                            }));
+
+                            const { error: insertError } = await supabaseClient
+                                .from('notification')
+                                .insert(notificationsToInsert);
+
+                            if (insertError) {
+                                console.error('Error inserting notifications:', insertError);
+                            } else {
+                                console.log(`Notifications sent to ${notifyUsers.length} users for item status change to: ${newStatus}`);
+                            }
+                        } catch (err) {
+                            console.error('Unexpected error sending notifications:', err);
+                        }
                     }
                 })
                 .subscribe();

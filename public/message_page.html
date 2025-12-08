@@ -933,9 +933,12 @@ let sellerId = null; // Declare sellerId globally
                 console.error('Error inserting notification:', notificationError);
             } else {
                 console.log('Notification inserted:', newNotification);
-                // Send message to parent window to update notification badge
+                // Send message to parent window to update notification badge (include sender_id to prevent self-notification)
                 if (window.parent !== window) {
-                    window.parent.postMessage({ type: 'newNotificationCreated' }, '*');
+                    window.parent.postMessage({ 
+                        type: 'newNotificationCreated',
+                        sender_id: loggedInStudId
+                    }, '*');
                 }
             }
 

@@ -1,5 +1,3 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-
 // Secure configuration - gets credentials from server API
 let supabase = null;
 
@@ -11,7 +9,20 @@ async function initializeSupabase() {
         }
         
         const config = await response.json();
-        supabase = createClient(config.supabaseUrl, config.supabaseKey);
+        
+        // Check if Supabase is loaded, if not wait for it
+        if (typeof window.supabase === 'undefined') {
+            await new Promise((resolve) => {
+                const checkInterval = setInterval(() => {
+                    if (typeof window.supabase !== 'undefined') {
+                        clearInterval(checkInterval);
+                        resolve();
+                    }
+                }, 100);
+            });
+        }
+        
+        supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
         return supabase;
     } catch (error) {
         console.error('Error initializing Supabase:', error);

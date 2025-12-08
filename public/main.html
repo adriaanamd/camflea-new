@@ -530,6 +530,33 @@
             transition: all 0.3s ease;
         }
 
+        /* Orange ribbon/banner for item cards */
+        .item-card .item-ribbon {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 0;
+          height: 0;
+          border-top: 60px solid var(--ribbon-color, #e86c1a);
+          border-right: 60px solid transparent;
+          z-index: 2;
+        }
+        .item-card .item-ribbon-text {
+          position: absolute;
+          top: 8px;
+          left: -8px;
+          width: 90px;
+          transform: rotate(-45deg);
+          color: #fff;
+          font-size: 0.75rem;
+          font-weight: bold;
+          text-align: center;
+          z-index: 3;
+          pointer-events: none;
+          letter-spacing: 0.5px;
+          text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+        }
+
         .item-card:hover {
             background: white;
             transform: translateY(-5px);
@@ -2013,6 +2040,7 @@ async function fetchAndDisplayItems() {
     // Get current filter values
     const condition = document.getElementById('condition-filter').value;
     const school = document.getElementById('school-filter').value;
+    const department = document.getElementById('department-filter').value;
     let priceMin = parseFloat(document.getElementById('price-min').value);
     let priceMax = parseFloat(document.getElementById('price-max').value);
 
@@ -2060,20 +2088,48 @@ async function fetchAndDisplayItems() {
     // If school filter is set, first query student IDs for that school
     let studentIds = null;
     if (school && school !== '') {
-      const { data: students, error: studentError } = await supabaseClient
+      let studentQuery = supabaseClient
         .from('student')
         .select('stud_id')
         .eq('stud_school', school);
 
+      // If department filter is also set, add it to the query
+      if (department && department !== '') {
+        studentQuery = studentQuery.eq('stud_program', department);
+      }
+
+      const { data: students, error: studentError } = await studentQuery;
+
       if (studentError) {
-        console.error('Error fetching students for school filter:', studentError);
+        console.error('Error fetching students for school/department filter:', studentError);
         if (loader) loader.style.display = 'none'; // Hide loader before return
         return;
       }
 
       studentIds = students.map(s => s.stud_id);
       if (studentIds.length === 0) {
-        // No students found for this school, so no items to show
+        // No students found for this school/department, so no items to show
+        const container = document.getElementById("items-container");
+        container.innerHTML = "<p>No items found matching your filters.</p>";
+        if (loader) loader.style.display = 'none'; // Hide loader before return
+        return;
+      }
+    } else if (department && department !== '') {
+      // If only department filter is set (no school filter), query by department
+      const { data: students, error: studentError } = await supabaseClient
+        .from('student')
+        .select('stud_id')
+        .eq('stud_program', department);
+
+      if (studentError) {
+        console.error('Error fetching students for department filter:', studentError);
+        if (loader) loader.style.display = 'none'; // Hide loader before return
+        return;
+      }
+
+      studentIds = students.map(s => s.stud_id);
+      if (studentIds.length === 0) {
+        // No students found for this department, so no items to show
         const container = document.getElementById("items-container");
         container.innerHTML = "<p>No items found matching your filters.</p>";
         if (loader) loader.style.display = 'none'; // Hide loader before return
@@ -2571,6 +2627,7 @@ async function displayItems(items, container, withHighlight = false, page = 1) {
     const matches = withHighlight ? entry.matches : null;
 
     const photoUrl = item.photos?.[0] || "https://via.placeholder.com/250x200?text=No+Image";
+    const isVideoUrl = /\.(mp4|webm|mov|avi)$/i.test(photoUrl);
     const school = item.student?.stud_school || "No School Found";
     const timePosted = timeAgo(item.created_at);
 
@@ -2699,14 +2756,54 @@ const ratingDisplay = `${starIcons} ${avgRatingDisplay} (${ratingObj.count})`;
     const progNorm = program ? String(program).trim().toUpperCase() : '';
     const programCourseLabel = progNorm ? (courseCode ? `${progNorm}-${courseCode}` : progNorm) : (courseCode || '');
 
+    // Determine department and ribbon color/text using stud_program
+    let department = (item.student && item.student.stud_program) ? item.student.stud_program : (item.stud_program || "");
+    department = department ? department.trim().toUpperCase() : "";
+    
+    // Extract department code (CCS, CBA, CAHS, CHTM, CEAS) from full program name
+    let departmentCode = "";
+    if (department) {
+      // Extract first word or abbreviation as department
+      const parts = department.split(/\s+/);
+      if (parts[0]) {
+        departmentCode = parts[0].toUpperCase();
+      }
+    }
+    
+    let ribbonColor = "#e86c1a"; // Default orange
+    let ribbonText = departmentCode || "Featured";
+    switch (departmentCode) {
+      case "CCS":
+        ribbonColor = "#e86c1a"; // orange
+        break;
+      case "CBA":
+        ribbonColor = "#ffd600"; // yellow
+        break;
+      case "CAHS":
+        ribbonColor = "#e53935"; // red
+        break;
+      case "CHTM":
+        ribbonColor = "#ec407a"; // pink
+        break;
+      case "CEAS":
+        ribbonColor = "#1976d2"; // blue
+        break;
+      default:
+        ribbonColor = "#e86c1a";
+        break;
+    }
     card.innerHTML = `
-      <img src="${photoUrl}" alt="${item.item_name}">
+      <div class="item-ribbon" style="--ribbon-color: ${ribbonColor};"></div>
+      <div class="item-ribbon-text">${ribbonText}</div>
+      ${isVideoUrl ? `<div style="position: relative; width: 100%; height: 160px; border-radius: 10px; overflow: hidden; margin-bottom: 12px;"><video src="${photoUrl}" preload="metadata" style="width: 100%; height: 100%; object-fit: cover;"></video><div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 3rem; color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.5); pointer-events: none;">▶</div></div>` : `<img src="${photoUrl}" alt="${item.item_name}">`}
       <h3>${highlightedName}</h3>
       <div class="price-time">
           <span class="price">${priceDisplay}</span>
-          <span class="time-ago">${timePosted}</span>
       </div>
-      <div class="condition">${highlightedCondition}</div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <div class="condition">${highlightedCondition}</div>
+          <span style="font-size: 0.8rem; color: #666;">${timePosted}</span>
+      </div>
       <div class="rating-status">
           <span class="rating">${ratingDisplay}</span>
           <span class="status" style="color: ${item.item_status === 'available' ? 'green' : item.item_status === 'reserved' ? 'orange' : 'gray'}; font-weight: bold;">
@@ -2872,14 +2969,31 @@ const ratingDisplay = `${starIcons} ${avgRatingDisplay} (${ratingObj.count})`;
             </div>
            </div>
 
+           <div class="mb-4">
+            <label>Department</label>
+             <div class="custom-select-wrapper">
+               <div class="select-styled" id="department-filter-styled"></div>
+             <i class="fas fa-chevron-down"></i>               <select id="department-filter" class="hidden-select">
+                <option value="">All Departments</option>
+                <option value="CCS">CCS</option>
+                <option value="CBA">CBA</option>
+                <option value="CAHS">CAHS</option>
+                <option value="CEAS">CEAS</option>
+                <option value="CHTM">CHTM</option>
+              </select>
+            </div>
+           </div>
+
 
               <script>
-              // Persist and restore search input and filter selections including school filter
+              // Persist and restore search input and filter selections including school and department filters
               document.addEventListener("DOMContentLoaded", () => {
                 const userSchool = localStorage.getItem("userSchool");
                 const searchInput = document.querySelector(".search-bar input");
                 const schoolFilter = document.getElementById("school-filter");
                 const schoolFilterStyled = document.getElementById("school-filter-styled");
+                const departmentFilter = document.getElementById("department-filter");
+                const departmentFilterStyled = document.getElementById("department-filter-styled");
                 const conditionFilter = document.getElementById("condition-filter");
                 const priceMinInput = document.getElementById("price-min");
                 const priceMaxInput = document.getElementById("price-max");
@@ -2893,6 +3007,7 @@ const ratingDisplay = `${starIcons} ${avgRatingDisplay} (${ratingObj.count})`;
       
                 // Restore saved filters from localStorage or use defaults
                 const savedSchool = localStorage.getItem("filter_school");
+                const savedDepartment = localStorage.getItem("filter_department");
                 const savedCondition = localStorage.getItem("filter_condition");
                 const savedPriceMin = localStorage.getItem("filter_price_min");
                 const savedPriceMax = localStorage.getItem("filter_price_max");
@@ -2909,6 +3024,18 @@ const ratingDisplay = `${starIcons} ${avgRatingDisplay} (${ratingObj.count})`;
                 if (schoolFilterStyled) {
                   const selectedOption = schoolFilter.options[schoolFilter.selectedIndex];
                   schoolFilterStyled.textContent = selectedOption ? selectedOption.textContent : "All Schools";
+                }
+      
+                // Restore department filter
+                if (savedDepartment !== null) {
+                  departmentFilter.value = savedDepartment;
+                } else {
+                  departmentFilter.value = "";
+                }
+                // Update the styled div text to match the selected department filter option
+                if (departmentFilterStyled) {
+                  const selectedOption = departmentFilter.options[departmentFilter.selectedIndex];
+                  departmentFilterStyled.textContent = selectedOption ? selectedOption.textContent : "All Departments";
                 }
       
                 if (savedCondition) {
@@ -2942,6 +3069,11 @@ const ratingDisplay = `${starIcons} ${avgRatingDisplay} (${ratingObj.count})`;
               // Save filter changes to localStorage
               schoolFilter.addEventListener("change", () => {
                 localStorage.setItem("filter_school", schoolFilter.value);
+                fetchAndDisplayItems();
+              });
+      
+              departmentFilter.addEventListener("change", () => {
+                localStorage.setItem("filter_department", departmentFilter.value);
                 fetchAndDisplayItems();
               });
       
@@ -3407,6 +3539,9 @@ function closeConversationPanel() {
 let notificationPanelIsOpen = false;
 let newItemNotificationCount = parseInt(localStorage.getItem('notificationCounter') || '0'); // Track count of new item notifications, persist to localStorage
 
+// Mark this window as the primary notification hub so other pages/iframes don't duplicate listeners
+window.notificationHubActive = true;
+
 // Function to fetch current unread notifications count from server (all types)
 async function fetchUnreadNotificationsCount() {
     const accessToken = localStorage.getItem('access_token');
@@ -3430,10 +3565,16 @@ async function fetchUnreadNotificationsCount() {
         }
         const data = await response.json();
         let count = 0;
+        const loggedInStudId = localStorage.getItem('stud_id');
         if (data && data.notifications) {
-            // Count all unread notifications (not just 'new item')
+            // Count all unread notifications EXCEPT message notifications from the current user
             for (const notif of data.notifications) {
                 if (notif.is_read === false) {
+                    // Skip message notifications where sender is the current user (they shouldn't notify themselves)
+                    if (notif.type === 'message' && notif.sender_id && loggedInStudId && notif.sender_id == loggedInStudId) {
+                        console.log('Skipping message notification from current user (sender_id:', notif.sender_id, 'logged_in:', loggedInStudId, ')');
+                        continue;
+                    }
                     count += 1;
                 }
             }
@@ -4050,6 +4191,17 @@ window.openFeedbackPopup = function(itemId, sellerId) {
       } else if (event.data.type === 'newNotificationCreated') {
         // A new notification was created (e.g., from message_page.html or notification.html)
         console.log('New notification created, updating badge and playing sound');
+        
+        // Don't show badge/sound for notifications from the current user (sender shouldn't notify themselves)
+        const senderId = event.data.sender_id;
+        const loggedInStudId = localStorage.getItem('stud_id');
+        
+        // Convert both to strings for comparison to handle type mismatches (number vs string)
+        if (senderId && loggedInStudId && String(senderId) === String(loggedInStudId)) {
+          console.log('Skipping badge/sound for notification from current user (sender_id:', senderId, 'logged_in:', loggedInStudId, ')');
+          return;
+        }
+        
         // Clear the "marked as read" flag since a new notification has been created
         localStorage.removeItem('notificationsMarkedAsRead');
         // Increment notification counter and update badge
@@ -4091,7 +4243,7 @@ window.openFeedbackPopup = function(itemId, sellerId) {
   </script>
 
   <script>
-    // Add event listener for Clear Filters button
+      // Add event listener for Clear Filters button
 document.getElementById('clear-filters-btn').addEventListener('click', () => {
   // Do NOT clear search input or currentSearchQuery to preserve searched item
 
@@ -4119,6 +4271,21 @@ document.getElementById('clear-filters-btn').addEventListener('click', () => {
   if (schoolFilter) {
     schoolFilter.value = '';
     localStorage.removeItem('filter_school');
+    const schoolFilterStyled = document.getElementById('school-filter-styled');
+    if (schoolFilterStyled) {
+      schoolFilterStyled.textContent = 'All Schools';
+    }
+  }
+
+  // Clear department filter
+  const departmentFilter = document.getElementById('department-filter');
+  if (departmentFilter) {
+    departmentFilter.value = '';
+    localStorage.removeItem('filter_department');
+    const departmentFilterStyled = document.getElementById('department-filter-styled');
+    if (departmentFilterStyled) {
+      departmentFilterStyled.textContent = 'All Departments';
+    }
   }
 
   // Clear item type checkboxes

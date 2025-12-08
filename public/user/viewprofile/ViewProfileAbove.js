@@ -59,6 +59,38 @@ function updateProgramOnChange() {
     updateProgramLogo(program);
 }
 
+// Strip ordinal suffix for display-only use (keeps stored value intact)
+function stripOrdinalSuffix(value) {
+    if (!value) return '';
+    return value.toString().replace(/\s*(st|nd|rd|th)$/i, '');
+}
+
+function setYearLevelPlainDisplay() {
+    const yearLevelEdit = document.getElementById('yearLevelEdit');
+    if (!yearLevelEdit) return;
+    Array.from(yearLevelEdit.options).forEach(opt => {
+        if (!opt.dataset.originalText) opt.dataset.originalText = opt.textContent;
+        opt.textContent = stripOrdinalSuffix(opt.dataset.originalText);
+    });
+    // Preserve current selection
+    const currentValue = yearLevelEdit.value;
+    if (currentValue) yearLevelEdit.value = currentValue;
+}
+
+function restoreYearLevelDisplayText() {
+    const yearLevelEdit = document.getElementById('yearLevelEdit');
+    if (!yearLevelEdit) return;
+    Array.from(yearLevelEdit.options).forEach(opt => {
+        if (opt.dataset.originalText) {
+            opt.textContent = opt.dataset.originalText;
+        }
+    });
+}
+
+function handleYearLevelChangePlain() {
+    setYearLevelPlainDisplay();
+}
+
 function enableEditing() {
     const container = document.querySelector('.bio-container');
     const display = document.getElementById('bioDisplay');
@@ -114,6 +146,9 @@ function enableDetailsEditing() {
     yearLevelEdit.value = yearLevelDisplay.textContent.trim();
     courseEdit.value = courseDisplay.textContent.trim();
     
+    // Ensure edit dropdown shows plain numbers while selected
+    setYearLevelPlainDisplay();
+    
     // Hide display elements and show edit fields
     ageDisplay.style.display = 'none';
     yearLevelDisplay.style.display = 'none';
@@ -128,8 +163,9 @@ function enableDetailsEditing() {
     saveButton.classList.remove('hidden');
     cancelButton.classList.remove('hidden');
     
-    // Add event listener for course change to update department
+    // Add event listeners
     courseEdit.addEventListener('change', updateProgramOnChange);
+    yearLevelEdit.addEventListener('change', handleYearLevelChangePlain);
 }
 
 function saveDetails() {
@@ -189,8 +225,10 @@ function saveDetails() {
     saveButton.classList.add('hidden');
     cancelButton.classList.add('hidden');
     
-    // Remove the event listener since we're exiting edit mode
+    // Remove event listeners and restore dropdown text
     courseEdit.removeEventListener('change', updateProgramOnChange);
+    yearLevelEdit.removeEventListener('change', handleYearLevelChangePlain);
+    restoreYearLevelDisplayText();
     
     // Save to database with the calculated program
     window.saveDetailsToDatabase(age, yearLevelEdit.value, courseEdit.value, program);
@@ -225,6 +263,11 @@ function cancelDetailsEditing() {
     editButton.classList.remove('hidden');
     saveButton.classList.add('hidden');
     cancelButton.classList.add('hidden');
+
+    // Cleanup listeners and restore original dropdown text
+    courseEdit.removeEventListener('change', updateProgramOnChange);
+    yearLevelEdit.removeEventListener('change', handleYearLevelChangePlain);
+    restoreYearLevelDisplayText();
 }
 
 

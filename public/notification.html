@@ -267,10 +267,10 @@ if (notification.type === 'cancel_trans') {
     textDiv.textContent = notification.content || '';
     contentDiv.appendChild(textDiv);
 } else if (notification.type === 'item_sold') {
-    textDiv.textContent = notification.content ? `the ${notification.content} is already sold` : 'An item you requested notification for has been sold.';
+    textDiv.textContent = notification.content || 'An item you requested notification for has been sold.';
     contentDiv.appendChild(textDiv);
 } else if (notification.type === 'item_available') {
-    textDiv.textContent = notification.content ? `the ${notification.content} is now available. Please check it out` : 'An item you requested notification for is now available.';
+    textDiv.textContent = notification.content || 'An item you requested notification for is now available.';
     contentDiv.appendChild(textDiv);
 } else if (notification.type === 'admin_item_removal') {
     textDiv.textContent = notification.content || 'An item has been removed by the admin.';
@@ -407,24 +407,38 @@ else {
                         },
                     async (payload) => {
                         console.log('New notification received:', payload);
-                        try {
-                            const audioEl = document.getElementById('notifSound');
-                            if (audioEl) {
+                        const newNotification = payload.new;
+                        
+                        // Don't play sound for notifications from the current user (sender shouldn't notify themselves)
+                        const senderIdFromNotif = newNotification && newNotification.sender_id;
+                        if (senderIdFromNotif === loggedInStudId) {
+                            console.log('Skipping notification sound for message from current user (sender_id:', senderIdFromNotif, 'logged_in:', loggedInStudId, ')');
+                        } else {
+                            // If inside iframe, do not play to avoid double sounds; parent will handle via newNotificationCreated
+                            const inIframe = window.parent && window.parent !== window;
+                            if (inIframe) {
+                                console.log('Skipping iframe audio; parent handles notification sound');
+                            } else {
                                 try {
-                                    audioEl.currentTime = 0;
-                                    const playPromise = audioEl.play();
-                                    if (playPromise && typeof playPromise.catch === 'function') {
-                                        playPromise.catch(err => {
-                                            // Playback was likely prevented by browser autoplay policy
-                                            console.warn('Notification audio play was blocked:', err);
-                                        });
+                                    const audioEl = document.getElementById('notifSound');
+                                    if (audioEl) {
+                                        try {
+                                            audioEl.currentTime = 0;
+                                            const playPromise = audioEl.play();
+                                            if (playPromise && typeof playPromise.catch === 'function') {
+                                                playPromise.catch(err => {
+                                                    // Playback was likely prevented by browser autoplay policy
+                                                    console.warn('Notification audio play was blocked:', err);
+                                                });
+                                            }
+                                        } catch (err) {
+                                            console.warn('Error attempting to play notification audio:', err);
+                                        }
                                     }
                                 } catch (err) {
-                                    console.warn('Error attempting to play notification audio:', err);
+                                    console.warn('Unexpected error when handling notification sound:', err);
                                 }
                             }
-                        } catch (err) {
-                            console.warn('Unexpected error when handling notification sound:', err);
                         }
                         // NOTE: Notification counter and sound are now handled by main.html realtime subscription
                         // to avoid duplicates and ensure it works across all pages
@@ -471,9 +485,12 @@ else {
                     */
                     await loadNotifications();
                     
-                    // Send message to parent window to update notification badge
+                    // Send message to parent window to update notification badge (pass sender_id from new notification)
                     if (window.parent !== window) {
-                        window.parent.postMessage({ type: 'newNotificationCreated' }, '*');
+                        window.parent.postMessage({ 
+                            type: 'newNotificationCreated',
+                            sender_id: newNotification ? newNotification.sender_id : null
+                        }, '*');
                     }
                 }, 300);
                     }
@@ -630,7 +647,26 @@ else {
                 }
             });
 
-            const filteredNotifications = Object.values(latestNotificationsMap);
+            let filteredNotifications = Object.values(latestNotificationsMap);
+            
+            // For message notifications, keep only one per sender (not duplicates by timestamp)
+            const messageNotificationsByKey = {};
+            const nonMessageNotifications = [];
+            
+            filteredNotifications.forEach(notif => {
+                if (notif.type === 'message') {
+                    const key = notif.sender_id;
+                    // Keep only the latest message notification per sender
+                    if (!messageNotificationsByKey[key] || new Date(notif.created_at) > new Date(messageNotificationsByKey[key].created_at)) {
+                        messageNotificationsByKey[key] = notif;
+                    }
+                } else {
+                    nonMessageNotifications.push(notif);
+                }
+            });
+            
+            // Combine deduplicated message and non-message notifications
+            filteredNotifications = [...Object.values(messageNotificationsByKey), ...nonMessageNotifications];
             console.log('Total notifications after dedup:', filteredNotifications.length);
             console.log('Deduplication keys:', Object.keys(latestNotificationsMap));
             console.log('=== DEDUPLICATION END ===');

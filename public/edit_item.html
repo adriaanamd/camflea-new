@@ -512,25 +512,43 @@
   existingPhotos = item.photos || [];
   const previewContainer = document.getElementById('image-preview');
   existingPhotos.forEach((photo, index) => {
-      const imgContainer = document.createElement('div');
-      imgContainer.className = 'relative inline-block';
+      const isVideo = /\.(mp4|webm|mov|avi)$/i.test(photo);
+      const mediaContainer = document.createElement('div');
+      mediaContainer.className = 'relative inline-block';
+      mediaContainer.style.position = 'relative';
 
-      const img = document.createElement('img');
-      img.src = photo;
-      img.className = 'w-24 h-24 object-cover rounded border border-gray-300';
+      let mediaElement;
+      if (isVideo) {
+          mediaElement = document.createElement('video');
+          mediaElement.src = photo;
+          mediaElement.className = 'w-24 h-24 object-cover rounded border border-gray-300';
+          // Video badge
+          const videoBadge = document.createElement('div');
+          videoBadge.className = 'absolute top-1 left-1 bg-blue-500 text-white text-xs px-2 py-1 rounded';
+          videoBadge.textContent = '▶ VIDEO';
+          videoBadge.style.pointerEvents = 'none';
+          mediaContainer.appendChild(videoBadge);
+      } else {
+          mediaElement = document.createElement('img');
+          mediaElement.src = photo;
+          mediaElement.className = 'w-24 h-24 object-cover rounded border border-gray-300';
+      }
 
       const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
       deleteButton.className = 'absolute top-0 right-0 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center';
       deleteButton.innerHTML = '&times;';
-      deleteButton.onclick = () => {
-          existingPhotos = existingPhotos.filter(photo => photo !== img.src);
-
-          imgContainer.remove(); // Remove the photo from the preview
+      deleteButton.style.cursor = 'pointer';
+      deleteButton.onclick = (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          existingPhotos = existingPhotos.filter(p => p !== photo);
+          mediaContainer.remove(); // Remove the media from the preview
       };
 
-      imgContainer.appendChild(img);
-      imgContainer.appendChild(deleteButton);
-      previewContainer.appendChild(imgContainer);
+      mediaContainer.appendChild(mediaElement);
+      mediaContainer.appendChild(deleteButton);
+      previewContainer.appendChild(mediaContainer);
   });
 
   document.getElementById('file-upload').addEventListener('change', async function (event) {
@@ -564,25 +582,44 @@
           console.log('Uploaded photo URL:', photoUrl); // Debugging: Log the public URL
 
           existingPhotos.push(photoUrl);
-          // Add the uploaded photo to the preview
-          const imgContainer = document.createElement('div');
-          imgContainer.className = 'relative inline-block';
+          // Add the uploaded photo/video to the preview
+          const isVideo = /\.(mp4|webm|mov|avi)$/i.test(photoUrl);
+          const mediaContainer = document.createElement('div');
+          mediaContainer.className = 'relative inline-block';
+          mediaContainer.style.position = 'relative';
 
-          const img = document.createElement('img');
-          img.src = photoUrl;
-          img.className = 'w-24 h-24 object-cover rounded border border-gray-300';
+          let mediaElement;
+          if (isVideo) {
+              mediaElement = document.createElement('video');
+              mediaElement.src = photoUrl;
+              mediaElement.className = 'w-24 h-24 object-cover rounded border border-gray-300';
+              // Video badge
+              const videoBadge = document.createElement('div');
+              videoBadge.className = 'absolute top-1 left-1 bg-blue-500 text-white text-xs px-2 py-1 rounded';
+              videoBadge.textContent = '▶ VIDEO';
+              videoBadge.style.pointerEvents = 'none';
+              mediaContainer.appendChild(videoBadge);
+          } else {
+              mediaElement = document.createElement('img');
+              mediaElement.src = photoUrl;
+              mediaElement.className = 'w-24 h-24 object-cover rounded border border-gray-300';
+          }
 
           const deleteButton = document.createElement('button');
+          deleteButton.type = 'button';
           deleteButton.className = 'absolute top-0 right-0 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center';
           deleteButton.innerHTML = '&times;';
-          deleteButton.onclick = () => {
+          deleteButton.style.cursor = 'pointer';
+          deleteButton.onclick = (event) => {
+              event.preventDefault();
+              event.stopPropagation();
               existingPhotos = existingPhotos.filter(photo => photo !== photoUrl); // Remove the photo from the array
-              imgContainer.remove(); // Remove the photo from the preview
+              mediaContainer.remove(); // Remove the media from the preview
           };
 
-          imgContainer.appendChild(img);
-          imgContainer.appendChild(deleteButton);
-          previewContainer.appendChild(imgContainer);
+          mediaContainer.appendChild(mediaElement);
+          mediaContainer.appendChild(deleteButton);
+          previewContainer.appendChild(mediaContainer);
       }
   });
   // Set the selected value for the Item Type dropdown

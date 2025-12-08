@@ -97,6 +97,12 @@ console.log('Bio successfully saved to Supabase.');
 // Attach the function to the global window object
 window.saveBioToDatabase = saveBioToDatabase;
 
+// Helper to display year level without ordinal suffix while keeping stored value intact
+function stripOrdinalSuffix(value) {
+    if (!value) return '';
+    return value.toString().replace(/\s*(st|nd|rd|th)$/i, '');
+}
+
 // Function to save profile details to database
 async function saveDetailsToDatabase(age, yearLevel, course, program) {
     const studId = localStorage.getItem('stud_id'); // Get the logged-in user's ID
@@ -241,8 +247,8 @@ if (feedbacks && feedbacks.length > 0) {
     ratingCount = feedbacks.length;
 }
 
-// Update the profile rating display
-const ratingSpan = document.querySelector('.flex.items-center.space-x-2.mt-2 span');
+// Update the profile rating display (use the dedicated rating-text span)
+const ratingSpan = document.querySelector('.rating-text');
 if (ratingSpan) {
     ratingSpan.textContent = `${avgRating.toFixed(1)} (${ratingCount})`;
 }
@@ -442,7 +448,7 @@ if (reservedItems.length === 0) {
             modal.style.display = 'flex';
         });
 
-        sellingContainer.appendChild(itemCard);
+        sellingContainer.insertBefore(itemCard, sellingContainer.firstChild);
         
         // Pass the transaction created_at timestamp from database as the third parameter
         const transactionCreatedAt = itemIdToTransactionCreatedAt[item.item_id];
@@ -472,9 +478,13 @@ if (otherItems.length === 0) {
 
         const itemCard = document.createElement('div');
         itemCard.className = 'item-card';
+        
+        const isVideoUrl = /\.(mp4|webm|mov|avi)$/i.test(photoUrl);
 
         itemCard.innerHTML = `
-            <img src="${photoUrl}" alt="${item.item_name}" loading="lazy">
+            <div style="position: relative; width: 100%; height: 160px; border-radius: 10px; overflow: hidden;">
+                ${isVideoUrl ? `<video src="${photoUrl}" preload="metadata" style="width: 100%; height: 100%; object-fit: cover;"></video><div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2rem; color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.5); pointer-events: none;">▶</div>` : `<img src="${photoUrl}" alt="${item.item_name}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;">`}
+            </div>
             <h3>${item.item_name}</h3>
             <div class="price-time">
                 <span class="price">${priceDisplay}</span>
@@ -516,7 +526,7 @@ if (otherItems.length === 0) {
             modal.style.display = 'flex';
         });
 
-        postedContainer.appendChild(itemCard);
+        postedContainer.insertBefore(itemCard, postedContainer.firstChild);
     });
 }
 
@@ -585,7 +595,7 @@ if (soldItems.length === 0) {
             modal.style.display = 'flex';
         });
 
-        soldContainer.appendChild(itemCard);
+        soldContainer.insertBefore(itemCard, soldContainer.firstChild);
     });
 }
 }
@@ -1288,7 +1298,7 @@ async function renderFeedback() {
     const avgStars = count > 0 ? (totalStars / count) : 0;
 
     // Update average star rating display in profile section
-    const ratingSpan = document.querySelector('.flex.items-center.space-x-2.mt-2 span');
+    const ratingSpan = document.querySelector('.rating-text');
     if (ratingSpan) {
         ratingSpan.textContent = `${avgStars.toFixed(1)} (${count})`;
     }
