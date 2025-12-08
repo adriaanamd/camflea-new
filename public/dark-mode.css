@@ -355,3 +355,112 @@ body.dark-mode img {
 body.dark-mode img:hover {
     opacity: 1;
 }
+
+/* Feedback Section (View_other.html) */
+body.dark-mode .feedback-section {
+    background: #1e1e1e !important;
+    border-color: #333 !important;
+}
+
+body.dark-mode .feedback-list li {
+    border-bottom-color: #333 !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .empty-message {
+    color: #aaa !important;
+}
+
+body.dark-mode .feedback-list .reviewer-name {
+    color: #fff !important;
+}
+
+body.dark-mode .feedback-list .review-date,
+body.dark-mode .feedback-list .review-item {
+    color: #aaa !important;
+}
+
+body.dark-mode .feedback-list .review-text {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .feedback-list .star-rating {
+    color: #fbbf24 !important;
+}
+
+/* Bio Section (View_other.html) */
+body.dark-mode .bio-container {
+    background: #2d2d2d !important;
+    border-color: #444 !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .bio-container:hover {
+    background: #333 !important;
+}
+
+body.dark-mode .bio-outer-container {
+    background: #1e1e1e !important;
+    border-color: #333 !important;
+}
+
+body.dark-mode #bioDisplay {
+    background-color: #2d2d2d !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode #bioDisplay:empty::before {
+    color: #aaa !important;
+}
+
+/* Items Section (View_other.html) */
+body.dark-mode .items-section {
+    background: #1e1e1e !important;
+    border-color: #333 !important;
+}
+
+body.dark-mode .items-section:hover {
+    background: #1e1e1e !important;
+}
+
+body.dark-mode .section-content {
+    background: #1e1e1e !important;
+    color: #e0e0e0 !important;
+}
+
+/* Profile Card */
+body.dark-mode .student-details {
+    background: #1e1e1e !important;
+    border-color: #333 !important;
+}
+
+body.dark-mode .profile-info h2,
+body.dark-mode .profile-info h3 {
+    color: #fff !important;
+}
+
+body.dark-mode .profile-info p,
+body.dark-mode .profile-info span {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .info-item {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .info-item i {
+    color: #069210 !important;
+}
+
+/* Action Buttons */
+body.dark-mode .action-btn {
+    border: 1px solid #444 !important;
+}
+
+body.dark-mode .action-btn.primary {
+    background-color: #069210 !important;
+}
+
+body.dark-mode .action-btn.danger {
+    background-color: #dc2626 !important;
+}

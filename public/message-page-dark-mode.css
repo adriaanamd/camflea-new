@@ -1,0 +1,278 @@
+/* Dark Mode Styles for message_page.html */
+
+body.dark-mode {
+  background: #121212 !important;
+  color: #e0e0e0 !important;
+}
+
+/* Message Container */
+body.dark-mode .message-container {
+  background-color: #1e1e1e !important;
+  border-color: #333 !important;
+}
+
+/* Message Bubbles - Sent Messages */
+body.dark-mode .message.sent {
+  background-color: #069210 !important;
+  color: #fff !important;
+}
+
+/* Message Bubbles - Received Messages */
+body.dark-mode .message.received {
+  background-color: #2d2d2d !important;
+  color: #e0e0e0 !important;
+}
+
+/* Message Text */
+body.dark-mode .message p,
+body.dark-mode .message span {
+  color: inherit !important;
+}
+
+/* Timestamp */
+body.dark-mode .message .timestamp,
+body.dark-mode .message small {
+  opacity: 0.8 !important;
+}
+
+/* Message Input Area */
+body.dark-mode #messageInput,
+body.dark-mode textarea {
+  background-color: #2d2d2d !important;
+  border-color: #444 !important;
+  color: #e0e0e0 !important;
+}
+
+body.dark-mode #messageInput::placeholder,
+body.dark-mode textarea::placeholder {
+  color: #888 !important;
+}
+
+body.dark-mode #messageInput:focus,
+body.dark-mode textarea:focus {
+  border-color: #069210 !important;
+  background-color: #333 !important;
+}
+
+/* Buttons */
+body.dark-mode button:not(.message.sent button):not(.message.received button) {
+  background-color: #2d2d2d !important;
+  border-color: #444 !important;
+  color: #e0e0e0 !important;
+}
+
+body.dark-mode button:hover:not(.message.sent button):not(.message.received button) {
+  background-color: #3d3d3d !important;
+  border-color: #069210 !important;
+}
+
+/* Send Button */
+body.dark-mode #sendMessageBtn,
+body.dark-mode button[type="submit"] {
+  background-color: #069210 !important;
+  color: #fff !important;
+}
+
+body.dark-mode #sendMessageBtn:hover,
+body.dark-mode button[type="submit"]:hover {
+  background-color: #037a12 !important;
+}
+
+/* File Input */
+body.dark-mode #messagePhotos::before {
+  background: #069210 !important;
+  color: #fff !important;
+}
+
+body.dark-mode #messagePhotos:hover::before {
+  background-color: #037a12 !important;
+}
+
+/* Cards & Containers */
+body.dark-mode .card,
+body.dark-mode .container,
+body.dark-mode .panel {
+  background: #252525 !important;
+  border-color: #333 !important;
+  color: #e0e0e0 !important;
+}
+
+/* Headers & Titles */
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode h5,
+body.dark-mode h6 {
+  color: #fff !important;
+}
+
+/* Links */
+body.dark-mode a {
+  color: #069210 !important;
+}
+
+body.dark-mode a:hover {
+  color: #037a12 !important;
+}
+
+/* Item Info Section */
+body.dark-mode .item-info {
+  background-color: #252525 !important;
+  border-color: #333 !important;
+}
+
+body.dark-mode .item-name {
+  color: #fff !important;
+}
+
+body.dark-mode .item-price {
+  color: #069210 !important;
+}
+
+body.dark-mode .item-status {
+  color: #aaa !important;
+}
+
+/* User Info */
+body.dark-mode .user-info,
+body.dark-mode .seller-info {
+  background-color: #252525 !important;
+  border-color: #333 !important;
+}
+
+body.dark-mode .user-name {
+  color: #fff !important;
+}
+
+body.dark-mode .user-details {
+  color: #aaa !important;
+}
+
+/* Images & Videos */
+body.dark-mode .message img,
+body.dark-mode .message video {
+  border: 1px solid #444 !important;
+  opacity: 0.95 !important;
+}
+
+body.dark-mode .message img:hover,
+body.dark-mode .message video:hover {
+  opacity: 1 !important;
+}
+
+/* Emoji Picker/Button */
+body.dark-mode .emoji-picker,
+body.dark-mode #emojiBtn {
+  background-color: #2d2d2d !important;
+  border-color: #444 !important;
+}
+
+body.dark-mode .emoji-picker:hover,
+body.dark-mode #emojiBtn:hover {
+  background-color: #3d3d3d !important;
+}
+
+/* Date Dividers */
+body.dark-mode .date-divider {
+  color: #aaa !important;
+  border-color: #333 !important;
+}
+
+/* Scrollbar */
+body.dark-mode .message-container::-webkit-scrollbar {
+  background-color: #1e1e1e !important;
+}
+
+body.dark-mode .message-container::-webkit-scrollbar-track {
+  background: #1e1e1e !important;
+}
+
+body.dark-mode .message-container::-webkit-scrollbar-thumb {
+  background: #444 !important;
+  border-radius: 4px !important;
+}
+
+body.dark-mode .message-container::-webkit-scrollbar-thumb:hover {
+  background: #555 !important;
+}
+
+/* Message Status */
+body.dark-mode .message-status,
+body.dark-mode .read-receipt {
+  color: #aaa !important;
+}
+
+/* Dividers */
+body.dark-mode hr,
+body.dark-mode .divider {
+  border-color: #333 !important;
+}
+
+/* Back Button */
+body.dark-mode .back-button,
+body.dark-mode .close-button {
+  background-color: #2d2d2d !important;
+  border-color: #444 !important;
+  color: #e0e0e0 !important;
+}
+
+body.dark-mode .back-button:hover,
+body.dark-mode .close-button:hover {
+  background-color: #3d3d3d !important;
+  border-color: #069210 !important;
+}
+
+/* Loading States */
+body.dark-mode .loading,
+body.dark-mode .skeleton {
+  background: #2d2d2d !important;
+}
+
+/* Error Messages */
+body.dark-mode .error-message,
+body.dark-mode .alert-error {
+  background-color: rgba(220, 38, 38, 0.2) !important;
+  color: #f87171 !important;
+  border-color: rgba(220, 38, 38, 0.3) !important;
+}
+
+/* Success Messages */
+body.dark-mode .success-message,
+body.dark-mode .alert-success {
+  background-color: rgba(6, 146, 16, 0.2) !important;
+  color: #069210 !important;
+  border-color: rgba(6, 146, 16, 0.3) !important;
+}
+
+/* Info Header */
+body.dark-mode .info-header {
+  background-color: #1e1e1e !important;
+  border-bottom: 1px solid #333 !important;
+}
+
+/* Message Form */
+body.dark-mode .message-form {
+  background-color: #1e1e1e !important;
+  border-top: 1px solid #333 !important;
+}
+
+/* Attachment Preview */
+body.dark-mode .attachment-preview {
+  background-color: #2d2d2d !important;
+  border-color: #444 !important;
+}
+
+body.dark-mode .attachment-preview:hover {
+  background-color: #3d3d3d !important;
+}
+
+/* Remove Attachment Button */
+body.dark-mode .remove-attachment {
+  background-color: rgba(220, 38, 38, 0.8) !important;
+  color: #fff !important;
+}
+
+body.dark-mode .remove-attachment:hover {
+  background-color: rgba(220, 38, 38, 1) !important;
+}
