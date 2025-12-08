@@ -820,14 +820,15 @@ function startCountdownForCancelButton(itemCard, itemId, startTime) {
     itemCard.countdownInterval = setInterval(updateCountdown, 1000);
 }
 
-// --- Settings and Dark Mode Logic ---
+// --- Settings Modal Logic ---
+// Note: Dark mode logic is now handled by the centralized dark-mode.js
 
 window.openSettingsModal = function () {
     console.log('Opening Settings Modal');
     const modal = document.getElementById('settingsModal');
     if (modal) {
         modal.style.display = 'flex';
-        // Initialize toggle state
+        // Initialize toggle state from centralized dark mode system
         const isDarkMode = localStorage.getItem('darkMode') === 'true';
         const toggle = document.getElementById('darkModeToggle');
         if (toggle) toggle.checked = isDarkMode;
@@ -843,21 +844,10 @@ window.closeSettingsModal = function () {
     }
 }
 
-window.toggleDarkMode = function () {
-    const body = document.body;
-    body.classList.toggle('dark-mode');
-    const isDarkMode = body.classList.contains('dark-mode');
-    localStorage.setItem('darkMode', isDarkMode);
-}
+// Note: toggleDarkMode is now provided by dark-mode.js
 
-// Initialize Dark Mode and Event Listeners
+// Initialize Event Listeners
 document.addEventListener('DOMContentLoaded', () => {
-    // Apply dark mode immediately if saved
-    const isDarkMode = localStorage.getItem('darkMode') === 'true';
-    if (isDarkMode) {
-        document.body.classList.add('dark-mode');
-    }
-
     // Settings Modal Click Outside
     const settingsModal = document.getElementById('settingsModal');
     if (settingsModal) {

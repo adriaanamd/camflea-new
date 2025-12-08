@@ -1,0 +1,357 @@
+/**
+ * Centralized Dark Mode Styles for CamFlea
+ * Apply these styles across all pages (except admin and auth pages)
+ */
+
+/* Base Dark Mode Styles */
+body.dark-mode {
+    background: #121212;
+    color: #e0e0e0;
+}
+
+/* Navigation Elements */
+body.dark-mode .navbar-header,
+body.dark-mode .desktop-navbar,
+body.dark-mode .sidenav,
+body.dark-mode .sidenav-header,
+body.dark-mode header,
+body.dark-mode nav {
+    background-color: #0f3d14 !important; /* Darker green */
+}
+
+body.dark-mode .nav-link {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Cards and Containers */
+body.dark-mode .card,
+body.dark-mode .profile-card,
+body.dark-mode .item-card,
+body.dark-mode .post-card,
+body.dark-mode .conversation-card,
+body.dark-mode .message-card,
+body.dark-mode .notification-card {
+    background: #1e1e1e !important;
+    border-color: #333 !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .card:hover,
+body.dark-mode .item-card:hover,
+body.dark-mode .post-card:hover {
+    background: #2d2d2d !important;
+    border-color: #069210 !important;
+}
+
+/* Sections and Headers */
+body.dark-mode .section,
+body.dark-mode .items-section,
+body.dark-mode .content-section {
+    background: #1e1e1e !important;
+    border-color: #333 !important;
+}
+
+body.dark-mode .section-header,
+body.dark-mode .header {
+    background: #0f3d14 !important;
+    border-bottom-color: #333 !important;
+    color: #e0e0e0 !important;
+}
+
+/* Text Elements */
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode h5,
+body.dark-mode h6 {
+    color: #fff !important;
+}
+
+body.dark-mode p,
+body.dark-mode span,
+body.dark-mode div {
+    color: #e0e0e0;
+}
+
+body.dark-mode .text-gray-900 {
+    color: #f3f3f3 !important;
+}
+
+body.dark-mode .text-gray-800 {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .text-gray-600,
+body.dark-mode .text-gray-500,
+body.dark-mode .text-gray-400 {
+    color: #aaa !important;
+}
+
+body.dark-mode .text-gray-300 {
+    color: #ccc !important;
+}
+
+body.dark-mode .time-ago,
+body.dark-mode .timestamp,
+body.dark-mode .date {
+    color: #aaa !important;
+}
+
+/* Form Elements */
+body.dark-mode input[type="text"],
+body.dark-mode input[type="email"],
+body.dark-mode input[type="password"],
+body.dark-mode input[type="number"],
+body.dark-mode input[type="search"],
+body.dark-mode textarea,
+body.dark-mode select {
+    background-color: #2d2d2d !important;
+    border-color: #444 !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+    color: #888 !important;
+}
+
+body.dark-mode input:focus,
+body.dark-mode textarea:focus,
+body.dark-mode select:focus {
+    border-color: #069210 !important;
+    background-color: #333 !important;
+}
+
+/* Buttons */
+body.dark-mode .btn,
+body.dark-mode button:not(.btn-primary):not(.btn-success):not(.btn-danger) {
+    background-color: #2d2d2d !important;
+    border-color: #444 !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .btn:hover,
+body.dark-mode button:hover:not(.btn-primary):not(.btn-success):not(.btn-danger) {
+    background-color: #3d3d3d !important;
+    border-color: #069210 !important;
+}
+
+/* Modals */
+body.dark-mode .modal,
+body.dark-mode .modal-content,
+body.dark-mode #settingsModal .bg-white,
+body.dark-mode .bg-white.bg-opacity-95 {
+    background-color: #1e1e1e !important;
+    border-color: #333 !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .modal-header {
+    background-color: #0f3d14 !important;
+    border-bottom-color: #333 !important;
+}
+
+body.dark-mode .modal-footer {
+    border-top-color: #333 !important;
+}
+
+/* Backgrounds */
+body.dark-mode .bg-white {
+    background-color: #1e1e1e !important;
+}
+
+body.dark-mode .bg-gray-50,
+body.dark-mode .bg-gray-100 {
+    background-color: #252525 !important;
+}
+
+body.dark-mode .bg-gray-200 {
+    background-color: #333 !important;
+}
+
+body.dark-mode .bg-gray-300 {
+    background-color: #444 !important;
+}
+
+body.dark-mode .bg-blue-50,
+body.dark-mode .bg-blue-100 {
+    background-color: #1a3a52 !important;
+}
+
+body.dark-mode .bg-green-50,
+body.dark-mode .bg-green-100 {
+    background-color: #0f3d14 !important;
+}
+
+/* Borders */
+body.dark-mode .border,
+body.dark-mode .border-gray-200,
+body.dark-mode .border-gray-300 {
+    border-color: #333 !important;
+}
+
+body.dark-mode .border-gray-400 {
+    border-color: #444 !important;
+}
+
+/* Hover Effects */
+body.dark-mode .hover\:bg-gray-50:hover,
+body.dark-mode .hover\:bg-gray-100:hover {
+    background-color: #2d2d2d !important;
+}
+
+body.dark-mode .hover\:bg-black\/5:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Tables */
+body.dark-mode table {
+    background-color: #1e1e1e !important;
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode thead {
+    background-color: #0f3d14 !important;
+}
+
+body.dark-mode tbody tr {
+    border-color: #333 !important;
+}
+
+body.dark-mode tbody tr:hover {
+    background-color: #2d2d2d !important;
+}
+
+/* Specific Components */
+body.dark-mode .bio-container,
+body.dark-mode .detail-item {
+    background: #2d2d2d !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode #bioDisplay,
+body.dark-mode #bioEdit {
+    color: #e0e0e0 !important;
+}
+
+/* Messages and Conversations */
+body.dark-mode .message-bubble {
+    background-color: #2d2d2d !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode .message-bubble.sent {
+    background-color: #0f3d14 !important;
+}
+
+body.dark-mode .conversation-item {
+    background-color: #1e1e1e !important;
+    border-color: #333 !important;
+}
+
+body.dark-mode .conversation-item:hover {
+    background-color: #2d2d2d !important;
+}
+
+/* Notifications */
+body.dark-mode .notification-item {
+    background-color: #1e1e1e !important;
+    border-color: #333 !important;
+}
+
+body.dark-mode .notification-item:hover {
+    background-color: #2d2d2d !important;
+}
+
+body.dark-mode .notification-item.unread {
+    background-color: #1a3a52 !important;
+}
+
+/* Dropdown Menus */
+body.dark-mode .dropdown-menu,
+body.dark-mode .menu {
+    background-color: #1e1e1e !important;
+    border-color: #333 !important;
+}
+
+body.dark-mode .dropdown-item,
+body.dark-mode .menu-item {
+    color: #e0e0e0 !important;
+}
+
+body.dark-mode .dropdown-item:hover,
+body.dark-mode .menu-item:hover {
+    background-color: #2d2d2d !important;
+}
+
+/* Search and Filters */
+body.dark-mode .search-bar,
+body.dark-mode .filter-bar {
+    background-color: #1e1e1e !important;
+    border-color: #333 !important;
+}
+
+/* Dark Mode Toggle Switch */
+body.dark-mode #settingsModal input:checked ~ div {
+    background-color: #069210 !important;
+}
+
+body.dark-mode #settingsModal input:checked ~ div:after {
+    background-color: #fff !important;
+    border-color: #fff !important;
+}
+
+/* Scrollbars */
+body.dark-mode ::-webkit-scrollbar {
+    background-color: #1e1e1e;
+}
+
+body.dark-mode ::-webkit-scrollbar-track {
+    background: #1e1e1e;
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 4px;
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Badges and Tags */
+body.dark-mode .badge,
+body.dark-mode .tag {
+    background-color: #2d2d2d !important;
+    border-color: #444 !important;
+    color: #e0e0e0 !important;
+}
+
+/* Links */
+body.dark-mode a:not(.btn):not(.nav-link) {
+    color: #4a9eff !important;
+}
+
+body.dark-mode a:not(.btn):not(.nav-link):hover {
+    color: #6eb3ff !important;
+}
+
+/* Dividers */
+body.dark-mode hr,
+body.dark-mode .divider {
+    border-color: #333 !important;
+}
+
+/* Images and Media */
+body.dark-mode img {
+    opacity: 0.9;
+}
+
+body.dark-mode img:hover {
+    opacity: 1;
+}
