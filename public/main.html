@@ -50,6 +50,84 @@
       z-index: 9999;
     }
 
+    /* Hamburger Menu Icon */
+    .hamburger-menu {
+      display: none;
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      z-index: 100;
+      padding: 10px;
+    }
+
+    .hamburger-menu:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+    }
+
+    /* Sidenav */
+    .sidenav {
+      height: 100%;
+      width: 0;
+      position: fixed;
+      z-index: 10000;
+      top: 0;
+      left: 0;
+      background-color: #069210;
+      overflow-x: hidden;
+      transition: 0.3s;
+      padding-top: 60px;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .sidenav.open {
+      width: 280px;
+    }
+
+    .sidenav .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 20px;
+    }
+
+    .sidenav .closebtn {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      font-size: 36px;
+      color: white;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .sidenav .closebtn:hover {
+      color: #ddd;
+    }
+
+    /* Overlay */
+    .sidenav-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+    }
+
+    .sidenav-overlay.active {
+      display: block;
+    }
+
     /* .main-content in the navbar (as per user's reference) */
     .main-content {
       position: absolute;
@@ -238,6 +316,22 @@
       margin-right: 12px;
       width: 20px;
       text-align: center;
+    }
+
+    /* Responsive: Below 1400px */
+    @media (max-width: 1399px) {
+      .hamburger-menu {
+        display: block;
+      }
+
+      .profile-section,
+      .notifications-container {
+        display: none !important;
+      }
+
+      .main-content {
+        padding-left: 60px;
+      }
     }
 
     .mr-2 {
@@ -1093,8 +1187,8 @@
         justify-content: center;
         margin-bottom: 5px;
         /* Ensure mobile view is horizontal */
-        display: flex !important;
-        flex-direction: row !important;
+        display: none !important;
+        
         flex-wrap: wrap;
         gap: 8px;
       }
@@ -1153,8 +1247,8 @@
         justify-content: center;
         margin-bottom: 5px;
         /* Ensure mobile view is horizontal */
-        display: flex !important;
-        flex-direction: row !important;
+        display: none !important;
+        
         flex-wrap: wrap;
         gap: 8px;
       }
@@ -1354,8 +1448,8 @@
         justify-content: center;
         margin-bottom: 5px;
         /* Ensure mobile view is horizontal */
-        display: flex !important;
-        flex-direction: row !important;
+        display: none !important;
+        
         flex-wrap: wrap;
         gap: 8px;
       }
@@ -1414,8 +1508,8 @@
         justify-content: center;
         margin-bottom: 5px;
         /* Ensure mobile view is horizontal */
-        display: flex !important;
-        flex-direction: row !important;
+        display: none !important;
+        
         flex-wrap: wrap;
         gap: 8px;
       }
@@ -1754,8 +1848,8 @@
         justify-content: center;
         margin-bottom: 5px;
         /* Ensure mobile view is horizontal */
-        display: flex !important;
-        flex-direction: row !important;
+        display: none !important;
+        
         flex-wrap: wrap;
         gap: 8px;
       }
@@ -1814,8 +1908,8 @@
         justify-content: center;
         margin-bottom: 5px;
         /* Ensure mobile view is horizontal */
-        display: flex !important;
-        flex-direction: row !important;
+        display: none !important;
+        
         flex-wrap: wrap;
         gap: 8px;
       }
@@ -2001,7 +2095,34 @@
     style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); display: flex; justify-content: center; align-items: center; z-index: 9999;">
     <div class="loader-spinner"></div>
   </div>
+  <!-- Sidenav -->
+  <div id="mySidenav" class="sidenav">
+    <button class="closebtn" onclick="closeNav()">&times;</button>
+    <div class="nav-links">
+      <a href="ViewProfile.html" class="link">
+        <i class="fas fa-user"></i>
+        Visit your profile
+      </a>
+      <a href="post_item.html" id="postItemLinkSidenav" class="link">
+        <i class="fas fa-plus-circle"></i>
+        Post Item
+      </a>
+      <a href="#" class="logout" onclick="logoutUser()">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </a>
+    </div>
+  </div>
+
+  <!-- Sidenav Overlay -->
+  <div id="sidenavOverlay" class="sidenav-overlay" onclick="closeNav()"></div>
+
   <div class="navbar">
+    <!-- Hamburger Menu Inside Navbar -->
+    <button class="hamburger-menu" onclick="openNav()">
+      <i class="fas fa-bars"></i>
+    </button>
+
     <!-- Profile Section (Left Side) -->
     <div class="profile-section">
       <a href="ViewProfile.html" class="link">
@@ -3669,6 +3790,21 @@
         // Redirect to login page
         window.location.href = "index.html";
       }
+
+      // Sidenav functions
+      function openNav() {
+        document.getElementById("mySidenav").classList.add("open");
+        document.getElementById("sidenavOverlay").classList.add("active");
+      }
+
+      function closeNav() {
+        document.getElementById("mySidenav").classList.remove("open");
+        document.getElementById("sidenavOverlay").classList.remove("active");
+      }
+
+      // Make functions globally accessible
+      window.openNav = openNav;
+      window.closeNav = closeNav;
     </script>
 
 
@@ -4409,6 +4545,16 @@
   // Open post_item.html in modal iframe when clicking Post Item link
   document.getElementById('postItemLink').addEventListener('click', (event) => {
     event.preventDefault();
+    const modal = document.getElementById('postItemModal');
+    const iframe = document.getElementById('postItemIframe');
+    iframe.src = 'post_item.html';
+    modal.style.display = 'flex';
+  });
+
+  // Open post_item.html in modal iframe when clicking Post Item link in sidenav
+  document.getElementById('postItemLinkSidenav').addEventListener('click', (event) => {
+    event.preventDefault();
+    closeNav(); // Close sidenav first
     const modal = document.getElementById('postItemModal');
     const iframe = document.getElementById('postItemIframe');
     iframe.src = 'post_item.html';

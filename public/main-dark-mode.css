@@ -29,6 +29,50 @@ body.dark-mode #notificationBadge {
   color: #fff !important;
 }
 
+/* Sidenav - Hamburger Menu */
+body.dark-mode .sidenav {
+  background-color: #0f3d14 !important;
+}
+
+body.dark-mode .sidenav .link {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #fff !important;
+}
+
+body.dark-mode .sidenav .link:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+body.dark-mode .sidenav .logout {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.25)) !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  color: #fef2f2 !important;
+}
+
+body.dark-mode .sidenav .logout:hover {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(220, 38, 38, 0.35)) !important;
+  border-color: rgba(239, 68, 68, 0.6) !important;
+  color: #fff !important;
+}
+
+body.dark-mode .sidenav .closebtn {
+  color: #fff !important;
+}
+
+body.dark-mode .hamburger-menu {
+  color: #fff !important;
+}
+
+body.dark-mode .hamburger-menu:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark-mode .sidenav-overlay {
+  background: rgba(0, 0, 0, 0.7) !important;
+}
+
 body.dark-mode .sidebar {
   background-color: #1e1e1e !important;
   border-color: #333 !important;
