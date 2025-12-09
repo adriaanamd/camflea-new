@@ -15,7 +15,7 @@
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             margin: 0;
             padding: 0;
-            background: #d7f3d7;
+            background: #d8f3d8;
             min-height: 100vh;
             color: #333;
             line-height: 1.6;
@@ -24,14 +24,14 @@
         .details-layout {
             display: flex;
             gap: 48px;
-            max-width: 1200px;
+            width: min(1200px, calc(100% - 32px));
             margin: 24px auto;
             background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
             padding: 32px;
             align-items: flex-start;
-            border: 1px solid #e0e0e0;
+            border: 1px solid rgba(0, 0, 0, 0.1);
         }
         
         /* Responsive adjustments for tablets and smaller screens */
@@ -380,10 +380,10 @@
             box-shadow: 0 4px 12px rgba(6, 146, 16, 0.15);
         }
         .back-button.disabled-during-zoom {
-            opacity: 0.45;
-            filter: grayscale(0.2) brightness(0.8);
-            cursor: default;
-            pointer-events: none;
+            opacity: 0.45 !important;
+            filter: grayscale(0.2) brightness(0.8) !important;
+            cursor: default !important;
+            pointer-events: none !important;
         }
         .carousel-container {
             position: relative;
@@ -847,7 +847,7 @@
                                 if (isVideo) {
                                     return `<video class="carousel-image" src="${item.photos[0]}" controls style="max-width: 100%; max-height: 500px; width: auto; height: auto; border-radius: 8px; object-fit: contain; background-color: #000;"></video>`;
                                 } else {
-                                    return `<img class="carousel-image" src="${item.photos[0]}" alt="${item.item_name}" style="max-width: 100%; max-height: 500px; width: auto; height: auto; border-radius: 8px; object-fit: contain; cursor: pointer;" onclick="zoomImage(this)">`;
+                                    return `<img class="carousel-image" src="${item.photos[0]}" alt="${item.item_name}" style="max-width: 100%; max-height: 500px; width: auto; height: auto; border-radius: 8px; object-fit: contain; cursor: pointer;">`;
                                 }
                             })()
                             : `<img class="carousel-image" src="Homepage_images/circle-user.png" alt="${item.item_name}">`
@@ -978,8 +978,11 @@ function updateCarousel(index) {
     if (isVideo) {
         carouselMediaWrapper.innerHTML = `<video class="carousel-image" src="${mediaUrl}" controls style="max-width: 100%; max-height: 500px; width: auto; height: auto; border-radius: 8px; object-fit: contain; background-color: #000;"></video>`;
     } else {
-        carouselMediaWrapper.innerHTML = `<img class="carousel-image" src="${mediaUrl}" alt="${item.item_name}" style="max-width: 100%; max-height: 500px; width: auto; height: auto; border-radius: 8px; object-fit: contain; cursor: pointer;" onclick="zoomImage(this)">`;
+        carouselMediaWrapper.innerHTML = `<img class="carousel-image" src="${mediaUrl}" alt="${item.item_name}" style="max-width: 100%; max-height: 500px; width: auto; height: auto; border-radius: 8px; object-fit: contain; cursor: pointer;">`;
     }
+    
+    // Re-attach zoom handler to the new image element
+    attachCarouselImageZoom();
     
     // Update thumbnail selection state (handle both img and video-thumbnail-wrapper)
     const allThumbnails = document.querySelectorAll('.carousel-thumbs img, .carousel-thumbs .video-thumbnail-wrapper');
@@ -1045,29 +1048,32 @@ loadVideoThumbnails();
 
 // Add zoom on main carousel image click with drag detection
 // Note: only works for images, not videos
-const carouselImage = document.querySelector('.carousel-image');
-if (carouselImage && carouselImage.tagName === 'IMG') {
-    let mouseDownX = 0;
-    let mouseDownY = 0;
-    let mouseUpX = 0;
-    let mouseUpY = 0;
-    const dragThreshold = 5; // pixels
+function attachCarouselImageZoom() {
+    const carouselImage = document.querySelector('.carousel-image');
+    if (carouselImage && carouselImage.tagName === 'IMG') {
+        let mouseDownX = 0;
+        let mouseDownY = 0;
+        const dragThreshold = 5; // pixels
 
-    carouselImage.addEventListener('mousedown', (e) => {
-        mouseDownX = e.clientX;
-        mouseDownY = e.clientY;
-    });
+        carouselImage.addEventListener('mousedown', (e) => {
+            mouseDownX = e.clientX;
+            mouseDownY = e.clientY;
+        });
 
-    carouselImage.addEventListener('mouseup', (e) => {
-        mouseUpX = e.clientX;
-        mouseUpY = e.clientY;
-        const deltaX = Math.abs(mouseUpX - mouseDownX);
-        const deltaY = Math.abs(mouseUpY - mouseDownY);
-        if (deltaX < dragThreshold && deltaY < dragThreshold) {
-            zoomImage(carouselImage);
-        }
-    });
+        carouselImage.addEventListener('mouseup', (e) => {
+            const mouseUpX = e.clientX;
+            const mouseUpY = e.clientY;
+            const deltaX = Math.abs(mouseUpX - mouseDownX);
+            const deltaY = Math.abs(mouseUpY - mouseDownY);
+            if (deltaX < dragThreshold && deltaY < dragThreshold) {
+                zoomImage(carouselImage);
+            }
+        });
+    }
 }
+
+// Attach zoom handler initially
+attachCarouselImageZoom();
 
 const buyButton = document.getElementById('buy-button');
 if (buyButton) {
@@ -1145,6 +1151,11 @@ if (buyButton) {
                 yesButton.addEventListener('click', async () => {
                     if (yesButton.disabled) return;
                     yesButton.disabled = true;
+
+            // Close the confirmation popup immediately after confirming
+            if (popupOverlay && popupOverlay.parentNode) {
+                popupOverlay.parentNode.removeChild(popupOverlay);
+            }
 
                     // Check if user is logged in and has a valid session
                     const session = await supabaseClient.auth.getSession();
@@ -1456,8 +1467,9 @@ if (buyButton) {
                         }
                     }
 
-                    // Redirect to message page with conversation id and seller id
-                    window.location.href = `message_page.html?conversation_id=${conversationId}&seller_id=${sellerId}`;
+                    // Open the message UI in-place (same look as View_other message modal)
+                    const messageUrl = `message_page.html?conversation_id=${conversationId}&seller_id=${sellerId}&message=${encodeURIComponent(messageText)}`;
+                    openMessageModal(messageUrl);
                 } catch (err) {
                     console.error('Unexpected error:', err);
                     alert('An unexpected error occurred.');
@@ -1597,6 +1609,39 @@ function showBanner(message, type = "error") {
                 });
             }
 
+}
+
+// Message modal helpers (reuse View_other styling)
+function openMessageModal(messageUrl) {
+    const overlay = document.getElementById('messageModalOverlayDetailed');
+    const iframe = document.getElementById('messageModalIframeDetailed');
+    const closeBtn = document.getElementById('messageModalCloseBtnDetailed');
+
+    if (!overlay || !iframe || !closeBtn) {
+        window.location.href = messageUrl; // Fallback
+        return;
+    }
+
+    iframe.src = messageUrl;
+    overlay.classList.add('active');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const handleClose = () => {
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+        iframe.src = '';
+        closeBtn.removeEventListener('click', handleClose);
+        overlay.removeEventListener('click', handleOverlayClick);
+    };
+
+    const handleOverlayClick = (e) => {
+        if (e.target === overlay) {
+            handleClose();
+        }
+    };
+
+    closeBtn.addEventListener('click', handleClose);
+    overlay.addEventListener('click', handleOverlayClick);
 }
 
 // Utility functions for seller rating and program display
@@ -1832,11 +1877,7 @@ function openZoomModal(index, images) {
         // Add a disabled class to visually darken and prevent clicks while zoom is open
         backButton.classList.add('disabled-during-zoom');
         backButton.setAttribute('aria-hidden', 'true');
-        // Also explicitly disable pointer events and remove from tab order to be extra-safe
-        try {
-            backButton.style.pointerEvents = 'none';
-            backButton.setAttribute('tabindex', '-1');
-        } catch (e) { /* ignore */ }
+        backButton.setAttribute('tabindex', '-1');
     }
 
     // Hide prev/next buttons if only one image
@@ -1853,16 +1894,18 @@ function closeZoomModal() {
     zoomModal.style.display = 'none';
     document.body.style.overflow = ''; // Restore scroll
 
-    // Hide main page back button when zoom modal is closed (to remove it as requested)
+    // Re-enable main page back button when zoom modal is closed
     const backButton = document.getElementById('backButton');
     if (backButton) {
         // Remove disabled class to restore normal behavior
         backButton.classList.remove('disabled-during-zoom');
         backButton.setAttribute('aria-hidden', 'false');
-        try {
-            backButton.style.pointerEvents = '';
-            backButton.removeAttribute('tabindex');
-        } catch (e) { /* ignore */ }
+        backButton.removeAttribute('tabindex');
+        // Explicitly restore pointer-events to ensure button is clickable
+        backButton.style.pointerEvents = 'auto';
+        backButton.style.opacity = '1';
+        backButton.style.filter = 'none';
+        backButton.style.cursor = 'pointer';
     }
 }
 
@@ -2123,5 +2166,63 @@ function zoomImage(imgElement) {
         <span id="close-image-modal" style="position:absolute; top:32px; right:48px; color:#fff; font-size:2.2rem; font-weight:bold; cursor:pointer; z-index:10001;">&times;</span>
         <img id="modal-image" src="" alt="Enlarged Item" style="max-width:80vw; max-height:80vh; border-radius:16px; box-shadow:0 8px 32px rgba(0,0,0,0.25); background:#fff; display:block;">
     </div>
+
+        <!-- Message modal (matches View_other message UI) -->
+        <style>
+            #messageModalOverlayDetailed {
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.5);
+                display: none;
+                justify-content: center;
+                align-items: center;
+                z-index: 11000;
+                backdrop-filter: blur(4px);
+            }
+            #messageModalOverlayDetailed.active {
+                display: flex;
+            }
+            #messageModalContainerDetailed {
+                background: white;
+                border-radius: 12px;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+                width: 90%;
+                max-width: 960px;
+                height: 80vh;
+                display: flex;
+                flex-direction: column;
+                position: relative;
+                overflow: hidden;
+            }
+            #messageModalCloseBtnDetailed {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                background: #069210;
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 34px;
+                height: 34px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 18px;
+                cursor: pointer;
+                z-index: 10;
+            }
+            #messageModalIframeDetailed {
+                flex: 1;
+                border: none;
+                width: 100%;
+                height: 100%;
+            }
+        </style>
+        <div id="messageModalOverlayDetailed" aria-hidden="true" role="dialog" aria-label="Message seller">
+            <div id="messageModalContainerDetailed">
+                <button id="messageModalCloseBtnDetailed" aria-label="Close message popup">&times;</button>
+                <iframe id="messageModalIframeDetailed" src="" title="Message User"></iframe>
+            </div>
+        </div>
 </body>
 </html>

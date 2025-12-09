@@ -192,8 +192,8 @@ function saveDetails() {
     }
 
     const age = parseInt(ageEdit.value);
-    if (age < 1 || age > 150) {
-        alert('Please enter a valid age.');
+    if (age < 10 || age > 100) {
+        alert('Please enter an age between 10 and 100 years old.');
         return;
     }
 

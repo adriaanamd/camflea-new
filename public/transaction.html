@@ -1485,6 +1485,27 @@ window.markAsReceived = async function markAsReceived(transac_id) {
                 return;
             }
 
+            // Deduplicate by item_id, keeping the most recent transaction
+            const uniqueItemsMap = new Map();
+            purchasedItems.forEach((item) => {
+                const itemId = item?.item?.item_id;
+                if (!itemId) return;
+
+                const existing = uniqueItemsMap.get(itemId);
+                if (!existing) {
+                    uniqueItemsMap.set(itemId, item);
+                    return;
+                }
+
+                const existingTime = new Date(existing.created_at || 0).getTime();
+                const currentTime = new Date(item.created_at || 0).getTime();
+
+                if (currentTime > existingTime) {
+                    uniqueItemsMap.set(itemId, item);
+                }
+            });
+            const uniquePurchasedItems = Array.from(uniqueItemsMap.values());
+
             // Fetch feedbacks for purchased items by current user
             const studId = localStorage.getItem('stud_id');
             let feedbacks = [];
@@ -1498,7 +1519,7 @@ window.markAsReceived = async function markAsReceived(transac_id) {
                 }
             }
 
-            purchasedItems.forEach((item) => {
+            uniquePurchasedItems.forEach((item) => {
                 const li = document.createElement('li');
                 li.style.cursor = 'pointer';
                 li.dataset.itemId = item.item.item_id;

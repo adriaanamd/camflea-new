@@ -262,18 +262,22 @@ body.dark-mode #closeDetailedPostModal {
 }
 
 /* Action Icons */
-body.dark-mode .topbar-action-icons button {
+body.dark-mode .topbar-action-icons button,
+body.dark-mode .topbar-action-icons button.topbar-action-btn {
   background-color: #2d2d2d !important;
   border: 1px solid #444 !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+  color: #e0e0e0 !important;
 }
 
-body.dark-mode .topbar-action-icons button:hover {
+body.dark-mode .topbar-action-icons button:hover,
+body.dark-mode .topbar-action-icons button.topbar-action-btn:hover {
   background-color: #3d3d3d !important;
   border-color: #069210 !important;
 }
 
-body.dark-mode .topbar-action-icons button i {
+body.dark-mode .topbar-action-icons button i,
+body.dark-mode .topbar-action-icons button.topbar-action-btn i {
   color: #069210 !important;
 }
 
@@ -293,6 +297,28 @@ body.dark-mode ::-webkit-scrollbar-thumb {
 
 body.dark-mode ::-webkit-scrollbar-thumb:hover {
   background: #555 !important;
+}
+
+/* Specific buttons in action icons - conversation, notification, transaction buttons */
+body.dark-mode #myConversationsBtn,
+body.dark-mode #notificationsFloatBtn,
+body.dark-mode #transactionFloatBtn {
+  background-color: #2d2d2d !important;
+  color: #e0e0e0 !important;
+  border: 1px solid #444 !important;
+}
+
+body.dark-mode #myConversationsBtn:hover,
+body.dark-mode #notificationsFloatBtn:hover,
+body.dark-mode #transactionFloatBtn:hover {
+  background-color: #3d3d3d !important;
+  border-color: #069210 !important;
+}
+
+body.dark-mode #myConversationsBtn i,
+body.dark-mode #notificationsFloatBtn i,
+body.dark-mode #transactionFloatBtn i {
+  color: #069210 !important;
 }
 
 /* Loader */

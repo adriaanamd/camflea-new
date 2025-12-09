@@ -6,6 +6,32 @@
     <title>Rules and Regulations - CamFlea</title>
     <script src="dark-mode.js"></script>
     <link rel="stylesheet" href="dark-mode.css">
+    <script>
+        // Determine the back button destination based on URL parameter or referrer
+        function goBack() {
+            const params = new URLSearchParams(window.location.search);
+            const fromParam = params.get('from');
+            
+            // If coming from settings, go back to ViewProfile and open settings
+            if (fromParam === 'settings') {
+                // Store flag to open settings on ViewProfile
+                sessionStorage.setItem('openSettingsOnLoad', 'true');
+                window.location.href = 'user/viewprofile/ViewProfile.html';
+                return;
+            }
+            
+            // Fallback to checking referrer
+            const referrer = document.referrer;
+            if (referrer.includes('ViewProfile.html') || referrer.includes('viewprofile')) {
+                sessionStorage.setItem('openSettingsOnLoad', 'true');
+                window.location.href = 'user/viewprofile/ViewProfile.html';
+                return;
+            }
+            
+            // Default to SignUp page
+            window.location.href = 'SignUp_page.html';
+        }
+    </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
 
@@ -188,7 +214,7 @@
 
         <p><strong>Changes to Ruules</strong><br>We may update these rules. Continued use constitutes acceptance. Contact: <a href="mailto:202312288@gordoncollege.edu.ph">202312288@gordoncollege.edu.ph</a></p>
 
-        <button class="back-btn" onclick="location.href='SignUp_page.html'">Back</button>
+        <button class="back-btn" onclick="goBack()">Back</button>
     </div>
 </body>
 </html>

@@ -1,5 +1,27 @@
 let createClient;
 
+// Fallback banner helper so markAsSent (and other flows) do not crash if showBanner script is missing
+if (typeof window.showBanner !== 'function') {
+    window.showBanner = function(message, type = 'error') {
+        const el = document.getElementById('error-message');
+        if (el) {
+            el.textContent = message;
+            el.style.backgroundColor = type === 'success' ? '#10b981' : '#ef4444';
+            el.style.display = 'block';
+            setTimeout(() => {
+                el.style.display = 'none';
+            }, 4000);
+        } else {
+            // Last resort: avoid throwing and still surface the message
+            if (type === 'success') {
+                console.log(message);
+            } else {
+                alert(message);
+            }
+        }
+    };
+}
+
 // Try to get createClient from ES module import, fallback to global library
 async function getCreateClientFunction() {
     // First, try ES module import
