@@ -79,12 +79,12 @@ body.dark-mode button:not(.remove-btn):hover {
   background-color: #037a12 !important;
 }
 
-/* Modal */
+/* Detailed Post Modal */
 body.dark-mode #detailedPostModal {
   background-color: rgba(0, 0, 0, 0.85) !important;
 }
 
-body.dark-mode #detailedPostModal > div {
+body.dark-mode #detailedPostModal>div {
   background: #1e1e1e !important;
   border-color: #333 !important;
 }
@@ -95,6 +95,39 @@ body.dark-mode #closeDetailedPostModal {
 
 body.dark-mode #closeDetailedPostModal:hover {
   background: #037a12 !important;
+}
+
+/* Cancellation Modal Buttons (generic buttons targeted above, specific tweaks here) */
+body.dark-mode #cancelReasonModal button {
+  /* Rely on generic button styles or add specific overrides if needed */
+}
+
+/* Cancellation Modal (Dynamic) */
+body.dark-mode .cancel-modal-inner {
+  background-color: #1e1e1e !important;
+  border-color: #333 !important;
+}
+
+body.dark-mode .cancel-modal-title {
+  color: #e0e0e0 !important;
+}
+
+body.dark-mode .cancel-modal-icon-bg {
+  background-color: #2d2d2d !important;
+}
+
+body.dark-mode .cancel-modal-icon-bg i {
+  color: #ffb020 !important;
+}
+
+body.dark-mode .cancel-modal-textarea {
+  background-color: #2d2d2d !important;
+  border-color: #444 !important;
+  color: #e0e0e0 !important;
+}
+
+body.dark-mode .cancel-modal-textarea::placeholder {
+  color: #888 !important;
 }
 
 /* Status Badges */
