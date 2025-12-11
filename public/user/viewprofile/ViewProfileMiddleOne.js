@@ -396,11 +396,16 @@ if (reservedItems.length === 0) {
         const photoUrl = item.photos?.[0] || 'https://via.placeholder.com/250x200?text=No+Image';
         const timePosted = timeAgo(item.created_at);
 
+        // Helper to format numbers with commas
+        const formatWithCommas = (x) => {
+            return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        };
+
         let priceDisplay = '';
         if (item.item_price_type === 'single') {
-            priceDisplay = `PHP${item.item_price}`;
+            priceDisplay = `PHP ${formatWithCommas(item.item_price)}`;
         } else if (item.item_price_type === 'range') {
-            priceDisplay = `PHP${item.item_price_min} - PHP${item.item_price_max}`;
+            priceDisplay = `PHP ${formatWithCommas(item.item_price_min)} - PHP ${formatWithCommas(item.item_price_max)}`;
         } else if (item.item_price_type === 'hidden') {
             priceDisplay = 'Price hidden';
         } else {
@@ -489,9 +494,9 @@ if (otherItems.length === 0) {
 
         let priceDisplay = '';
         if (item.item_price_type === 'single') {
-            priceDisplay = `PHP${item.item_price}`;
+            priceDisplay = `PHP ${formatWithCommas(item.item_price)}`;
         } else if (item.item_price_type === 'range') {
-            priceDisplay = `PHP${item.item_price_min} - PHP${item.item_price_max}`;
+            priceDisplay = `PHP ${formatWithCommas(item.item_price_min)} - PHP ${formatWithCommas(item.item_price_max)}`;
         } else if (item.item_price_type === 'hidden') {
             priceDisplay = 'Price hidden';
         } else {
@@ -563,9 +568,9 @@ if (soldItems.length === 0) {
 
         let priceDisplay = '';
         if (item.item_price_type === 'single') {
-            priceDisplay = `PHP${item.item_price}`;
+            priceDisplay = `PHP ${formatWithCommas(item.item_price)}`;
         } else if (item.item_price_type === 'range') {
-            priceDisplay = `PHP${item.item_price_min} - PHP${item.item_price_max}`;
+            priceDisplay = `PHP ${formatWithCommas(item.item_price_min)} - PHP ${formatWithCommas(item.item_price_max)}`;
         } else if (item.item_price_type === 'hidden') {
             priceDisplay = 'Price hidden';
         } else {

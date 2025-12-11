@@ -731,7 +731,35 @@ select.detail-edit option {
     flex-direction: row;
     gap: 20px;
     overflow-x: scroll;
-    padding-bottom: 10px;
+    padding-bottom: 20px;
+}
+
+/* Custom Scrollbar Styling */
+#currentlySellingItemsContainer::-webkit-scrollbar,
+#userItemsContainer::-webkit-scrollbar,
+#soldItemsContainer::-webkit-scrollbar {
+    height: 8px;
+    border-radius: 4px;
+}
+
+#currentlySellingItemsContainer::-webkit-scrollbar-track,
+#userItemsContainer::-webkit-scrollbar-track,
+#soldItemsContainer::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+}
+
+#currentlySellingItemsContainer::-webkit-scrollbar-thumb,
+#userItemsContainer::-webkit-scrollbar-thumb,
+#soldItemsContainer::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 4px;
+}
+
+#currentlySellingItemsContainer::-webkit-scrollbar-thumb:hover,
+#userItemsContainer::-webkit-scrollbar-thumb:hover,
+#soldItemsContainer::-webkit-scrollbar-thumb:hover {
+    background: #037a12;
 }
 
 #currentlySellingItemsContainer > div,
