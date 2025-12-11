@@ -554,6 +554,54 @@
             pointer-events: none;
         }
 
+        /* Updated Close/Back Button */
+        .close-modal-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 9000;
+            /* High z-index to sit on top */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #333;
+        }
+
+        .close-modal-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+            background: #fff;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            color: #e74c3c;
+            /* Red for close action */
+        }
+
+        .close-modal-btn svg {
+            width: 24px;
+            height: 24px;
+            stroke-width: 2.5;
+        }
+
+        /* Dark mode Adjustments for Close Button */
+        body.dark-mode .close-modal-btn {
+            background: rgba(30, 30, 30, 0.8);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .close-modal-btn:hover {
+            background: #2d2d2d;
+            color: #ff6b6b;
+        }
+
         /* Lightbox */
         .lightbox-overlay {
             position: fixed;
@@ -627,15 +675,15 @@
             </style>
         </div>
     </div>
-    <!--
-    <a href="index.html" class="back-button" id="backButton">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 12H5M12 19l-7-7 7-7" />
+
+    <!-- Premium Close Button -->
+    <button class="close-modal-btn" id="closeButton" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
-        Back
-    </a>
-    -->
+    </button>
+
 
     <div id="error-message"></div>
 
@@ -654,6 +702,39 @@
         const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1aGdxamVpam14c2d2bnlrdHRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4MjkzMDQsImV4cCI6MjA1ODQwNTMwNH0._lZy7CE2A8HM1hatjGYrMR8QAUi8nk4L_EuV7Fojhwg';
 
         const supabaseClient = createClient(supabaseUrl, supabaseKey);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const embedded = urlParams.get('embedded') === '1';
+
+        // Close Button Logic
+        const closeBtn = document.getElementById('closeButton');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+
+                // 1. Try to close parent modal if in iframe
+                if (window.parent && window.parent !== window) {
+                    // Try specific known modal IDs in parent
+                    const parentModal = window.parent.document.getElementById('detailedPostModal');
+                    if (parentModal) {
+                        parentModal.style.display = 'none';
+                        const iframe = window.parent.document.getElementById('detailedPostIframe');
+                        if (iframe) iframe.src = ''; // Stop media
+                        return;
+                    }
+
+                    // Try generic postMessage for other implementations
+                    window.parent.postMessage({ type: 'closeModal' }, '*');
+                }
+
+                // 2. Navigation Fallback
+                if (document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
+                    history.back();
+                } else {
+                    window.location.href = 'index.html';
+                }
+            });
+        }
 
         // Course abbreviations map (preserved)
         const courseAbbrevMap = {

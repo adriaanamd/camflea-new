@@ -1188,7 +1188,7 @@
         margin-bottom: 5px;
         /* Ensure mobile view is horizontal */
         display: none !important;
-        
+
         flex-wrap: wrap;
         gap: 8px;
       }
@@ -1248,7 +1248,7 @@
         margin-bottom: 5px;
         /* Ensure mobile view is horizontal */
         display: none !important;
-        
+
         flex-wrap: wrap;
         gap: 8px;
       }
@@ -1449,7 +1449,7 @@
         margin-bottom: 5px;
         /* Ensure mobile view is horizontal */
         display: none !important;
-        
+
         flex-wrap: wrap;
         gap: 8px;
       }
@@ -1509,7 +1509,7 @@
         margin-bottom: 5px;
         /* Ensure mobile view is horizontal */
         display: none !important;
-        
+
         flex-wrap: wrap;
         gap: 8px;
       }
@@ -1849,7 +1849,7 @@
         margin-bottom: 5px;
         /* Ensure mobile view is horizontal */
         display: none !important;
-        
+
         flex-wrap: wrap;
         gap: 8px;
       }
@@ -1909,7 +1909,7 @@
         margin-bottom: 5px;
         /* Ensure mobile view is horizontal */
         display: none !important;
-        
+
         flex-wrap: wrap;
         gap: 8px;
       }
@@ -4491,6 +4491,17 @@
   })();
 </script>
 
+<!-- Modal for Detailed Post -->
+<div id="detailedPostModal"
+  style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background-color: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center;">
+  <div
+    style="position: relative; width: 90%; max-width: 900px; height: 90%; background: white; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: flex; flex-direction: column;">
+    <!-- Legacy Close button removed to avoid duplication with internal close button -->
+    <iframe id="detailedPostIframe" src=""
+      style="flex-grow: 1; border: none; border-radius: 10px; overflow: hidden;"></iframe>
+  </div>
+</div>
+
 <!-- Modal for Post Item -->
 <div id="postItemModal"
   style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background-color: rgba(0,0,0,0.7); z-index: 10000; justify-content: center; align-items: center;">
@@ -4503,12 +4514,7 @@
 </div>
 
 <script>
-  document.getElementById('closeDetailedPostModal').addEventListener('click', () => {
-    const modal = document.getElementById('detailedPostModal');
-    const iframe = document.getElementById('detailedPostIframe');
-    iframe.src = '';
-    modal.style.display = 'none';
-  });
+  // Removed closeDetailedPostModal event listener as button is deleted
 
   document.getElementById('closePostItemModal').addEventListener('click', () => {
     const modal = document.getElementById('postItemModal');
@@ -4567,7 +4573,7 @@
     console.log('Message received in index.html:', event.data);
     if (!event.data) return;
 
-    // Handle message to close the Post Item modal
+    // Handle message to close the Post Item modal OR Detailed Post modal
     if (event.data.type === 'closePostItemModal') {
       console.log('Received closePostItemModal message, attempting to close modal.');
       const modal = document.getElementById('postItemModal');
@@ -4577,6 +4583,15 @@
       }
       if (iframe) {
         iframe.src = ''; // Clear iframe source
+      }
+    } else if (event.data.type === 'closeModal') { // Handle generic close modal message from Detailed_post.html
+      const modal = document.getElementById('detailedPostModal');
+      const iframe = document.getElementById('detailedPostIframe');
+      if (modal) {
+        modal.style.display = 'none';
+      }
+      if (iframe) {
+        iframe.src = '';
       }
     } else if (event.data.type === 'navigateProfile') {
       const url = event.data.url;
