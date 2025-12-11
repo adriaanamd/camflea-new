@@ -1466,6 +1466,15 @@
             }
         }
 
+        // Helper to open message modal
+        window.openMessageModal = function (url) {
+            if (window.ModalSystem && window.ModalSystem.showPageModal) {
+                window.ModalSystem.showPageModal(url, 'Message Seller');
+            } else {
+                window.location.href = url;
+            }
+        }
+
         // Lightbox Logic
         const lightbox = document.getElementById('lightbox');
         const lightboxImg = document.getElementById('lightbox-img');
